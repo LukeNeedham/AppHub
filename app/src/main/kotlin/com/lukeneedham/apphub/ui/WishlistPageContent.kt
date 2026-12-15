@@ -115,14 +115,17 @@ internal fun WishlistPageContent(
                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
-                            OutlinedButton(
+                            CircleIconButton(
+                                icon = R.drawable.ic_claude,
+                                description = "Start a Claude session on ${item.title}",
                                 onClick = {
                                     val prompt = wishlistPrompt(repo, item)
                                     // The link may not fill the prompt in everywhere, so it is on the clipboard as well
                                     clipboard.setText(AnnotatedString(prompt))
                                     uriHandler.openUri(claudeSessionUrl(repo, prompt))
                                 },
-                            ) { Text("Open Claude") }
+                                size = 36.dp,
+                            )
                         }
                         if (expanded) {
                             val text = state.texts[item.fileName]
