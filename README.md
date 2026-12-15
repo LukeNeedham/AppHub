@@ -15,7 +15,7 @@ CI ([ci-workflows](https://github.com/LukeNeedham/ci-workflows)) leaves on every
 
 Use it to install a PR's build in a tap, open its web preview, jump to the PR or its Claude Code session, see
 whether the build you have installed is the latest, and install the latest `main` build of any repo.
-Every PR also has a link of its own, `https://www.lukeneedham.com/apphub/pr/<id>/<number>` (the repo name works too), that opens it
+Every PR also has a link of its own, `https://www.lukeneedham.com/apphub/pr/<id>/<number>` that opens it
 in the app.
 Every app has one too, `https://www.lukeneedham.com/apphub/app/<id>`, with the stable `id` of its entry in ci-workflows' `apps.json`.
 
