@@ -18,6 +18,7 @@ import org.koin.android.ext.android.inject
 import com.lukeneedham.apphub.domain.DeepLink
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.domain.LinkTarget
+import com.lukeneedham.apphub.domain.PullRequestRef
 import com.lukeneedham.apphub.ui.Root
 
 class MainActivity : ComponentActivity() {
@@ -51,16 +52,16 @@ class MainActivity : ComponentActivity() {
     private fun open(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
         val data = intent.dataString
-        DeepLink.parse(data)?.let { ref ->
-            // The segment of the link is the app's AppHub id, or a repo name (links from before the ids): the id is looked
-            // up in apps.json, and anything it does not know is taken as a repo name
+        DeepLink.parse(data)?.let { link ->
+            // The id is looked up in apps.json of the common repo; an id it does not know leaves the app on Home
             lifecycleScope.launch {
                 val repo = try {
-                    api.appRepos()[ref.repo.substringAfter('/')]
-                } catch (_: Exception) {
+                    api.appRepos()[link.id]
+                } catch (e: Exception) {
+                    Logger.w("Could not read the AppHub ids from apps.json for ${link.id}#${link.number}", e)
                     null
                 }
-                pendingLink = LinkTarget.PullRequest(if (repo == null) ref else ref.copy(repo = repo))
+                if (repo != null) pendingLink = LinkTarget.PullRequest(PullRequestRef(repo, link.number))
             }
             return
         }
