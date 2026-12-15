@@ -37,7 +37,7 @@ class AppViewModel(
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
 
     // All of this is touched on the main thread only, from viewModelScope
-    private var pullRequests = source.cached().filter { it.repo == repo }
+    private var pullRequests = source.cached().filter { it.repo.equals(repo, ignoreCase = true) }
     private var mainApk: MainApk? = null
     private var productionUrl: String? = null
     private var isLoading = true
@@ -54,7 +54,7 @@ class AppViewModel(
             isLoading = true
             publish()
             try {
-                pullRequests = source.openPullRequests().filter { it.repo == repo }
+                pullRequests = source.openPullRequests().filter { it.repo.equals(repo, ignoreCase = true) }
                 error = null
             } catch (e: CancellationException) {
                 throw e

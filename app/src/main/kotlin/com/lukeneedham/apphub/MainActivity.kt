@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import com.lukeneedham.apphub.domain.DeepLink
+import com.lukeneedham.common.logger.Logger
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.domain.LinkTarget
 import com.lukeneedham.apphub.ui.Root
@@ -57,7 +58,8 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val repo = try {
                     api.appRepos()[ref.repo.substringAfter('/')]
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    Logger.w("Could not read the AppHub ids from apps.json for ${ref.key}", e)
                     null
                 }
                 pendingLink = LinkTarget.PullRequest(if (repo == null) ref else ref.copy(repo = repo))

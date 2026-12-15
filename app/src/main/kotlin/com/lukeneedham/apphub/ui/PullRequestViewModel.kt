@@ -29,7 +29,7 @@ class PullRequestViewModel(
     val uiState: StateFlow<PullRequestUiState> = _uiState.asStateFlow()
 
     // All of this is touched on the main thread only, from viewModelScope
-    private var pullRequest: PullRequest? = source.cached().firstOrNull { it.repo == repo && it.number == number }
+    private var pullRequest: PullRequest? = source.cached().firstOrNull { it.repo.equals(repo, ignoreCase = true) && it.number == number }
     private var isLoading = true
     private var error: String? = null
     private var notFound = false
@@ -44,7 +44,7 @@ class PullRequestViewModel(
             isLoading = true
             publish()
             try {
-                val found = source.openPullRequests().firstOrNull { it.repo == repo && it.number == number }
+                val found = source.openPullRequests().firstOrNull { it.repo.equals(repo, ignoreCase = true) && it.number == number }
                 pullRequest = found
                 notFound = found == null
                 error = null
