@@ -14,6 +14,7 @@ fun AppPage(
     repo: String,
     onBack: () -> Unit,
     onOpenPullRequest: (PullRequestRef) -> Unit,
+    onDeleteRepo: () -> Unit,
 ) {
     val viewModel = koinViewModel<AppViewModel>(parameters = { parametersOf(repo) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -33,6 +34,7 @@ fun AppPage(
             open = { viewModel.openMain() },
         ),
         onOpenPullRequest = onOpenPullRequest,
+        onDeleteRepo = onDeleteRepo,
         onBack = onBack,
     )
 }
