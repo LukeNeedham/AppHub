@@ -15,8 +15,9 @@ CI ([ci-workflows](https://github.com/LukeNeedham/ci-workflows)) leaves on every
 
 Use it to install a PR's build in a tap, open its web preview, jump to the PR or its Claude Code session, see
 whether the build you have installed is the latest, and install the latest `main` build of any repo.
-Every PR also has a link of its own, `https://www.lukeneedham.com/apphub/pr/<repo name>/<number>`, that opens it
+Every PR also has a link of its own, `https://www.lukeneedham.com/apphub/pr/<id>/<number>` (the repo name works too), that opens it
 in the app.
+Every app has one too, `https://www.lukeneedham.com/apphub/app/<id>`, with the stable `id` of its entry in ci-workflows' `apps.json`.
 
 ## Screenshots
 
@@ -48,10 +49,6 @@ Every pull request is built by CI, which comments on it with a link to install t
 Like all my apps, it follows the shared architecture and conventions (single activity, Jetpack Compose, Navigation 3, MVVM with every page split into a `Page` and a `PageContent`, Koin): see [ci-workflows](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/new-app.md).
 
 In debug builds, Settings (top right) leads to the Debug page.
-
-## Contributing
-
-Branch from `main`, make the change, and open a pull request. CI must be green before it is merged.
 
 ## License
 
