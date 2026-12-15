@@ -51,6 +51,10 @@ Like all my apps, it follows the shared architecture and conventions (single act
 
 In debug builds, Settings (top right) leads to the Debug page.
 
+## Wishlist
+
+What is wanted next is in the [wishlist](https://github.com/LukeNeedham/AppHub/tree/main/wishlist), one Markdown file per idea.
+
 ## License
 
 All rights reserved. See [LICENSE](LICENSE).
