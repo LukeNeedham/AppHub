@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -35,6 +36,7 @@ internal fun AppPageContent(
     onOpen: (String) -> Unit,
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
+    onDeleteRepo: () -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.colors.background
@@ -78,6 +80,7 @@ internal fun AppPageContent(
                         onOpenPullRequest = onOpenPullRequest,
                     )
                 }
+                OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 16.dp)) { Text("Delete repo") }
             }
         }
     }
@@ -97,6 +100,7 @@ private fun Preview() {
             onOpen = {},
             mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
             onOpenPullRequest = {},
+            onDeleteRepo = {},
             onBack = {},
         )
     }
