@@ -34,6 +34,17 @@
                     android:host="www.lukeneedham.com"
                     android:pathPrefix="/apphub/pr/" />
             </intent-filter>
+            <!-- https://www.lukeneedham.com/apphub/app/<id>: opens that app's page. The id is the `id` of its entry in apps.json of
+                 ci-workflows, which does not change when the repo or the package is renamed -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="www.lukeneedham.com"
+                    android:pathPrefix="/apphub/app/" />
+            </intent-filter>
         </activity>
 
         <provider
