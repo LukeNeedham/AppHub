@@ -30,6 +30,13 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 repo = route.repo,
                 onBack = ::onBack,
                 onOpenPullRequest = { navigateTo(Route.PullRequest(it.repo, it.number)) },
+                onDeleteRepo = { navigateTo(Route.RemoveApp(route.repo)) },
+            )
+
+            is Route.RemoveApp -> RemoveAppPage(
+                repo = route.repo,
+                onBack = ::onBack,
+                onOpenSettings = { navigateTo(Route.Settings) },
             )
 
             is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack)

@@ -20,6 +20,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class PullRequest(val repo: String, val number: Int, val openedAt: Long = 0) : Route
 
+    /** Where an app is deleted and removed from `apps.json`, by its repo `owner/name`. */
+    @Serializable
+    data class RemoveApp(val repo: String) : Route
+
     @Serializable
     data object Settings : Route
 

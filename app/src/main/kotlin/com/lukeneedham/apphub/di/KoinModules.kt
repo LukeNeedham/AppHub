@@ -6,6 +6,7 @@ import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
 import com.lukeneedham.apphub.data.KtorGithubApi
 import com.lukeneedham.apphub.data.KtorNewAppApi
+import com.lukeneedham.apphub.data.KtorRemoveAppApi
 import com.lukeneedham.apphub.data.MainBuildRepository
 import com.lukeneedham.apphub.data.NewAppApi
 import com.lukeneedham.apphub.data.NewAppRepository
@@ -23,12 +24,14 @@ import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
+import com.lukeneedham.apphub.domain.RemoveAppSource
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.AppViewModel
 import com.lukeneedham.apphub.ui.HomeViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
+import com.lukeneedham.apphub.ui.RemoveAppViewModel
 import com.lukeneedham.apphub.ui.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -48,6 +51,7 @@ object KoinModules {
         single<TokenStore>(named(KoinQualifier.REPO_CREATION_TOKEN)) { TokenStoreFactory.repoCreation(androidContext()) }
         single<NewAppApi> { KtorNewAppApi(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
         single<NewAppSource> { NewAppRepository(get()) }
+        single<RemoveAppSource> { KtorRemoveAppApi(get(), get()) }
         single<PullRequestCache> { PrefsPullRequestCache(androidContext()) }
         single { PullRequestRepository(get(), get()) } bind PullRequestSource::class
         single { MainBuildRepository(get(), get()) } bind MainBuildSource::class
@@ -61,6 +65,7 @@ object KoinModules {
         viewModel { (repo: String) -> AppViewModel(repo, get(), get(), get(), get(), get()) }
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
+        viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }
 
