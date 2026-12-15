@@ -12,21 +12,27 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import com.lukeneedham.apphub.domain.DeepLink
-import com.lukeneedham.apphub.domain.PullRequestRef
+import com.lukeneedham.apphub.data.GithubApi
+import com.lukeneedham.apphub.domain.LinkTarget
 import com.lukeneedham.apphub.ui.Root
 
 class MainActivity : ComponentActivity() {
 
-    /** A pull request link that has been opened and not yet shown. */
-    private var pendingLink by mutableStateOf<PullRequestRef?>(null)
+    private val api: GithubApi by inject()
+
+    /** A link that has been opened and not yet shown. */
+    private var pendingLink by mutableStateOf<LinkTarget?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         askForNotifications()
         // After a rotation or process restart the saved back stack already has the page
-        if (savedInstanceState == null) pendingLink = linkOf(intent)
+        if (savedInstanceState == null) open(intent)
         setContent { Root(pendingLink = pendingLink, onLinkShown = { pendingLink = null }) }
     }
 
@@ -39,9 +45,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        linkOf(intent)?.let { pendingLink = it }
+        open(intent)
     }
 
-    private fun linkOf(intent: Intent): PullRequestRef? =
-        if (intent.action == Intent.ACTION_VIEW) DeepLink.parse(intent.dataString) else null
+    private fun open(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val data = intent.dataString
+        DeepLink.parse(data)?.let { pendingLink = LinkTarget.PullRequest(it); return }
+        val id = DeepLink.parseAppId(data) ?: return
+        // The id is looked up in apps.json of the common repo; an id it does not know leaves the app on Home
+        lifecycleScope.launch {
+            val repo = try {
+                api.appRepos()[id]
+            } catch (_: Exception) {
+                null
+            }
+            if (repo != null) pendingLink = LinkTarget.App(repo)
+        }
+    }
 }
