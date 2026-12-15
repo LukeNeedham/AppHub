@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MAIN_RELEASE_TAG
+import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.TokenStore
@@ -12,6 +13,10 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -54,6 +59,11 @@ interface GithubApi {
 
     /** The entries of the `wishlist/` directory of [repo]; empty when it has none. */
     suspend fun wishlist(repo: String): List<ContentEntryDto> = emptyList()
+
+    /** Creates the file [path] of [repo] with [content] on its default branch. Throws [FileExistsException] when there is one. */
+    suspend fun createFile(repo: String, path: String, content: String, message: String) {
+        throw UnsupportedOperationException("createFile")
+    }
 
     /** Checks [token] against GitHub and returns its allowance. Throws [InvalidTokenException] if rejected. */
     suspend fun checkToken(token: String): RateLimitInfo
@@ -140,6 +150,24 @@ class KtorGithubApi(
             emptyList()
         }
 
+    override suspend fun createFile(repo: String, path: String, content: String, message: String) {
+        val response = client.put("https://api.github.com/repos/$repo/contents/$path") {
+            header(HttpHeaders.Accept, "application/vnd.github+json")
+            header("X-GitHub-Api-Version", "2022-11-28")
+            // Only ever sent to api.github.com, which is the only host this class talks to
+            tokenStore.token.value?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            contentType(ContentType.Application.Json)
+            setBody(CreateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray())))
+        }
+        val code = response.status.value
+        if (code == 401) throw InvalidTokenException()
+        // A repo the token cannot write to answers 404, like one that is not there
+        if (code == 403 || code == 404) throw MissingPermissionException()
+        // GitHub refuses to create a file that is there, as it wants the sha of the old one to replace it
+        if (code == 422) throw FileExistsException(path)
+        if (!response.status.isSuccess()) throw IOException("GitHub returned $code for $path")
+    }
+
     override suspend fun checkToken(token: String): RateLimitInfo {
         // Always from the network: this is asking whether the token works right now
         val core = get<RateLimitDto>("https://api.github.com/rate_limit", token = token, forceNetwork = true)
@@ -218,6 +246,13 @@ data class RepoDto(
 /** A file from the contents API; [content] is base64 with line breaks. */
 @Serializable
 data class ContentDto(val content: String? = null)
+
+/** The body of a call that creates a file; no branch means the default one. */
+@Serializable
+data class CreateFileDto(val message: String, val content: String)
+
+/** The file to create is there already. */
+class FileExistsException(path: String) : IOException("GitHub already has the file $path")
 
 /** One entry of a directory listing of the contents API. */
 @Serializable

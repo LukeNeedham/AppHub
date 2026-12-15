@@ -17,6 +17,11 @@ fun WishlistPage(
         repo = repo,
         state = state,
         onRefresh = viewModel::refresh,
+        onAdd = viewModel::startDraft,
+        onTitleChange = viewModel::onTitleChange,
+        onDescriptionChange = viewModel::onDescriptionChange,
+        onSave = viewModel::save,
+        onCancel = viewModel::cancelDraft,
         onBack = onBack,
     )
 }

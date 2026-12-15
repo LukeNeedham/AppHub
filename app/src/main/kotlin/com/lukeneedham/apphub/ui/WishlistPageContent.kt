@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +44,16 @@ internal fun WishlistPageContent(
     repo: String,
     state: WishlistUiState,
     onRefresh: () -> Unit,
+    onAdd: () -> Unit,
+    onTitleChange: (String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
     onBack: () -> Unit,
 ) {
+    state.draft?.let { draft ->
+        NewItemDialog(draft, onTitleChange, onDescriptionChange, onSave, onCancel)
+    }
     val background = AppTheme.colors.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
@@ -76,6 +88,7 @@ internal fun WishlistPageContent(
                 if (!state.isLoading && state.error == null && state.items.isEmpty()) {
                     Text("Nothing on the wishlist. Add a Markdown file to the wishlist directory of the repo.")
                 }
+                Button(onClick = onAdd) { Text("Add wishlist item") }
                 state.items.forEach { item ->
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(item.title, modifier = Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
@@ -94,6 +107,43 @@ internal fun WishlistPageContent(
     }
 }
 
+@Composable
+private fun NewItemDialog(
+    draft: WishlistDraft,
+    onTitleChange: (String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { if (!draft.isSaving) onCancel() },
+        title = { Text("New wishlist item") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = draft.title,
+                    onValueChange = onTitleChange,
+                    label = { Text("Title") },
+                    singleLine = true,
+                    enabled = !draft.isSaving,
+                )
+                OutlinedTextField(
+                    value = draft.description,
+                    onValueChange = onDescriptionChange,
+                    label = { Text("What is wanted, and why") },
+                    minLines = 4,
+                    enabled = !draft.isSaving,
+                )
+                if (draft.error != null) {
+                    Text(draft.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = { Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Add") } },
+        dismissButton = { TextButton(onClick = onCancel, enabled = !draft.isSaving) { Text("Cancel") } },
+    )
+}
+
 @Preview
 @Composable
 private fun Preview() {
@@ -102,6 +152,11 @@ private fun Preview() {
             repo = "LukeNeedham/FlagTutor",
             state = WishlistUiState(isLoading = false, items = listOf(WishlistItem("dark-mode.md"), WishlistItem("offline-quiz.md"))),
             onRefresh = {},
+            onAdd = {},
+            onTitleChange = {},
+            onDescriptionChange = {},
+            onSave = {},
+            onCancel = {},
             onBack = {},
         )
     }

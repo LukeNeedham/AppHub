@@ -17,7 +17,31 @@ data class WishlistItem(val fileName: String) {
 interface WishlistSource {
     /** The items of the wishlist of [repo] (`owner/name`), by file name; empty when it has none. */
     suspend fun items(repo: String): List<WishlistItem>
+
+    /**
+     * Adds an item titled [title], with [description] as its text, to the wishlist of [repo] (a commit on its default branch)
+     * and returns it. Throws [InvalidTokenException] or [MissingPermissionException] when the token may not write to the repo,
+     * [WishlistItemExistsException] when there is an item of that name already, and an `IOException` otherwise.
+     */
+    suspend fun add(repo: String, title: String, description: String): WishlistItem
 }
+
+/** The wishlist already has a file of that name. */
+class WishlistItemExistsException(val fileName: String) : Exception("There is already a wishlist item named $fileName")
+
+/** The file name of an item called [title]: lower case words joined by hyphens, `Dark mode!` is `dark-mode.md`. Null when nothing is left of it. */
+fun wishlistFileName(title: String): String? {
+    val slug = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').take(MAX_SLUG_LENGTH).trim('-')
+    return if (slug.isEmpty()) null else "$slug.md"
+}
+
+/** The text of the file of an item: its title as the heading, then what is wanted. */
+fun wishlistFileText(title: String, description: String): String {
+    val body = description.trim()
+    return "# ${title.trim()}\n" + if (body.isEmpty()) "" else "\n$body\n"
+}
+
+private const val MAX_SLUG_LENGTH = 60
 
 /** Whether [fileName], an entry of the wishlist directory, is an item: a Markdown file that is not a README. */
 fun isWishlistItem(fileName: String): Boolean =

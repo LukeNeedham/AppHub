@@ -2,13 +2,18 @@ package com.lukeneedham.apphub
 
 import com.lukeneedham.apphub.data.CommentDto
 import com.lukeneedham.apphub.data.ContentEntryDto
+import com.lukeneedham.apphub.data.FileExistsException
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.IssueDto
 import com.lukeneedham.apphub.data.ReleaseDto
 import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.WishlistItem
+import com.lukeneedham.apphub.domain.MissingPermissionException
+import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.WishlistSource
+import com.lukeneedham.apphub.domain.wishlistFileName
+import com.lukeneedham.apphub.domain.wishlistFileText
 import com.lukeneedham.apphub.domain.claudeSessionUrl
 import com.lukeneedham.apphub.domain.isWishlistItem
 import com.lukeneedham.apphub.domain.wishlistPrompt
@@ -40,6 +45,12 @@ class WishlistTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private class FakeApi(private val entries: List<ContentEntryDto>) : GithubApi {
+        val created = mutableListOf<Triple<String, String, String>>()
+        var existing = false
+        override suspend fun createFile(repo: String, path: String, content: String, message: String) {
+            if (existing) throw FileExistsException(path)
+            created += Triple(repo, path, content)
+        }
         override suspend fun wishlist(repo: String) = entries
         override suspend fun openPullRequests(): List<IssueDto> = emptyList()
         override suspend fun repositories(): List<String> = emptyList()
@@ -98,6 +109,7 @@ class WishlistTest {
     fun `the view model shows the items, and an error when they cannot be read`() = runTest {
         val ok = object : WishlistSource {
             override suspend fun items(repo: String) = listOf(WishlistItem("a.md"))
+            override suspend fun add(repo: String, title: String, description: String) = WishlistItem("new.md")
         }
         val viewModel = WishlistViewModel("o/r", ok)
         advanceUntilIdle()
@@ -106,10 +118,78 @@ class WishlistTest {
 
         val failing = object : WishlistSource {
             override suspend fun items(repo: String): List<WishlistItem> = throw java.io.IOException("offline")
+            override suspend fun add(repo: String, title: String, description: String): WishlistItem = throw java.io.IOException("offline")
         }
         val failed = WishlistViewModel("o/r", failing)
         advanceUntilIdle()
         assertNotNull(failed.uiState.value.error)
         assertFalse(failed.uiState.value.isLoading)
+    }
+
+    @Test
+    fun `the file name of an item is its title as lower case words`() {
+        assertEquals("dark-mode.md", wishlistFileName("Dark mode!"))
+        assertEquals("a-b-c.md", wishlistFileName("  A / B -- C "))
+        assertEquals(null, wishlistFileName("!!!"))
+    }
+
+    @Test
+    fun `the file of an item has its title as heading and then the description`() {
+        assertEquals("# Dark mode\n\nFollow the system.\n", wishlistFileText("Dark mode", " Follow the system. "))
+        assertEquals("# Dark mode\n", wishlistFileText("Dark mode", ""))
+    }
+
+    @Test
+    fun `adding an item creates its file in the wishlist directory`() = runTest {
+        val api = FakeApi(emptyList())
+
+        val item = WishlistRepository(api).add("o/r", "Dark mode", "Follow the system.")
+
+        assertEquals(WishlistItem("dark-mode.md"), item)
+        assertEquals(listOf(Triple("o/r", "wishlist/dark-mode.md", "# Dark mode\n\nFollow the system.\n")), api.created)
+    }
+
+    @Test
+    fun `adding an item that is there already says so`() = runTest {
+        val api = FakeApi(emptyList()).also { it.existing = true }
+
+        try {
+            WishlistRepository(api).add("o/r", "Dark mode", "")
+            org.junit.Assert.fail("expected an exception")
+        } catch (e: WishlistItemExistsException) {
+            assertEquals("dark-mode.md", e.fileName)
+        }
+    }
+
+    @Test
+    fun `saving a draft adds the item to the list and closes the form, and a refused token keeps the form open with a message`() = runTest {
+        val added = mutableListOf<String>()
+        var refuse = false
+        val source = object : WishlistSource {
+            override suspend fun items(repo: String) = listOf(WishlistItem("a.md"))
+            override suspend fun add(repo: String, title: String, description: String): WishlistItem {
+                if (refuse) throw MissingPermissionException()
+                added += title
+                return WishlistItem("b.md")
+            }
+        }
+        val viewModel = WishlistViewModel("o/r", source)
+        advanceUntilIdle()
+
+        viewModel.startDraft()
+        viewModel.onTitleChange("B")
+        viewModel.save()
+        advanceUntilIdle()
+        assertEquals(listOf("B"), added)
+        assertEquals(listOf(WishlistItem("a.md"), WishlistItem("b.md")), viewModel.uiState.value.items)
+        assertEquals(null, viewModel.uiState.value.draft)
+
+        refuse = true
+        viewModel.startDraft()
+        viewModel.onTitleChange("C")
+        viewModel.save()
+        advanceUntilIdle()
+        assertNotNull(viewModel.uiState.value.draft?.error)
+        assertFalse(viewModel.uiState.value.draft!!.isSaving)
     }
 }

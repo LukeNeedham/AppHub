@@ -16,6 +16,8 @@ private fun WishlistPageScreenshot() {
         items = listOf(WishlistItem("dark-mode.md"), WishlistItem("offline-quiz.md"), WishlistItem("share-results.md")),
     )
     AppTheme {
-        WishlistPageContent(repo = "LukeNeedham/FlagTutor", state = state, onRefresh = {}, onBack = {})
+        WishlistPageContent(repo = "LukeNeedham/FlagTutor", state = state, onRefresh = {}, onAdd = {}, onTitleChange = {}, onDescriptionChange = {},
+            onSave = {}, onCancel = {}, onBack = {},
+        )
     }
 }

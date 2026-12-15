@@ -50,3 +50,5 @@
   `wishlist/` directory of the app's repo (`docs/wishlist.md` in `LukeNeedham/ci-workflows`, the sync creates the directory in every app).
   *Open Claude* next to an item opens `claude.ai/code` with the prompt of `wishlistPrompt` (which also tells Claude to delete the item's file in
   the PR that implements it) and puts the same prompt on the clipboard, as the link may not fill it in everywhere.
+  *Add wishlist item* writes a new file there (`wishlist/<title as words>.md`, a commit on the default branch) with the token of Settings,
+  which then needs Contents: read and write on that repo.
