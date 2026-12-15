@@ -27,8 +27,9 @@ data class PullRequestRef(val repo: String, val number: Int) {
 }
 
 /**
- * `https://www.lukeneedham.com/apphub/pr/<repo name>/<number>`. The repo is part of the link because PR numbers
- * repeat across repos; the owner is left out as AppHub only lists [GITHUB_OWNER]'s.
+ * `https://www.lukeneedham.com/apphub/pr/<repo name>/<number>`, or `.../pr/<id>/<number>` with the app's AppHub id, which is what CI
+ * links. The app is part of the link because PR numbers repeat across repos; the owner is left out as AppHub only lists
+ * [GITHUB_OWNER]'s. [DeepLink.parse] reads the segment as a repo name, and `MainActivity` turns an id into its repo.
  */
 fun pullRequestDeepLink(repo: String, number: Int) = "https://$DEEP_LINK_HOST/$DEEP_LINK_PREFIX/pr/${repo.substringAfter('/')}/$number"
 

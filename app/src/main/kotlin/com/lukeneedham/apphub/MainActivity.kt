@@ -51,7 +51,19 @@ class MainActivity : ComponentActivity() {
     private fun open(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
         val data = intent.dataString
-        DeepLink.parse(data)?.let { pendingLink = LinkTarget.PullRequest(it); return }
+        DeepLink.parse(data)?.let { ref ->
+            // The segment of the link is the app's AppHub id, or a repo name (links from before the ids): the id is looked
+            // up in apps.json, and anything it does not know is taken as a repo name
+            lifecycleScope.launch {
+                val repo = try {
+                    api.appRepos()[ref.repo.substringAfter('/')]
+                } catch (_: Exception) {
+                    null
+                }
+                pendingLink = LinkTarget.PullRequest(if (repo == null) ref else ref.copy(repo = repo))
+            }
+            return
+        }
         val id = DeepLink.parseAppId(data) ?: return
         // The id is looked up in apps.json of the common repo; an id it does not know leaves the app on Home
         lifecycleScope.launch {

@@ -54,6 +54,14 @@ class DeepLinkTest {
     }
 
     @Test
+    fun theSegmentOfAPullRequestLinkMayBeAnId() {
+        assertEquals(
+            PullRequestRef("LukeNeedham/android-dock", 12),
+            DeepLink.parse("https://www.lukeneedham.com/apphub/pr/android-dock/12"),
+        )
+    }
+
+    @Test
     fun readsTheIdOfAnAppLink() {
         assertEquals("android-dock", DeepLink.parseAppId("https://www.lukeneedham.com/apphub/app/android-dock"))
         assertEquals("flagtutor", DeepLink.parseAppId("https://www.LukeNeedham.com/apphub/app/flagtutor/?utm=x#top"))
