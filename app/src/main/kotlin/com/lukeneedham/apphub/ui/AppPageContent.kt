@@ -51,7 +51,12 @@ internal fun AppPageContent(
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
                     }
                 },
-                actions = { PageDebugButton("AppPage") },
+                actions = {
+                    IconButton(onClick = onOpenWishlist) {
+                        Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "Wishlist")
+                    }
+                    PageDebugButton("AppPage")
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background),
             )
         },
@@ -81,8 +86,7 @@ internal fun AppPageContent(
                         onOpenPullRequest = onOpenPullRequest,
                     )
                 }
-                OutlinedButton(onClick = onOpenWishlist, modifier = Modifier.padding(top = 16.dp)) { Text("Wishlist") }
-                OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 8.dp)) { Text("Delete repo") }
+                OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 16.dp)) { Text("Delete repo") }
             }
         }
     }
