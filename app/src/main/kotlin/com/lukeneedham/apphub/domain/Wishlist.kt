@@ -24,7 +24,16 @@ interface WishlistSource {
      * [WishlistItemExistsException] when there is an item of that name already, and an `IOException` otherwise.
      */
     suspend fun add(repo: String, title: String, description: String): WishlistItem
+
+    /** The full Markdown text of [item] of [repo]. */
+    suspend fun read(repo: String, item: WishlistItem): String
+
+    /** Replaces the text of [item] of [repo] with [text] (a commit on its default branch). Throws as [add] does, and [WishlistItemChangedException] when it was changed meanwhile. */
+    suspend fun update(repo: String, item: WishlistItem, text: String)
 }
+
+/** The item was changed in the repo since it was read. */
+class WishlistItemChangedException(val fileName: String) : Exception("$fileName was changed in the repo since it was read")
 
 /** The wishlist already has a file of that name. */
 class WishlistItemExistsException(val fileName: String) : Exception("There is already a wishlist item named $fileName")

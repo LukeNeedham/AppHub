@@ -65,6 +65,16 @@ interface GithubApi {
         throw UnsupportedOperationException("createFile")
     }
 
+    /** The text and sha of the file [path] of [repo] on its default branch. Throws [NotFoundException] when it is not there. */
+    suspend fun fileContent(repo: String, path: String): FileContent {
+        throw UnsupportedOperationException("fileContent")
+    }
+
+    /** Replaces the file [path] of [repo] (whose current blob is [sha]) with [content]. Throws [FileExistsException] when [sha] is out of date. */
+    suspend fun updateFile(repo: String, path: String, content: String, sha: String, message: String) {
+        throw UnsupportedOperationException("updateFile")
+    }
+
     /** Checks [token] against GitHub and returns its allowance. Throws [InvalidTokenException] if rejected. */
     suspend fun checkToken(token: String): RateLimitInfo
 }
@@ -150,21 +160,33 @@ class KtorGithubApi(
             emptyList()
         }
 
-    override suspend fun createFile(repo: String, path: String, content: String, message: String) {
+    override suspend fun createFile(repo: String, path: String, content: String, message: String) =
+        putFile(repo, path, CreateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray())))
+
+    override suspend fun fileContent(repo: String, path: String): FileContent {
+        val file = get<ContentDto>("https://api.github.com/repos/$repo/contents/$path", forceNetwork = true)
+        val text = String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
+        return FileContent(text, file.sha.orEmpty())
+    }
+
+    override suspend fun updateFile(repo: String, path: String, content: String, sha: String, message: String) =
+        putFile(repo, path, UpdateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray()), sha))
+
+    private suspend inline fun <reified B : Any> putFile(repo: String, path: String, body: B) {
         val response = client.put("https://api.github.com/repos/$repo/contents/$path") {
             header(HttpHeaders.Accept, "application/vnd.github+json")
             header("X-GitHub-Api-Version", "2022-11-28")
             // Only ever sent to api.github.com, which is the only host this class talks to
             tokenStore.token.value?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             contentType(ContentType.Application.Json)
-            setBody(CreateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray())))
+            setBody(body)
         }
         val code = response.status.value
         if (code == 401) throw InvalidTokenException()
         // A repo the token cannot write to answers 404, like one that is not there
         if (code == 403 || code == 404) throw MissingPermissionException()
-        // GitHub refuses to create a file that is there, as it wants the sha of the old one to replace it
-        if (code == 422) throw FileExistsException(path)
+        // GitHub refuses to create a file that is there, and to replace one whose sha is out of date
+        if (code == 409 || code == 422) throw FileExistsException(path)
         if (!response.status.isSuccess()) throw IOException("GitHub returned $code for $path")
     }
 
@@ -245,11 +267,18 @@ data class RepoDto(
 
 /** A file from the contents API; [content] is base64 with line breaks. */
 @Serializable
-data class ContentDto(val content: String? = null)
+data class ContentDto(val content: String? = null, val sha: String? = null)
+
+/** The text of a file and the sha of its blob. */
+data class FileContent(val text: String, val sha: String)
 
 /** The body of a call that creates a file; no branch means the default one. */
 @Serializable
 data class CreateFileDto(val message: String, val content: String)
+
+/** The body of a call that replaces a file, [sha] being the blob it replaces. */
+@Serializable
+data class UpdateFileDto(val message: String, val content: String, val sha: String)
 
 /** The file to create is there already. */
 class FileExistsException(path: String) : IOException("GitHub already has the file $path")

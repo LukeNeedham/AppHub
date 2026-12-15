@@ -9,7 +9,27 @@ data class WishlistUiState(
     val items: List<WishlistItem> = emptyList(),
     /** The form for a new item, or null while it is closed. */
     val draft: WishlistDraft? = null,
+    /** The file names of the items that are open. */
+    val expanded: Set<String> = emptySet(),
+    /** The full text of the items that are open, by file name, once read. */
+    val texts: Map<String, String> = emptyMap(),
+    /** The file names of the items whose text is being read. */
+    val reading: Set<String> = emptySet(),
+    /** The edit in progress, or null. */
+    val edit: WishlistEdit? = null,
+    /** Why an item's text could not be read, by file name. */
+    val readErrors: Map<String, String> = emptyMap(),
 )
+
+/** The text of the item [fileName] being edited. */
+data class WishlistEdit(
+    val fileName: String,
+    val text: String,
+    val isSaving: Boolean = false,
+    val error: String? = null,
+) {
+    val canSave: Boolean get() = !isSaving && text.isNotBlank()
+}
 
 /** A new item being written. */
 data class WishlistDraft(

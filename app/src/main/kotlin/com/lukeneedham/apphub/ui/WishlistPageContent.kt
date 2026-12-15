@@ -1,11 +1,13 @@
 package com.lukeneedham.apphub.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -25,6 +27,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -49,8 +52,14 @@ internal fun WishlistPageContent(
     onDescriptionChange: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
+    onToggle: (WishlistItem) -> Unit,
+    onStartEdit: (WishlistItem) -> Unit,
+    onEditTextChange: (String) -> Unit,
+    onSaveEdit: () -> Unit,
+    onCancelEdit: () -> Unit,
     onBack: () -> Unit,
 ) {
+    state.edit?.let { edit -> EditItemDialog(edit, onEditTextChange, onSaveEdit, onCancelEdit) }
     state.draft?.let { draft ->
         NewItemDialog(draft, onTitleChange, onDescriptionChange, onSave, onCancel)
     }
@@ -90,21 +99,88 @@ internal fun WishlistPageContent(
                 }
                 Button(onClick = onAdd) { Text("Add wishlist item") }
                 state.items.forEach { item ->
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(item.title, modifier = Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
-                        OutlinedButton(
-                            onClick = {
-                                val prompt = wishlistPrompt(repo, item)
-                                // The link may not fill the prompt in everywhere, so it is on the clipboard as well
-                                clipboard.setText(AnnotatedString(prompt))
-                                uriHandler.openUri(claudeSessionUrl(repo, prompt))
-                            },
-                        ) { Text("Open Claude") }
+                    val expanded = item.fileName in state.expanded
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onToggle(item) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_expand_more),
+                                contentDescription = if (expanded) "Collapse" else "Expand",
+                                modifier = Modifier.rotate(if (expanded) 180f else 0f),
+                            )
+                            Text(
+                                item.title,
+                                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            CircleIconButton(
+                                icon = R.drawable.ic_claude,
+                                description = "Start a Claude session on ${item.title}",
+                                onClick = {
+                                    val prompt = wishlistPrompt(repo, item)
+                                    // The link may not fill the prompt in everywhere, so it is on the clipboard as well
+                                    clipboard.setText(AnnotatedString(prompt))
+                                    uriHandler.openUri(claudeSessionUrl(repo, prompt))
+                                },
+                                size = 36.dp,
+                            )
+                        }
+                        if (expanded) {
+                            val text = state.texts[item.fileName]
+                            Column(modifier = Modifier.padding(start = 32.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                when {
+                                    text != null -> {
+                                        Text(text, style = MaterialTheme.typography.bodyMedium)
+                                        OutlinedButton(onClick = { onStartEdit(item) }) {
+                                            Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Text("Edit", modifier = Modifier.padding(start = 8.dp))
+                                        }
+                                    }
+                                    item.fileName in state.reading -> Text("Loading…", style = MaterialTheme.typography.bodySmall)
+                                    else -> Text(
+                                        state.readErrors[item.fileName] ?: "Could not read the item",
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun EditItemDialog(
+    edit: WishlistEdit,
+    onTextChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { if (!edit.isSaving) onCancel() },
+        title = { Text("Edit ${WishlistItem(edit.fileName).title}") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = edit.text,
+                    onValueChange = onTextChange,
+                    label = { Text("Text") },
+                    minLines = 6,
+                    enabled = !edit.isSaving,
+                )
+                if (edit.error != null) {
+                    Text(edit.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = { Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") } },
+        dismissButton = { TextButton(onClick = onCancel, enabled = !edit.isSaving) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -157,6 +233,11 @@ private fun Preview() {
             onDescriptionChange = {},
             onSave = {},
             onCancel = {},
+            onToggle = {},
+            onStartEdit = {},
+            onEditTextChange = {},
+            onSaveEdit = {},
+            onCancelEdit = {},
             onBack = {},
         )
     }

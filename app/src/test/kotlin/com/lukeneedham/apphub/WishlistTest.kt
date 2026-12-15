@@ -2,6 +2,7 @@ package com.lukeneedham.apphub
 
 import com.lukeneedham.apphub.data.CommentDto
 import com.lukeneedham.apphub.data.ContentEntryDto
+import com.lukeneedham.apphub.data.FileContent
 import com.lukeneedham.apphub.data.FileExistsException
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.IssueDto
@@ -10,6 +11,7 @@ import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.MissingPermissionException
+import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.domain.wishlistFileName
@@ -110,6 +112,8 @@ class WishlistTest {
         val ok = object : WishlistSource {
             override suspend fun items(repo: String) = listOf(WishlistItem("a.md"))
             override suspend fun add(repo: String, title: String, description: String) = WishlistItem("new.md")
+            override suspend fun read(repo: String, item: WishlistItem) = ""
+            override suspend fun update(repo: String, item: WishlistItem, text: String) {}
         }
         val viewModel = WishlistViewModel("o/r", ok)
         advanceUntilIdle()
@@ -119,6 +123,8 @@ class WishlistTest {
         val failing = object : WishlistSource {
             override suspend fun items(repo: String): List<WishlistItem> = throw java.io.IOException("offline")
             override suspend fun add(repo: String, title: String, description: String): WishlistItem = throw java.io.IOException("offline")
+            override suspend fun read(repo: String, item: WishlistItem): String = throw java.io.IOException("offline")
+            override suspend fun update(repo: String, item: WishlistItem, text: String): Unit = throw java.io.IOException("offline")
         }
         val failed = WishlistViewModel("o/r", failing)
         advanceUntilIdle()
@@ -172,6 +178,8 @@ class WishlistTest {
                 added += title
                 return WishlistItem("b.md")
             }
+            override suspend fun read(repo: String, item: WishlistItem) = ""
+            override suspend fun update(repo: String, item: WishlistItem, text: String) {}
         }
         val viewModel = WishlistViewModel("o/r", source)
         advanceUntilIdle()
@@ -191,5 +199,64 @@ class WishlistTest {
         advanceUntilIdle()
         assertNotNull(viewModel.uiState.value.draft?.error)
         assertFalse(viewModel.uiState.value.draft!!.isSaving)
+    }
+
+    @Test
+    fun `an item opens to its full text, closes again, and an edit is saved to the repo`() = runTest {
+        val saved = mutableListOf<String>()
+        val source = object : WishlistSource {
+            override suspend fun items(repo: String) = listOf(WishlistItem("a.md"))
+            override suspend fun add(repo: String, title: String, description: String) = WishlistItem("b.md")
+            override suspend fun read(repo: String, item: WishlistItem) = "# A\n\nFull text"
+            override suspend fun update(repo: String, item: WishlistItem, text: String) {
+                saved += text
+            }
+        }
+        val viewModel = WishlistViewModel("o/r", source)
+        advanceUntilIdle()
+        val item = WishlistItem("a.md")
+
+        viewModel.toggle(item)
+        advanceUntilIdle()
+        assertTrue("a.md" in viewModel.uiState.value.expanded)
+        assertEquals("# A\n\nFull text", viewModel.uiState.value.texts["a.md"])
+
+        viewModel.toggle(item)
+        assertFalse("a.md" in viewModel.uiState.value.expanded)
+
+        viewModel.startEdit(item)
+        viewModel.onEditTextChange("# A\n\nNew text")
+        viewModel.saveEdit()
+        advanceUntilIdle()
+        assertEquals(listOf("# A\n\nNew text"), saved)
+        assertEquals("# A\n\nNew text", viewModel.uiState.value.texts["a.md"])
+        assertEquals(null, viewModel.uiState.value.edit)
+    }
+
+    @Test
+    fun `the repository updates a file with the sha it read, and reports a change made meanwhile`() = runTest {
+        val updates = mutableListOf<String>()
+        var stale = false
+        val api = object : GithubApi by FakeApi(emptyList()) {
+            override suspend fun fileContent(repo: String, path: String) = FileContent("text", "sha1")
+            override suspend fun updateFile(repo: String, path: String, content: String, sha: String, message: String) {
+                if (stale) throw FileExistsException(path)
+                updates += "$path $sha $content"
+            }
+        }
+        val repository = WishlistRepository(api)
+        val item = WishlistItem("a.md")
+
+        assertEquals("text", repository.read("o/r", item))
+        repository.update("o/r", item, "new")
+        assertEquals(listOf("wishlist/a.md sha1 new"), updates)
+
+        stale = true
+        try {
+            repository.update("o/r", item, "newer")
+            org.junit.Assert.fail("expected an exception")
+        } catch (e: WishlistItemChangedException) {
+            assertEquals("a.md", e.fileName)
+        }
     }
 }

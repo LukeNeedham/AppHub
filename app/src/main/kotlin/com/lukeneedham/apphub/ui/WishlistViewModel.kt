@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.RateLimitException
+import com.lukeneedham.apphub.domain.WishlistItem
+import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.common.logger.Logger
@@ -72,6 +74,68 @@ class WishlistViewModel(
         }
     }
 
+    /** Opens or closes [item]; its text is read when it is opened for the first time. */
+    fun toggle(item: WishlistItem) {
+        val state = _uiState.value
+        if (item.fileName in state.expanded) {
+            _uiState.value = state.copy(expanded = state.expanded - item.fileName)
+            return
+        }
+        _uiState.value = state.copy(expanded = state.expanded + item.fileName)
+        if (item.fileName !in state.texts) read(item)
+    }
+
+    private fun read(item: WishlistItem) {
+        _uiState.value = _uiState.value.let { it.copy(reading = it.reading + item.fileName, readErrors = it.readErrors - item.fileName) }
+        viewModelScope.launch {
+            try {
+                val text = source.read(repo, item)
+                _uiState.value = _uiState.value.let { it.copy(reading = it.reading - item.fileName, texts = it.texts + (item.fileName to text)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Could not read ${item.fileName} of $repo", e)
+                _uiState.value = _uiState.value.let {
+                    it.copy(reading = it.reading - item.fileName, readErrors = it.readErrors + (item.fileName to (e.message ?: "Could not read the item")))
+                }
+            }
+        }
+    }
+
+    fun startEdit(item: WishlistItem) {
+        val text = _uiState.value.texts[item.fileName] ?: return
+        _uiState.value = _uiState.value.copy(edit = WishlistEdit(item.fileName, text))
+    }
+
+    fun cancelEdit() {
+        _uiState.value = _uiState.value.copy(edit = null)
+    }
+
+    fun onEditTextChange(text: String) = updateEdit { it.copy(text = text, error = null) }
+
+    /** Writes the edited text to the repo, and closes the editor when it is there. */
+    fun saveEdit() {
+        val edit = _uiState.value.edit ?: return
+        if (!edit.canSave) return
+        updateEdit { it.copy(isSaving = true, error = null) }
+        viewModelScope.launch {
+            try {
+                source.update(repo, WishlistItem(edit.fileName), edit.text)
+                _uiState.value = _uiState.value.let { it.copy(texts = it.texts + (edit.fileName to edit.text), edit = null) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Could not update ${edit.fileName} of $repo", e)
+                updateEdit { it.copy(isSaving = false, error = describeSave(e)) }
+            }
+        }
+    }
+
+    private fun updateEdit(change: (WishlistEdit) -> WishlistEdit) {
+        val edit = _uiState.value.edit ?: return
+        _uiState.value = _uiState.value.copy(edit = change(edit))
+    }
+
     private fun updateDraft(change: (WishlistDraft) -> WishlistDraft) {
         val draft = _uiState.value.draft ?: return
         _uiState.value = _uiState.value.copy(draft = change(draft))
@@ -82,7 +146,8 @@ class WishlistViewModel(
             is InvalidTokenException -> "GitHub rejected your token. Replace or remove it in Settings."
             is MissingPermissionException -> "Your token cannot write to this repo. In Settings, use a token with Contents: read and write."
             is WishlistItemExistsException -> "There is already an item named ${e.fileName}. Pick another title."
-            else -> e.message ?: "Could not add the item"
+            is WishlistItemChangedException -> "${e.fileName} was changed in the repo meanwhile. Cancel, refresh and edit it again."
+            else -> e.message ?: "Could not save the item"
         }
 
     private fun describe(e: Exception): String =

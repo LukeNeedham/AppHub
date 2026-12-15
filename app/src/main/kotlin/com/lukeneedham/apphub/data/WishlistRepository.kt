@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.WISHLIST_DIR
 import com.lukeneedham.apphub.domain.WishlistItem
+import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.wishlistFileName
 import com.lukeneedham.apphub.domain.wishlistFileText
@@ -24,5 +25,27 @@ class WishlistRepository(private val api: GithubApi) : WishlistSource {
             throw WishlistItemExistsException(fileName)
         }
         return WishlistItem(fileName)
+    }
+
+    /** The sha of each item as last read, which a save has to name. */
+    private val shas = mutableMapOf<String, String>()
+
+    override suspend fun read(repo: String, item: WishlistItem): String {
+        val file = api.fileContent(repo, "$WISHLIST_DIR/${item.fileName}")
+        shas["$repo/${item.fileName}"] = file.sha
+        return file.text
+    }
+
+    override suspend fun update(repo: String, item: WishlistItem, text: String) {
+        val key = "$repo/${item.fileName}"
+        val path = "$WISHLIST_DIR/${item.fileName}"
+        val sha = shas[key] ?: api.fileContent(repo, path).sha
+        try {
+            api.updateFile(repo, path, text, sha, "Update ${item.fileName} on the wishlist")
+        } catch (e: FileExistsException) {
+            shas.remove(key)
+            throw WishlistItemChangedException(item.fileName)
+        }
+        shas.remove(key)
     }
 }

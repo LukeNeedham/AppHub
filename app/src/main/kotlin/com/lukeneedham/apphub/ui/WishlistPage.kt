@@ -22,6 +22,11 @@ fun WishlistPage(
         onDescriptionChange = viewModel::onDescriptionChange,
         onSave = viewModel::save,
         onCancel = viewModel::cancelDraft,
+        onToggle = viewModel::toggle,
+        onStartEdit = viewModel::startEdit,
+        onEditTextChange = viewModel::onEditTextChange,
+        onSaveEdit = viewModel::saveEdit,
+        onCancelEdit = viewModel::cancelEdit,
         onBack = onBack,
     )
 }
