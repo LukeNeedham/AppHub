@@ -20,6 +20,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class PullRequest(val repo: String, val number: Int, val openedAt: Long = 0) : Route
 
+    /** The wishlist of one app, by its repo `owner/name`: the Markdown files of its `wishlist/` directory. */
+    @Serializable
+    data class Wishlist(val repo: String) : Route
+
     /** Where an app is deleted and removed from `apps.json`, by its repo `owner/name`. */
     @Serializable
     data class RemoveApp(val repo: String) : Route

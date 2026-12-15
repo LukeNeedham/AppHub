@@ -37,6 +37,7 @@ internal fun AppPageContent(
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onDeleteRepo: () -> Unit,
+    onOpenWishlist: () -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.colors.background
@@ -80,7 +81,8 @@ internal fun AppPageContent(
                         onOpenPullRequest = onOpenPullRequest,
                     )
                 }
-                OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 16.dp)) { Text("Delete repo") }
+                OutlinedButton(onClick = onOpenWishlist, modifier = Modifier.padding(top = 16.dp)) { Text("Wishlist") }
+                OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 8.dp)) { Text("Delete repo") }
             }
         }
     }
@@ -101,6 +103,7 @@ private fun Preview() {
             mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
             onOpenPullRequest = {},
             onDeleteRepo = {},
+            onOpenWishlist = {},
             onBack = {},
         )
     }

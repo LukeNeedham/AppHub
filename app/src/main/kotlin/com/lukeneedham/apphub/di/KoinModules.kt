@@ -15,6 +15,7 @@ import com.lukeneedham.apphub.data.PrefsInstallTracker
 import com.lukeneedham.apphub.data.PrefsPullRequestCache
 import com.lukeneedham.apphub.data.PullRequestCache
 import com.lukeneedham.apphub.data.PullRequestRepository
+import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.data.githubHttpClient
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
@@ -26,6 +27,7 @@ import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RemoveAppSource
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.AppViewModel
 import com.lukeneedham.apphub.ui.HomeViewModel
@@ -33,6 +35,7 @@ import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import com.lukeneedham.apphub.ui.RemoveAppViewModel
 import com.lukeneedham.apphub.ui.SettingsViewModel
+import com.lukeneedham.apphub.ui.WishlistViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -55,6 +58,7 @@ object KoinModules {
         single<PullRequestCache> { PrefsPullRequestCache(androidContext()) }
         single { PullRequestRepository(get(), get()) } bind PullRequestSource::class
         single { MainBuildRepository(get(), get()) } bind MainBuildSource::class
+        single<WishlistSource> { WishlistRepository(get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
         single<ApkInstaller> { AndroidApkInstaller(androidContext()) }
@@ -65,6 +69,7 @@ object KoinModules {
         viewModel { (repo: String) -> AppViewModel(repo, get(), get(), get(), get(), get()) }
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
+        viewModel { (repo: String) -> WishlistViewModel(repo, get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }

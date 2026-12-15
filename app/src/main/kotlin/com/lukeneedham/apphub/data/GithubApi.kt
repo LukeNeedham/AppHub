@@ -5,6 +5,7 @@ import com.lukeneedham.apphub.domain.MAIN_RELEASE_TAG
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.WISHLIST_DIR
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
@@ -50,6 +51,9 @@ interface GithubApi {
 
     /** The ISO-8601 instant the release tagged [tag] was published; null when there is no such release. */
     suspend fun releasePublishedAt(repo: String, tag: String): String?
+
+    /** The entries of the `wishlist/` directory of [repo]; empty when it has none. */
+    suspend fun wishlist(repo: String): List<ContentEntryDto> = emptyList()
 
     /** Checks [token] against GitHub and returns its allowance. Throws [InvalidTokenException] if rejected. */
     suspend fun checkToken(token: String): RateLimitInfo
@@ -126,6 +130,14 @@ class KtorGithubApi(
             get<ReleaseDto>("https://api.github.com/repos/$repo/releases/tags/$tag").let { it.publishedAt ?: it.createdAt }
         } catch (e: NotFoundException) {
             null
+        }
+
+    override suspend fun wishlist(repo: String): List<ContentEntryDto> =
+        try {
+            // Revalidated every time: the wishlist changes with a push, and a 304 is free of the rate limit
+            get<List<ContentEntryDto>>("https://api.github.com/repos/$repo/contents/$WISHLIST_DIR", forceNetwork = true)
+        } catch (e: NotFoundException) {
+            emptyList()
         }
 
     override suspend fun checkToken(token: String): RateLimitInfo {
@@ -206,6 +218,10 @@ data class RepoDto(
 /** A file from the contents API; [content] is base64 with line breaks. */
 @Serializable
 data class ContentDto(val content: String? = null)
+
+/** One entry of a directory listing of the contents API. */
+@Serializable
+data class ContentEntryDto(val name: String? = null, val type: String? = null)
 
 /** One entry of the common repo's `apps.json`. */
 @Serializable
