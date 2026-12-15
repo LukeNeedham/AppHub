@@ -23,7 +23,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- https://www.lukeneedham.com/apphub/pr/<repo>/<number>: opens that pull request's page. autoVerify needs
+            <!-- https://www.lukeneedham.com/apphub/pr/<id>/<number>: opens that pull request's page, the id being the app's AppHub id (never its repo name). autoVerify needs
                  https://www.lukeneedham.com/.well-known/assetlinks.json to list this app; see the README -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
