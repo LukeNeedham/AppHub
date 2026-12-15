@@ -24,7 +24,8 @@ Every app has one too, `https://www.lukeneedham.com/apphub/app/<id>`, with the s
 <img src="docs/screenshots/01-HomePage.png" width="240" alt="Home Page">
 <img src="docs/screenshots/02-PullRequestPage.png" width="240" alt="Pull Request Page">
 <img src="docs/screenshots/03-NewAppPage.png" width="240" alt="New App Page">
-<img src="docs/screenshots/04-SettingsPage.png" width="240" alt="Settings Page">
+<img src="docs/screenshots/04-WishlistPage.png" width="240" alt="Wishlist Page">
+<img src="docs/screenshots/05-SettingsPage.png" width="240" alt="Settings Page">
 
 ## Getting started as a user
 

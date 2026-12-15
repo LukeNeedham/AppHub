@@ -1,4 +1,5 @@
 HomePage
 PullRequestPage
 NewAppPage
+WishlistPage
 SettingsPage
