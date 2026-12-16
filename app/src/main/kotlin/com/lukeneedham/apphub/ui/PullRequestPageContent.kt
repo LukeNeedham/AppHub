@@ -241,19 +241,19 @@ private fun Preview() {
 
 /**
  * One full-width control of one size and shape in every state, styled like the status pill of Home (docs/status-colors.md):
- * the merge button once CI passed, before that what CI is doing. Purple is for what you can act on, blue for running, red for broken.
+ * the merge button once CI passed (green), before that what CI is doing (blue running, red broken, grey unknown). Never a solid fill: see docs/style-guide.md.
  */
 @Composable
 private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit, onOpenChecks: () -> Unit, onRefresh: () -> Unit) {
     val colors = AppTheme.colors
     when (val ci = state.ci) {
         CiStatus.Passed -> when {
-            state.isMerging -> StatusBar(colors.action, filled = true, onClick = null) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = colors.onAccent)
-                Text("Merging", color = colors.onAccent)
+            state.isMerging -> StatusBar(colors.installed, onClick = null) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
+                Text("Merging")
             }
             isDraft -> StatusBar(colors.idle, onClick = null) { Text("Draft") }
-            else -> StatusBar(colors.action, filled = true, onClick = onMerge) { Text("Merge", color = colors.onAccent) }
+            else -> StatusBar(colors.installed, onClick = onMerge) { Text("Merge") }
         }
         CiStatus.Checking -> StatusBar(colors.building, onClick = onOpenChecks) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
@@ -280,13 +280,13 @@ private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -
 }
 
 /**
- * The shared body: [color] on a faint tint of itself with a border, as the pill of Home, or [filled] with [color] for the one thing to
- * press. [content] gets the colour to draw its icon in, and its text takes it too.
+ * The shared body: [color] on a faint tint of itself with a border, as the pill of Home (docs/style-guide.md). [content] gets the
+ * colour to draw its icon in, and its text takes it too.
  */
 @Composable
-private fun StatusBar(color: Color, onClick: (() -> Unit)?, filled: Boolean = false, content: @Composable RowScope.(Color) -> Unit) {
+private fun StatusBar(color: Color, onClick: (() -> Unit)?, content: @Composable RowScope.(Color) -> Unit) {
     // The pale status colours do not read as text on their own tint in light mode, so the text takes a darker shade
-    val tone = if (filled) AppTheme.colors.onAccent else if (isSystemInDarkTheme()) color else lerp(color, Color.Black, 0.3f)
+    val tone = if (isSystemInDarkTheme()) color else lerp(color, Color.Black, 0.3f)
     val shape = RoundedCornerShape(12.dp)
     val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     val body: @Composable () -> Unit = {
@@ -300,8 +300,8 @@ private fun StatusBar(color: Color, onClick: (() -> Unit)?, filled: Boolean = fa
             }
         }
     }
-    val container = if (filled) color else color.copy(alpha = 0.14f)
-    val border = if (filled) null else BorderStroke(1.dp, color.copy(alpha = 0.45f))
+    val container = color.copy(alpha = 0.14f)
+    val border = BorderStroke(1.dp, color.copy(alpha = 0.45f))
     if (onClick != null) {
         Surface(onClick = onClick, modifier = modifier, shape = shape, color = container, border = border, content = body)
     } else {
