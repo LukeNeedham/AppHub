@@ -127,8 +127,8 @@ private fun HomePageScreenshot() {
                 initialRepo = null,
                 onRefresh = {},
                 onOpenSettings = {},
-                onNewApp = {},
                 onOpenWishlist = {},
+                newAppPage = {},
                 appPage = { repo ->
                     AppPageContent(
                         state = AppUiState(isLoading = false, section = state.repos.first { it.repo == repo }),

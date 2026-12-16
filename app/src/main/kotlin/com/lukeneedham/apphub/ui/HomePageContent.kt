@@ -132,13 +132,13 @@ internal fun HomePageContent(
     initialRepo: String?,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
-    onNewApp: () -> Unit,
     onOpenWishlist: (String) -> Unit,
     appPage: @Composable (String) -> Unit,
+    newAppPage: @Composable () -> Unit,
 ) {
     val background = AppTheme.colors.background
     val repos = state.repos.map { it.repo }
-    val pagerState = rememberPagerState(initialPage = repos.indexOf(initialRepo).coerceAtLeast(0)) { repos.size }
+    val pagerState = rememberPagerState(initialPage = repos.indexOf(initialRepo).coerceAtLeast(0)) { repos.size + 1 }
     val scope = rememberCoroutineScope()
     var jumping by remember { mutableStateOf(false) }
     var jumpId by remember { mutableIntStateOf(0) }
@@ -151,7 +151,7 @@ internal fun HomePageContent(
             pagerState.scrollToPage(index)
         }
     }
-    val selectedIndex = pagerState.currentPage.coerceIn(0, (repos.size - 1).coerceAtLeast(0))
+    val selectedIndex = pagerState.currentPage.coerceIn(0, repos.size)
     Scaffold(
         containerColor = background,
         topBar = {
@@ -164,9 +164,6 @@ internal fun HomePageContent(
                                 Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "Wishlist")
                             }
                         }
-                        IconButton(onClick = onNewApp) {
-                            Icon(painterResource(R.drawable.ic_add), contentDescription = "New project")
-                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
@@ -177,56 +174,42 @@ internal fun HomePageContent(
                         scrolledContainerColor = background,
                     ),
                 )
-                if (repos.isNotEmpty()) {
-                    RepoNavigation(
-                        repos = repos,
-                        prCounts = state.repos.map { it.pullRequests.size },
-                        selectedIndex = selectedIndex,
-                        // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
-                        followList = !jumping,
-                        onSelect = { index ->
-                            val id = ++jumpId
-                            scope.launch {
-                                jumping = true
-                                try {
-                                    pagerState.animateScrollToPage(index)
-                                } finally {
-                                    // A later jump has taken over if the id moved on
-                                    if (id == jumpId) jumping = false
-                                }
+                RepoNavigation(
+                    repos = repos,
+                    prCounts = state.repos.map { it.pullRequests.size },
+                    selectedIndex = selectedIndex,
+                    // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
+                    followList = !jumping,
+                    onSelect = { index ->
+                        val id = ++jumpId
+                        scope.launch {
+                            jumping = true
+                            try {
+                                pagerState.animateScrollToPage(index)
+                            } finally {
+                                // A later jump has taken over if the id moved on
+                                if (id == jumpId) jumping = false
                             }
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         },
     ) { padding ->
-        if (repos.isEmpty()) {
-            PullToRefreshBox(
-                isRefreshing = state.isLoading,
-                onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize().padding(padding),
-            ) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    if (state.error != null) {
-                        ErrorCard(state.error, onRetry = onRefresh)
-                    } else {
-                        Text(
-                            if (state.isLoading) "Loading…" else "No projects yet",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.colors.textSecondary,
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        )
-                    }
-                }
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // With no project yet, a failed load is shown here, above the page that creates one
+            if (repos.isEmpty() && state.error != null) {
+                Box(Modifier.padding(16.dp)) { ErrorCard(state.error, onRetry = onRefresh) }
             }
-        } else {
             HorizontalPager(
                 state = pagerState,
                 // The page count can shrink before this composition has the shorter list: never index past it
-                key = { repos.getOrNull(it) ?: it },
-                modifier = Modifier.fillMaxSize().padding(padding),
-            ) { page -> repos.getOrNull(page)?.let { appPage(it) } }
+                key = { repos.getOrNull(it) ?: if (it == repos.size) NewAppKey else "extra-$it" },
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                val repo = repos.getOrNull(page)
+                if (repo != null) appPage(repo) else newAppPage()
+            }
         }
     }
 }
@@ -295,8 +278,9 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            itemsIndexed(repos, key = { _, repo -> repo }) { index, repo ->
-                val name = repo.substringAfter('/')
+            itemsIndexed(repos + NewAppKey, key = { _, repo -> repo }) { index, repo ->
+                val isNew = repo == NewAppKey
+                val name = if (isNew) "New project" else repo.substringAfter('/')
                 val count = prCounts.getOrElse(index) { 0 }
                 Box(
                     modifier = Modifier
@@ -319,19 +303,23 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                         },
                         modifier = Modifier
                             .fillMaxSize()
-                            .semantics { contentDescription = "Jump to $name" },
+                            .semantics { contentDescription = if (isNew) "New project" else "Jump to $name" },
                         shape = CircleShape,
                         color = AppTheme.colors.card,
                         border = BorderStroke(1.dp, AppTheme.colors.border),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            // The initial shows for repos without an icon, and under the icon while it loads
-                            Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
-                            AsyncImage(
-                                model = freshIconRequest(repo),
-                                contentDescription = null,
-                                modifier = Modifier.padding(4.dp).fillMaxSize().clip(CircleShape),
-                            )
+                            if (isNew) {
+                                Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.colors.textSecondary)
+                            } else {
+                                // The initial shows for repos without an icon, and under the icon while it loads
+                                Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                                AsyncImage(
+                                    model = freshIconRequest(repo),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(4.dp).fillMaxSize().clip(CircleShape),
+                                )
+                            }
                         }
                     }
                     if (count > 0) {
@@ -358,6 +346,9 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
         }
     }
 }
+
+/** The key of the last item of the icon row, which is the page that creates a project; no repo is named so. */
+private const val NewAppKey = "+new"
 
 @Composable
 internal fun ErrorCard(message: String, onRetry: () -> Unit) {
@@ -1018,9 +1009,9 @@ private fun Preview() {
             initialRepo = null,
             onRefresh = {},
             onOpenSettings = {},
-            onNewApp = {},
             onOpenWishlist = {},
             appPage = {},
+            newAppPage = {},
         )
     }
 }

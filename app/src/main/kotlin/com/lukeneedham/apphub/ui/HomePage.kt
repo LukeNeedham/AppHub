@@ -13,7 +13,6 @@ fun HomePage(
     initialRepo: String?,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenSettings: () -> Unit,
-    onNewApp: () -> Unit,
     onOpenWishlist: (String) -> Unit,
     onDeleteRepo: (String) -> Unit,
 ) {
@@ -25,8 +24,8 @@ fun HomePage(
         initialRepo = initialRepo,
         onRefresh = viewModel::refresh,
         onOpenSettings = onOpenSettings,
-        onNewApp = onNewApp,
         onOpenWishlist = onOpenWishlist,
+        newAppPage = { NewAppPage(onOpenSettings = onOpenSettings) },
         appPage = { repo ->
             AppPage(
                 repo = repo,

@@ -23,7 +23,6 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 initialRepo = route.repo,
                 onOpenPullRequest = { navigateTo(Route.PullRequest(it.repo, it.number)) },
                 onOpenSettings = { navigateTo(Route.Settings) },
-                onNewApp = { navigateTo(Route.NewApp) },
                 onOpenWishlist = { navigateTo(Route.Wishlist(it)) },
                 onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
             )
@@ -41,11 +40,6 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             Route.Settings -> SettingsPage(
                 onBack = ::onBack,
                 onOpenDebug = if (DebugKit.enabled) ({ navigateTo(Route.Debug) }) else null,
-            )
-
-            Route.NewApp -> NewAppPage(
-                onBack = ::onBack,
-                onOpenSettings = { navigateTo(Route.Settings) },
             )
 
             Route.Debug -> DebugPage(
