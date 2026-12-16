@@ -34,7 +34,8 @@ class PullRequestRepositoryTest {
         val commentCalls = mutableListOf<Int>()
         var rateLimitedOn: Int? = null
         override suspend fun openPullRequests() = issues
-        override suspend fun repositories(): List<String> = emptyList()
+        var repos: List<String> = emptyList()
+        override suspend fun repositories(): List<String> = repos
         override suspend fun commonApps(): Set<String> = setOf("o/r")
         override suspend fun checkToken(token: String) = RateLimitInfo(5000, 5000)
         override suspend fun mainRelease(repo: String): ReleaseDto? = null
@@ -65,6 +66,15 @@ class PullRequestRepositoryTest {
         api.commentCalls.clear()
         repository.openPullRequests()
         assertEquals(listOf(1, 2), api.commentCalls.sorted())
+    }
+
+    @Test
+    fun theCommonRepoIsShownLikeAnApp() = runTest {
+        val api = FakeApi(listOf(issue(1, "t1")), comment)
+        api.repos = listOf("o/r", "LukeNeedham/ci-workflows", "o/other")
+        val repository = PullRequestRepository(api, MemoryCache())
+
+        assertEquals(listOf("o/r", "LukeNeedham/ci-workflows"), repository.repositories())
     }
 
     @Test
