@@ -63,10 +63,6 @@ internal fun WishlistPageContent(
     onBack: () -> Unit,
 ) {
     state.deleting?.let { deleting -> DeleteItemDialog(deleting, onConfirmDelete, onCancelDelete) }
-    state.edit?.let { edit -> EditItemDialog(edit, onEditTextChange, onSaveEdit, onCancelEdit) }
-    state.draft?.let { draft ->
-        NewItemDialog(draft, onTitleChange, onDescriptionChange, onSave, onCancel)
-    }
     val background = AppTheme.colors.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
@@ -101,7 +97,6 @@ internal fun WishlistPageContent(
                 if (!state.isLoading && state.error == null && state.items.isEmpty()) {
                     Text("Nothing on the wishlist. Add a Markdown file to the wishlist directory of the repo.")
                 }
-                Button(onClick = onAdd) { Text("Add wishlist item") }
                 state.items.forEach { item ->
                     val expanded = item.fileName in state.expanded
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -134,7 +129,9 @@ internal fun WishlistPageContent(
                         if (expanded) {
                             val text = state.texts[item.fileName]
                             Column(modifier = Modifier.padding(start = 32.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val edit = state.edit?.takeIf { it.fileName == item.fileName }
                                 when {
+                                    edit != null -> EditItemForm(edit, onEditTextChange, onSaveEdit, onCancelEdit)
                                     text != null -> {
                                         Text(text, style = MaterialTheme.typography.bodyMedium)
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -158,6 +155,12 @@ internal fun WishlistPageContent(
                             }
                         }
                     }
+                }
+                val draft = state.draft
+                if (draft != null) {
+                    NewItemForm(draft, onTitleChange, onDescriptionChange, onSave, onCancel)
+                } else {
+                    CircleIconButton(icon = R.drawable.ic_add, description = "Add wishlist item", onClick = onAdd)
                 }
             }
         }
@@ -187,69 +190,65 @@ private fun DeleteItemDialog(
 }
 
 @Composable
-private fun EditItemDialog(
+private fun EditItemForm(
     edit: WishlistEdit,
     onTextChange: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!edit.isSaving) onCancel() },
-        title = { Text("Edit ${WishlistItem(edit.fileName).title}") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = edit.text,
-                    onValueChange = onTextChange,
-                    label = { Text("Text") },
-                    minLines = 6,
-                    enabled = !edit.isSaving,
-                )
-                if (edit.error != null) {
-                    Text(edit.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = { Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") } },
-        dismissButton = { TextButton(onClick = onCancel, enabled = !edit.isSaving) { Text("Cancel") } },
-    )
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = edit.text,
+            onValueChange = onTextChange,
+            label = { Text("Text") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 6,
+            enabled = !edit.isSaving,
+        )
+        if (edit.error != null) {
+            Text(edit.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") }
+            TextButton(onClick = onCancel, enabled = !edit.isSaving) { Text("Cancel") }
+        }
+    }
 }
 
 @Composable
-private fun NewItemDialog(
+private fun NewItemForm(
     draft: WishlistDraft,
     onTitleChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!draft.isSaving) onCancel() },
-        title = { Text("New wishlist item") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = draft.title,
-                    onValueChange = onTitleChange,
-                    label = { Text("Title") },
-                    singleLine = true,
-                    enabled = !draft.isSaving,
-                )
-                OutlinedTextField(
-                    value = draft.description,
-                    onValueChange = onDescriptionChange,
-                    label = { Text("What is wanted, and why") },
-                    minLines = 4,
-                    enabled = !draft.isSaving,
-                )
-                if (draft.error != null) {
-                    Text(draft.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = { Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Add") } },
-        dismissButton = { TextButton(onClick = onCancel, enabled = !draft.isSaving) { Text("Cancel") } },
-    )
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("New wishlist item", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(
+            value = draft.title,
+            onValueChange = onTitleChange,
+            label = { Text("Title") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            enabled = !draft.isSaving,
+        )
+        OutlinedTextField(
+            value = draft.description,
+            onValueChange = onDescriptionChange,
+            label = { Text("What is wanted, and why") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 4,
+            enabled = !draft.isSaving,
+        )
+        if (draft.error != null) {
+            Text(draft.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Add") }
+            TextButton(onClick = onCancel, enabled = !draft.isSaving) { Text("Cancel") }
+        }
+    }
 }
 
 @Preview
