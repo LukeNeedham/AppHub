@@ -55,7 +55,7 @@
   `wishlist/` directory of the app's repo (`docs/wishlist.md` in `LukeNeedham/ci-workflows`, the sync creates the directory in every app).
   The Claude icon button (`CircleIconButton`, as elsewhere in the app) next to an item opens `claude.ai/code` with the prompt of `wishlistPrompt` (which also tells Claude to delete the item's file in
   the PR that implements it) and puts the same prompt on the clipboard, as the link may not fill it in everywhere.
-  *Add wishlist item* writes a new file there (`wishlist/<title as words>.md`, a commit on the default branch) with the token of Settings,
+  The form always at the bottom of the page (one text field, *Save* and *Discard*; the title is its first words) writes a new file there (`wishlist/<title as words>.md`, a commit on the default branch) with the token of Settings,
   which then needs Contents: read and write on that repo.
   Tapping an item expands or collapses it to its full text (read from the repo); *Edit* there opens an editor whose *Save* commits the new text to the
   item's file (with the sha it was read at, so a change made meanwhile is refused).

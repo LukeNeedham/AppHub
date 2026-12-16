@@ -15,6 +15,8 @@ import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.domain.wishlistFileName
+import com.lukeneedham.apphub.domain.wishlistTitle
+import com.lukeneedham.apphub.ui.WishlistDraft
 import com.lukeneedham.apphub.domain.wishlistFileText
 import com.lukeneedham.apphub.domain.claudeSessionUrl
 import com.lukeneedham.apphub.domain.isWishlistItem
@@ -170,6 +172,12 @@ class WishlistTest {
     }
 
     @Test
+    fun `the title of a request is its first words`() {
+        assertEquals("one two three four five six", wishlistTitle("  one two\nthree four five six seven eight"))
+        assertEquals("Dark mode", wishlistTitle("Dark mode"))
+    }
+
+    @Test
     fun `saving a draft adds the item to the list and closes the form, and a refused token keeps the form open with a message`() = runTest {
         val added = mutableListOf<String>()
         var refuse = false
@@ -187,21 +195,19 @@ class WishlistTest {
         val viewModel = WishlistViewModel("o/r", source)
         advanceUntilIdle()
 
-        viewModel.startDraft()
-        viewModel.onTitleChange("B")
+        viewModel.onDraftTextChange("B")
         viewModel.save()
         advanceUntilIdle()
         assertEquals(listOf("B"), added)
         assertEquals(listOf(WishlistItem("a.md"), WishlistItem("b.md")), viewModel.uiState.value.items)
-        assertEquals(null, viewModel.uiState.value.draft)
+        assertEquals(WishlistDraft(), viewModel.uiState.value.draft)
 
         refuse = true
-        viewModel.startDraft()
-        viewModel.onTitleChange("C")
+        viewModel.onDraftTextChange("C")
         viewModel.save()
         advanceUntilIdle()
-        assertNotNull(viewModel.uiState.value.draft?.error)
-        assertFalse(viewModel.uiState.value.draft!!.isSaving)
+        assertNotNull(viewModel.uiState.value.draft.error)
+        assertFalse(viewModel.uiState.value.draft.isSaving)
     }
 
     @Test

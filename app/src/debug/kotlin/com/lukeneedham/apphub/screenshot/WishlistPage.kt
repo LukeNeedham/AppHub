@@ -18,8 +18,8 @@ private fun WishlistPageScreenshot() {
         texts = mapOf("offline-quiz.md" to "# Offline quiz\n\nThe quiz should work without a connection, with the flags kept on the device."),
     )
     AppTheme {
-        WishlistPageContent(repo = "LukeNeedham/FlagTutor", state = state, onRefresh = {}, onAdd = {}, onTitleChange = {}, onDescriptionChange = {},
-            onSave = {}, onCancel = {}, onToggle = {}, onStartEdit = {}, onEditTextChange = {}, onSaveEdit = {}, onCancelEdit = {}, onAskDelete = {}, onConfirmDelete = {}, onCancelDelete = {}, onBack = {},
+        WishlistPageContent(repo = "LukeNeedham/FlagTutor", state = state, onRefresh = {}, onDraftTextChange = {},
+            onSave = {}, onDiscard = {}, onToggle = {}, onStartEdit = {}, onEditTextChange = {}, onSaveEdit = {}, onCancelEdit = {}, onAskDelete = {}, onConfirmDelete = {}, onCancelDelete = {}, onBack = {},
         )
     }
 }
