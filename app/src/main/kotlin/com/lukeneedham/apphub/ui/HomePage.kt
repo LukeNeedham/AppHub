@@ -32,6 +32,7 @@ fun HomePage(
                 onOpenPullRequest = onOpenPullRequest,
                 onOpenWishlist = { onOpenWishlist(repo) },
                 onOpenMore = onOpenMore,
+                onRefreshHome = viewModel::refresh,
             )
         },
     )
