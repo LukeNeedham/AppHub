@@ -11,7 +11,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.request.header
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -73,6 +76,11 @@ interface GithubApi {
     /** Replaces the file [path] of [repo] (whose current blob is [sha]) with [content]. Throws [FileExistsException] when [sha] is out of date. */
     suspend fun updateFile(repo: String, path: String, content: String, sha: String, message: String) {
         throw UnsupportedOperationException("updateFile")
+    }
+
+    /** Deletes the file [path] of [repo] (whose current blob is [sha]) with a commit on its default branch. Throws [FileExistsException] when [sha] is out of date. */
+    suspend fun deleteFile(repo: String, path: String, sha: String, message: String) {
+        throw UnsupportedOperationException("deleteFile")
     }
 
     /** Checks [token] against GitHub and returns its allowance. Throws [InvalidTokenException] if rejected. */
@@ -172,15 +180,33 @@ class KtorGithubApi(
     override suspend fun updateFile(repo: String, path: String, content: String, sha: String, message: String) =
         putFile(repo, path, UpdateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray()), sha))
 
-    private suspend inline fun <reified B : Any> putFile(repo: String, path: String, body: B) {
-        val response = client.put("https://api.github.com/repos/$repo/contents/$path") {
-            header(HttpHeaders.Accept, "application/vnd.github+json")
-            header("X-GitHub-Api-Version", "2022-11-28")
-            // Only ever sent to api.github.com, which is the only host this class talks to
-            tokenStore.token.value?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }
+    override suspend fun deleteFile(repo: String, path: String, sha: String, message: String) =
+        checkFileResponse(
+            client.delete("https://api.github.com/repos/$repo/contents/$path") {
+                fileRequest()
+                setBody(DeleteFileDto(message, sha))
+            },
+            path,
+        )
+
+    private fun HttpRequestBuilder.fileRequest() {
+        header(HttpHeaders.Accept, "application/vnd.github+json")
+        header("X-GitHub-Api-Version", "2022-11-28")
+        // Only ever sent to api.github.com, which is the only host this class talks to
+        tokenStore.token.value?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+        contentType(ContentType.Application.Json)
+    }
+
+    private suspend inline fun <reified B : Any> putFile(repo: String, path: String, body: B) =
+        checkFileResponse(
+            client.put("https://api.github.com/repos/$repo/contents/$path") {
+                fileRequest()
+                setBody(body)
+            },
+            path,
+        )
+
+    private fun checkFileResponse(response: HttpResponse, path: String) {
         val code = response.status.value
         if (code == 401) throw InvalidTokenException()
         // A repo the token cannot write to answers 404, like one that is not there
@@ -279,6 +305,9 @@ data class CreateFileDto(val message: String, val content: String)
 /** The body of a call that replaces a file, [sha] being the blob it replaces. */
 @Serializable
 data class UpdateFileDto(val message: String, val content: String, val sha: String)
+
+@Serializable
+data class DeleteFileDto(val message: String, val sha: String)
 
 /** The file to create is there already. */
 class FileExistsException(path: String) : IOException("GitHub already has the file $path")

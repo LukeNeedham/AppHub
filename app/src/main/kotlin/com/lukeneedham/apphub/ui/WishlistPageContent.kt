@@ -57,8 +57,12 @@ internal fun WishlistPageContent(
     onEditTextChange: (String) -> Unit,
     onSaveEdit: () -> Unit,
     onCancelEdit: () -> Unit,
+    onAskDelete: (WishlistItem) -> Unit,
+    onConfirmDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
     onBack: () -> Unit,
 ) {
+    state.deleting?.let { deleting -> DeleteItemDialog(deleting, onConfirmDelete, onCancelDelete) }
     state.edit?.let { edit -> EditItemDialog(edit, onEditTextChange, onSaveEdit, onCancelEdit) }
     state.draft?.let { draft ->
         NewItemDialog(draft, onTitleChange, onDescriptionChange, onSave, onCancel)
@@ -133,9 +137,15 @@ internal fun WishlistPageContent(
                                 when {
                                     text != null -> {
                                         Text(text, style = MaterialTheme.typography.bodyMedium)
-                                        OutlinedButton(onClick = { onStartEdit(item) }) {
-                                            Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Text("Edit", modifier = Modifier.padding(start = 8.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedButton(onClick = { onStartEdit(item) }) {
+                                                Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Edit", modifier = Modifier.padding(start = 8.dp))
+                                            }
+                                            OutlinedButton(onClick = { onAskDelete(item) }) {
+                                                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Text("Delete", modifier = Modifier.padding(start = 8.dp))
+                                            }
                                         }
                                     }
                                     item.fileName in state.reading -> Text("Loading…", style = MaterialTheme.typography.bodySmall)
@@ -152,6 +162,28 @@ internal fun WishlistPageContent(
             }
         }
     }
+}
+
+@Composable
+private fun DeleteItemDialog(
+    deleting: WishlistDelete,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { if (!deleting.isDeleting) onCancel() },
+        title = { Text("Delete ${WishlistItem(deleting.fileName).title}?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("This removes ${deleting.fileName} from the wishlist of the repo.")
+                if (deleting.error != null) {
+                    Text(deleting.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = { Button(onClick = onConfirm, enabled = !deleting.isDeleting) { Text(if (deleting.isDeleting) "Deleting" else "Delete") } },
+        dismissButton = { TextButton(onClick = onCancel, enabled = !deleting.isDeleting) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -238,6 +270,9 @@ private fun Preview() {
             onEditTextChange = {},
             onSaveEdit = {},
             onCancelEdit = {},
+            onAskDelete = {},
+            onConfirmDelete = {},
+            onCancelDelete = {},
             onBack = {},
         )
     }

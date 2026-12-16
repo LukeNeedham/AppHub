@@ -27,6 +27,9 @@ fun WishlistPage(
         onEditTextChange = viewModel::onEditTextChange,
         onSaveEdit = viewModel::saveEdit,
         onCancelEdit = viewModel::cancelEdit,
+        onAskDelete = viewModel::askDelete,
+        onConfirmDelete = viewModel::confirmDelete,
+        onCancelDelete = viewModel::cancelDelete,
         onBack = onBack,
     )
 }

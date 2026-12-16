@@ -131,6 +131,39 @@ class WishlistViewModel(
         }
     }
 
+    fun askDelete(item: WishlistItem) {
+        _uiState.value = _uiState.value.copy(deleting = WishlistDelete(item.fileName))
+    }
+
+    fun cancelDelete() {
+        _uiState.value = _uiState.value.copy(deleting = null)
+    }
+
+    /** Deletes the item being confirmed from the repo, and closes the dialog when it is gone. */
+    fun confirmDelete() {
+        val deleting = _uiState.value.deleting ?: return
+        if (deleting.isDeleting) return
+        _uiState.value = _uiState.value.copy(deleting = deleting.copy(isDeleting = true, error = null))
+        viewModelScope.launch {
+            try {
+                source.delete(repo, WishlistItem(deleting.fileName))
+                _uiState.value = _uiState.value.let {
+                    it.copy(
+                        items = it.items.filter { item -> item.fileName != deleting.fileName },
+                        expanded = it.expanded - deleting.fileName,
+                        texts = it.texts - deleting.fileName,
+                        deleting = null,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Could not delete ${deleting.fileName} of $repo", e)
+                _uiState.value = _uiState.value.copy(deleting = deleting.copy(isDeleting = false, error = describeSave(e)))
+            }
+        }
+    }
+
     private fun updateEdit(change: (WishlistEdit) -> WishlistEdit) {
         val edit = _uiState.value.edit ?: return
         _uiState.value = _uiState.value.copy(edit = change(edit))

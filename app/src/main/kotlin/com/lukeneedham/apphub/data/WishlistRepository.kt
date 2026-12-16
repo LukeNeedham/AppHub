@@ -48,4 +48,18 @@ class WishlistRepository(private val api: GithubApi) : WishlistSource {
         }
         shas.remove(key)
     }
+
+    override suspend fun delete(repo: String, item: WishlistItem) {
+        val key = "$repo/${item.fileName}"
+        val path = "$WISHLIST_DIR/${item.fileName}"
+        // The sha is read again: a delete of a file changed meanwhile is refused, not forced
+        val sha = shas[key] ?: api.fileContent(repo, path).sha
+        try {
+            api.deleteFile(repo, path, sha, "Remove ${item.fileName} from the wishlist")
+        } catch (e: FileExistsException) {
+            shas.remove(key)
+            throw WishlistItemChangedException(item.fileName)
+        }
+        shas.remove(key)
+    }
 }
