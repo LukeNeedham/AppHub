@@ -22,6 +22,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -230,65 +239,72 @@ private fun Preview() {
     }
 }
 
-/** The merge button once CI passed; before that, a small indicator of what CI is doing, which opens the checks (or reloads, when CI could not be read). */
+/**
+ * One full-width control of one size and shape in every state, styled like the status pill of Home (docs/status-colors.md):
+ * the merge button once CI passed, before that what CI is doing. Purple is for what you can act on, blue for running, red for broken.
+ */
 @Composable
 private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit, onOpenChecks: () -> Unit, onRefresh: () -> Unit) {
+    val colors = AppTheme.colors
     when (val ci = state.ci) {
-        CiStatus.Passed -> {
-            Button(
-                onClick = onMerge,
-                enabled = !state.isMerging && !isDraft,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (state.isMerging) "Merging…" else "Merge") }
-            if (isDraft) {
-                Text(
-                    "A draft cannot be merged. Mark it ready for review first.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = AppTheme.colors.textSecondary,
-                )
+        CiStatus.Passed -> when {
+            state.isMerging -> StatusBar(colors.action, filled = true, onClick = null) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = colors.onAccent)
+                Text("Merging", color = colors.onAccent)
             }
+            isDraft -> StatusBar(colors.idle, onClick = null) { Text("Draft") }
+            else -> StatusBar(colors.action, filled = true, onClick = onMerge) { Text("Merge", color = colors.onAccent) }
         }
-        CiStatus.Checking -> CiIndicator("Checking", AppTheme.colors.building, onClick = onOpenChecks) {
-            CircularProgressIndicator(color = AppTheme.colors.building, strokeWidth = 3.dp, modifier = Modifier.size(CI_SIZE))
+        CiStatus.Checking -> StatusBar(colors.building, onClick = onOpenChecks) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
+            Text("CI")
         }
-        is CiStatus.Running -> CiIndicator("Running", AppTheme.colors.building, onClick = onOpenChecks) {
+        is CiStatus.Running -> StatusBar(colors.building, onClick = onOpenChecks) {
             CircularProgressIndicator(
                 progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
-                color = AppTheme.colors.building,
-                trackColor = AppTheme.colors.border,
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(CI_SIZE),
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.5.dp,
+                color = it,
             )
-            Text("${ci.done}/${ci.total}", fontSize = 9.sp, color = AppTheme.colors.building, fontWeight = FontWeight.Bold)
+            Text("CI  ${ci.done}/${ci.total}")
         }
-        is CiStatus.Failed -> CiIndicator("Failed", AppTheme.colors.failed, onClick = onOpenChecks) {
-            CiIcon(R.drawable.ic_close, AppTheme.colors.failed)
+        is CiStatus.Failed -> StatusBar(colors.failed, onClick = onOpenChecks) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+            Text("CI  ${ci.names.size} failed")
         }
-        is CiStatus.Unknown -> CiIndicator("Unknown", AppTheme.colors.idle, onClick = onRefresh) {
-            CiIcon(R.drawable.ic_refresh, AppTheme.colors.idle)
+        is CiStatus.Unknown -> StatusBar(colors.idle, onClick = onRefresh) {
+            Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+            Text("CI")
         }
     }
 }
 
-private val CI_SIZE = 36.dp
-
-/** A round [content] of [CI_SIZE] and one word, [label], in [color]. */
+/**
+ * The shared body: [color] on a faint tint of itself with a border, as the pill of Home, or [filled] with [color] for the one thing to
+ * press. [content] gets the colour to draw its icon in, and its text takes it too.
+ */
 @Composable
-private fun CiIndicator(label: String, color: Color, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Open the checks", onClick = onClick).padding(end = 8.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(CI_SIZE), content = content)
-        Text("CI · $label", style = MaterialTheme.typography.titleSmall, color = color)
+private fun StatusBar(color: Color, onClick: (() -> Unit)?, filled: Boolean = false, content: @Composable RowScope.(Color) -> Unit) {
+    // The pale status colours do not read as text on their own tint in light mode, so the text takes a darker shade
+    val tone = if (filled) AppTheme.colors.onAccent else if (isSystemInDarkTheme()) color else lerp(color, Color.Black, 0.3f)
+    val shape = RoundedCornerShape(12.dp)
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    val body: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides tone) {
+                ProvideTextStyle(MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
+            }
+        }
     }
-}
-
-/** A filled circle in [color] with [icon] in white. */
-@Composable
-private fun CiIcon(icon: Int, color: Color) {
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(CI_SIZE).clip(CircleShape).background(color)) {
-        Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+    val container = if (filled) color else color.copy(alpha = 0.14f)
+    val border = if (filled) null else BorderStroke(1.dp, color.copy(alpha = 0.45f))
+    if (onClick != null) {
+        Surface(onClick = onClick, modifier = modifier, shape = shape, color = container, border = border, content = body)
+    } else {
+        Surface(modifier = modifier, shape = shape, color = container, border = border, content = body)
     }
 }
