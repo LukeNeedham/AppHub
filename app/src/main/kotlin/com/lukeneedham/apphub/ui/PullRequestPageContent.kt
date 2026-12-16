@@ -188,7 +188,6 @@ internal fun PullRequestPageContent(
                         Icon(painterResource(R.drawable.ic_pull_request), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
                         Text("Merged")
                     }
-                    OutlinedButton(onClick = { uriHandler.openUri(pr.url) }, modifier = Modifier.fillMaxWidth()) { Text("Open on GitHub") }
                 } else if (state.closed) {
                     StatusBar(AppTheme.colors.idle, onClick = null) {
                         Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)

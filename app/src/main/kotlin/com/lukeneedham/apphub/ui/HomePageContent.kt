@@ -133,6 +133,7 @@ internal fun HomePageContent(
     initialRepo: String?,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAllWishlists: () -> Unit,
     onDeleteRepo: (String) -> Unit,
     appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
     newAppPage: @Composable () -> Unit,
@@ -186,6 +187,9 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
+                        IconButton(onClick = onOpenAllWishlists) {
+                            Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "All wishlists")
+                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
@@ -787,7 +791,7 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
  * so GitHub's own CDN cache (five minutes, keyed by URL) cannot serve an old icon for long either.
  */
 @Composable
-private fun freshIconRequest(repo: String): ImageRequest {
+internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
     return remember(repo) {
         ImageRequest.Builder(context)
@@ -1072,6 +1076,7 @@ private fun Preview() {
             initialRepo = null,
             onRefresh = {},
             onOpenSettings = {},
+            onOpenAllWishlists = {},
             onDeleteRepo = {},
             appPage = { _, _ -> },
             newAppPage = {},

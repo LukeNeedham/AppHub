@@ -3,3 +3,4 @@ PullRequestPage
 NewAppPage
 WishlistPage
 SettingsPage
+AllWishlistsPage

@@ -127,6 +127,7 @@ private fun HomePageScreenshot() {
                 initialRepo = null,
                 onRefresh = {},
                 onOpenSettings = {},
+                onOpenAllWishlists = {},
                 onDeleteRepo = {},
                 newAppPage = {},
                 appPage = { repo, _ ->
