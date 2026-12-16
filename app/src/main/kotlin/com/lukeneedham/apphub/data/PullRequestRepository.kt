@@ -14,7 +14,7 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Only apps listed in the common repo (ci-workflows `apps.json`) are shown. One request lists every open PR, then one more per PR reads its comments. The comments are read on
+ * Only apps listed in the common repo (ci-workflows `apps.json`), and the common repo itself, are shown. One request lists every open PR, then one more per PR reads its comments. The comments are read on
  * every refresh: the CI edits its comment in place, and GitHub does not bump a PR's `updated_at` for an
  * edited comment, so nothing cheap says whether a cached result is still right. The requests are
  * revalidated through the HTTP cache, and a `304` does not count against the rate limit, which is what
@@ -25,10 +25,16 @@ class PullRequestRepository(
     private val cache: PullRequestCache,
 ) : PullRequestSource {
 
+    /**
+     * The apps of `apps.json`, and the common repo itself: it owns the apps and is in no list of its own, but it has
+     * PRs, a wishlist and a Claude session like any app, so it is shown as one.
+     */
+    private suspend fun shownRepos(): Set<String> = api.commonApps() + COMMON_REPO.lowercase()
+
     override fun cached(): List<PullRequest> = cache.load().values.map { it.pr }
 
     override suspend fun repositories(): List<String> {
-        val apps = api.commonApps()
+        val apps = shownRepos()
         return api.repositories().filter { it.lowercase() in apps }
     }
 
@@ -39,7 +45,7 @@ class PullRequestRepository(
     }
 
     override suspend fun openPullRequests(): List<PullRequest> {
-        val apps = api.commonApps()
+        val apps = shownRepos()
         // Only the apps listed in the common repo: the search covers every repo of the owner
         val issues = api.openPullRequests().mapNotNull { it.toOpenIssue() }.filter { it.repo.lowercase() in apps }
         val known = cache.load()
@@ -106,5 +112,10 @@ class PullRequestRepository(
         }
         val millis = publishedAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
         return copy(previousBuiltAtMillis = millis)
+    }
+
+    companion object {
+        /** The repo that owns the CI workflows and `apps.json`; shown on Home like an app. */
+        const val COMMON_REPO = "LukeNeedham/ci-workflows"
     }
 }
