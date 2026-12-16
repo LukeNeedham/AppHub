@@ -15,13 +15,18 @@ fun AppPage(
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenWishlist: () -> Unit,
     onOpenMore: () -> Unit,
+    /** Called when the user refreshes this page: Home's own list (and so the badge of the icon row) is loaded again too. */
+    onRefreshHome: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<AppViewModel>(key = repo, parameters = { parametersOf(repo) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     AppPageContent(
         state = state,
-        onRefresh = viewModel::refresh,
+        onRefresh = {
+            viewModel.refresh()
+            onRefreshHome()
+        },
         onDownload = viewModel::download,
         onCancelDownload = viewModel::cancelDownload,
         onInstall = viewModel::install,
