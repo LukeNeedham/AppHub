@@ -1,9 +1,5 @@
 package com.lukeneedham.apphub.ui
 
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -14,6 +10,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.lukeneedham.apphub.domain.LinkTarget
+import com.lukeneedham.common.ui.navBackTransition
+import com.lukeneedham.common.ui.navForwardTransition
 
 /**
  * Owns the back stack and the [NavDisplay]. Called only by [Root].
@@ -48,24 +46,12 @@ fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
-        // Slide, not fade: a new page comes in from the right, back goes the other way
-        transitionSpec = {
-            (slideInHorizontally(tween(SLIDE_MS)) { it } togetherWith
-                slideOutHorizontally(tween(SLIDE_MS)) { -it / 3 })
-        },
-        popTransitionSpec = {
-            (slideInHorizontally(tween(SLIDE_MS)) { -it / 3 } togetherWith
-                slideOutHorizontally(tween(SLIDE_MS)) { it })
-        },
-        predictivePopTransitionSpec = {
-            (slideInHorizontally(tween(SLIDE_MS)) { -it / 3 } togetherWith
-                slideOutHorizontally(tween(SLIDE_MS)) { it })
-        },
+        transitionSpec = navForwardTransition(),
+        popTransitionSpec = navBackTransition(),
+        predictivePopTransitionSpec = navBackTransition(),
         entryProvider = { key -> routeEntryProvider(backStack, key) },
     )
 }
-
-private const val SLIDE_MS = 300
 
 private fun routeEntryProvider(backStack: NavBackStack<NavKey>, key: NavKey): NavEntry<NavKey> {
     val route = key as Route

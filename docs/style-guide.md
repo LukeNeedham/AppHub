@@ -39,5 +39,5 @@ be moved to the pattern above; new code must not add more.
 
 ## Page transitions
 
-Pages slide horizontally, never fade: `AppNavigation` sets `transitionSpec` (new page in from the right, old page out a third of the
-width to the left), `popTransitionSpec` and `predictivePopTransitionSpec` (the reverse) on the `NavDisplay`, 300 ms.
+Pages slide horizontally, never fade, and the transition is not written in the app: `AppNavigation` passes `navForwardTransition()` and
+`navBackTransition()` of the `common` library (0.10.0 and later) to the `NavDisplay` (`transitionSpec`, `popTransitionSpec`, `predictivePopTransitionSpec`).
