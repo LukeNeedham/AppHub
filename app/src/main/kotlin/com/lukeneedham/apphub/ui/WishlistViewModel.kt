@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.RateLimitException
+import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
@@ -21,9 +22,11 @@ import kotlinx.coroutines.launch
 class WishlistViewModel(
     private val repo: String,
     private val source: WishlistSource,
+    /** What every page last loaded; this page starts from it and writes its changes back. */
+    private val cache: WishlistCache = WishlistCache(),
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(WishlistUiState())
+    private val _uiState = MutableStateFlow(WishlistUiState(items = cache.get(repo).orEmpty()))
     val uiState: StateFlow<WishlistUiState> = _uiState.asStateFlow()
 
     init {
@@ -34,7 +37,9 @@ class WishlistViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-                _uiState.value = _uiState.value.copy(isLoading = false, error = null, items = source.items(repo))
+                val items = source.items(repo)
+                cache.put(repo, items)
+                _uiState.value = _uiState.value.copy(isLoading = false, error = null, items = items)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -61,6 +66,7 @@ class WishlistViewModel(
             try {
                 val item = source.add(repo, wishlistTitle(draft.text), draft.text)
                 val items = (_uiState.value.items + item).distinctBy { it.fileName }.sortedBy { it.fileName.lowercase() }
+                cache.put(repo, items)
                 _uiState.value = _uiState.value.copy(items = items, draft = WishlistDraft())
             } catch (e: CancellationException) {
                 throw e
@@ -144,6 +150,7 @@ class WishlistViewModel(
         viewModelScope.launch {
             try {
                 source.delete(repo, WishlistItem(deleting.fileName))
+                cache.put(repo, _uiState.value.items.filter { it.fileName != deleting.fileName })
                 _uiState.value = _uiState.value.let {
                     it.copy(
                         items = it.items.filter { item -> item.fileName != deleting.fileName },
