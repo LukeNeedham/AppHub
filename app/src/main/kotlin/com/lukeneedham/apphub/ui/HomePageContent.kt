@@ -223,9 +223,10 @@ internal fun HomePageContent(
         } else {
             HorizontalPager(
                 state = pagerState,
-                key = { repos[it] },
+                // The page count can shrink before this composition has the shorter list: never index past it
+                key = { repos.getOrNull(it) ?: it },
                 modifier = Modifier.fillMaxSize().padding(padding),
-            ) { page -> appPage(repos[page]) }
+            ) { page -> repos.getOrNull(page)?.let { appPage(it) } }
         }
     }
 }
