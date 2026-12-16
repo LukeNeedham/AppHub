@@ -53,6 +53,12 @@ fun wishlistFileText(title: String, description: String): String {
     return "# ${title.trim()}\n" + if (body.isEmpty()) "" else "\n$body\n"
 }
 
+/** The title of an item written as [text]: its first few words. */
+fun wishlistTitle(text: String): String =
+    text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(TITLE_WORDS).joinToString(" ")
+
+private const val TITLE_WORDS = 6
+
 private const val MAX_SLUG_LENGTH = 60
 
 /** Whether [fileName], an entry of the wishlist directory, is an item: a Markdown file that is not a README. */

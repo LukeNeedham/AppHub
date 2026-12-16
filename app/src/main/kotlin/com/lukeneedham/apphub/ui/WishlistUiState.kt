@@ -2,13 +2,14 @@ package com.lukeneedham.apphub.ui
 
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.wishlistFileName
+import com.lukeneedham.apphub.domain.wishlistTitle
 
 data class WishlistUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val items: List<WishlistItem> = emptyList(),
-    /** The form for a new item, or null while it is closed. */
-    val draft: WishlistDraft? = null,
+    /** The form for a new item, which is always there. */
+    val draft: WishlistDraft = WishlistDraft(),
     /** The file names of the items that are open. */
     val expanded: Set<String> = emptySet(),
     /** The full text of the items that are open, by file name, once read. */
@@ -40,13 +41,12 @@ data class WishlistDelete(
     val error: String? = null,
 )
 
-/** A new item being written. */
+/** A new item being written; its title is the first words of [text]. */
 data class WishlistDraft(
-    val title: String = "",
-    val description: String = "",
+    val text: String = "",
     val isSaving: Boolean = false,
     val error: String? = null,
 ) {
     /** The title has to leave a file name. */
-    val canSave: Boolean get() = !isSaving && wishlistFileName(title) != null
+    val canSave: Boolean get() = !isSaving && wishlistFileName(wishlistTitle(text)) != null
 }
