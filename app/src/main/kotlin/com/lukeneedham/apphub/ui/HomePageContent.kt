@@ -84,6 +84,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -521,6 +522,7 @@ internal fun RepoCard(
         }
     }
     Surface(
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
@@ -531,7 +533,8 @@ internal fun RepoCard(
                     "No open pull requests",
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppTheme.colors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
                 )
             }
             section.pullRequests.forEachIndexed { index, item ->
