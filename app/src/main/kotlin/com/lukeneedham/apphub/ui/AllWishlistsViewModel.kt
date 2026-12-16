@@ -5,30 +5,31 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RateLimitException
+import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 
 /** The wishlists of all apps on one page, as a single to do list grouped by app. Apps with no items are left out. */
 class AllWishlistsViewModel(
     private val apps: PullRequestSource,
     private val wishlists: WishlistSource,
+    private val cache: WishlistCache,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AllWishlistsUiState())
+    private val _uiState = MutableStateFlow(AllWishlistsUiState(isLoading = true, apps = appsOf(cache.items.value)))
     val uiState: StateFlow<AllWishlistsUiState> = _uiState.asStateFlow()
 
     init {
+        // Whatever the cache holds is shown at once, and again whenever a page or the preload stores something
+        viewModelScope.launch {
+            cache.items.collect { items -> _uiState.value = _uiState.value.copy(apps = appsOf(items)) }
+        }
         refresh()
     }
 
@@ -36,24 +37,8 @@ class AllWishlistsViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-                val repos = (apps.openPullRequests().map { it.repo } + apps.repositories()).distinct()
-                val limit = Semaphore(4)
-                val loaded = coroutineScope {
-                    repos.map { repo ->
-                        async {
-                            try {
-                                AppWishlist(repo, limit.withPermit { wishlists.items(repo) })
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                // One app that fails must not hide the others
-                                Logger.e("Could not load the wishlist of $repo", e)
-                                AppWishlist(repo, emptyList())
-                            }
-                        }
-                    }.awaitAll()
-                }
-                _uiState.value = _uiState.value.copy(isLoading = false, error = null, apps = loaded.filter { it.items.isNotEmpty() })
+                cache.refreshAll(apps, wishlists)
+                _uiState.value = _uiState.value.copy(isLoading = false, error = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -62,6 +47,10 @@ class AllWishlistsViewModel(
             }
         }
     }
+
+    /** Only the apps that have items. */
+    private fun appsOf(items: Map<String, List<WishlistItem>>) =
+        items.map { (repo, list) -> AppWishlist(repo, list) }.filter { it.items.isNotEmpty() }
 
     /** Opens or closes [item] of [repo]; its text is read when it is opened for the first time. */
     fun toggle(repo: String, item: WishlistItem) {

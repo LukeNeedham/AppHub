@@ -2,11 +2,14 @@ package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +24,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -34,6 +38,7 @@ import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.claudeSessionUrl
 import com.lukeneedham.apphub.domain.wishlistPrompt
 import com.lukeneedham.apphub.ui.theme.AppTheme
+import coil3.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +82,22 @@ internal fun AllWishlistsPageContent(
                     Text("Nothing on any wishlist.")
                 }
                 state.apps.forEach { app ->
-                    Text(app.repo.substringAfter('/'), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // The initial shows for an app with no icon, and under the icon while it loads (as on Home)
+                        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                app.repo.substringAfter('/').take(1).uppercase(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = AppTheme.colors.textSecondary,
+                            )
+                            AsyncImage(
+                                model = freshIconRequest(app.repo),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize().clip(CircleShape),
+                            )
+                        }
+                        Text(app.repo.substringAfter('/'), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
                     app.items.forEach { item ->
                         val key = wishlistKey(app.repo, item)
                         val expanded = key in state.expanded

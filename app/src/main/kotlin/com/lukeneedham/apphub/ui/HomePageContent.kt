@@ -791,7 +791,7 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
  * so GitHub's own CDN cache (five minutes, keyed by URL) cannot serve an old icon for long either.
  */
 @Composable
-private fun freshIconRequest(repo: String): ImageRequest {
+internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
     return remember(repo) {
         ImageRequest.Builder(context)

@@ -31,6 +31,7 @@ import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RemoveAppSource
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.AppViewModel
@@ -66,6 +67,7 @@ object KoinModules {
         single<CiStatusSource> { KtorCiStatusApi(get(), get()) }
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
+        single { WishlistCache() }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
         single<ApkInstaller> { AndroidApkInstaller(androidContext()) }
@@ -76,8 +78,8 @@ object KoinModules {
         viewModel { (repo: String) -> AppViewModel(repo, get(), get(), get(), get(), get()) }
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
-        viewModel { (repo: String) -> WishlistViewModel(repo, get()) }
-        viewModel { AllWishlistsViewModel(get(), get()) }
+        viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
+        viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }
