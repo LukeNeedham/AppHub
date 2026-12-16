@@ -12,6 +12,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.lukeneedham.apphub.domain.LinkTarget
 import com.lukeneedham.common.ui.navBackTransition
 import com.lukeneedham.common.ui.navForwardTransition
+import com.lukeneedham.common.ui.navPredictiveBackTransition
 
 /**
  * Owns the back stack and the [NavDisplay]. Called only by [Root].
@@ -48,7 +49,7 @@ fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
         ),
         transitionSpec = navForwardTransition(),
         popTransitionSpec = navBackTransition(),
-        predictivePopTransitionSpec = navBackTransition(),
+        predictivePopTransitionSpec = navPredictiveBackTransition(),
         entryProvider = { key -> routeEntryProvider(backStack, key) },
     )
 }
