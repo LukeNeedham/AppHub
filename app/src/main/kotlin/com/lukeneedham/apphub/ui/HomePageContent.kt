@@ -479,27 +479,40 @@ internal fun RepoCard(
                             description = "More options for ${section.repo}",
                             onClick = onOpenMore,
                         )
-                        section.mainBuild?.let { item ->
-                            Spacer(Modifier.weight(1f))
-                            StatusControl(
-                                controlOf(item),
-                                onDownload = { mainBuild.download(item.repo) },
-                                onCancel = { mainBuild.cancelDownload(item.repo) },
-                                onInstall = { mainBuild.install(item.repo) },
-                                onOpen = { mainBuild.open(item.repo) },
+                    }
+                    // The build of main has a row of its own: it does not fit beside the buttons
+                    if (section.mainBuild != null || section.productionUrl != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (section.mainBuild != null) "Main" else "Production",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = AppTheme.colors.textSecondary,
                             )
-                        }
-                        // A website has no APK: its pill opens the production deployment
-                        section.productionUrl?.let { url ->
                             Spacer(Modifier.weight(1f))
-                            StatusControl(
-                                productionControl(AppTheme.colors),
-                                onDownload = {},
-                                onCancel = {},
-                                onInstall = {},
-                                onOpen = {},
-                                onOpenPreview = { uriHandler.openUri(url) },
-                            )
+                            section.mainBuild?.let { item ->
+                                StatusControl(
+                                    controlOf(item),
+                                    onDownload = { mainBuild.download(item.repo) },
+                                    onCancel = { mainBuild.cancelDownload(item.repo) },
+                                    onInstall = { mainBuild.install(item.repo) },
+                                    onOpen = { mainBuild.open(item.repo) },
+                                )
+                            }
+                            // A website has no APK: its pill opens the production deployment
+                            section.productionUrl?.let { url ->
+                                StatusControl(
+                                    productionControl(AppTheme.colors),
+                                    onDownload = {},
+                                    onCancel = {},
+                                    onInstall = {},
+                                    onOpen = {},
+                                    onOpenPreview = { uriHandler.openUri(url) },
+                                )
+                            }
                         }
                     }
                     section.mainBuild?.let { item -> MainBuildErrors(item) }
