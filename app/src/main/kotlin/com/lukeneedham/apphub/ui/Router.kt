@@ -19,19 +19,13 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
     CompositionLocalProvider(LocalCurrentRoute provides route) {
         when (route) { // exhaustive: no `else`
-            Route.Home -> HomePage(
+            is Route.Home -> HomePage(
+                initialRepo = route.repo,
                 onOpenPullRequest = { navigateTo(Route.PullRequest(it.repo, it.number)) },
                 onOpenSettings = { navigateTo(Route.Settings) },
                 onNewApp = { navigateTo(Route.NewApp) },
-                onOpenApp = { navigateTo(Route.App(it)) },
-            )
-
-            is Route.App -> AppPage(
-                repo = route.repo,
-                onBack = ::onBack,
-                onOpenPullRequest = { navigateTo(Route.PullRequest(it.repo, it.number)) },
-                onDeleteRepo = { navigateTo(Route.RemoveApp(route.repo)) },
-                onOpenWishlist = { navigateTo(Route.Wishlist(route.repo)) },
+                onOpenWishlist = { navigateTo(Route.Wishlist(it)) },
+                onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
             )
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)

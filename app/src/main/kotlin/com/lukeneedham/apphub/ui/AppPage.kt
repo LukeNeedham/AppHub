@@ -12,12 +12,10 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun AppPage(
     repo: String,
-    onBack: () -> Unit,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onDeleteRepo: () -> Unit,
-    onOpenWishlist: () -> Unit,
 ) {
-    val viewModel = koinViewModel<AppViewModel>(parameters = { parametersOf(repo) })
+    val viewModel = koinViewModel<AppViewModel>(key = repo, parameters = { parametersOf(repo) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     AppPageContent(
@@ -36,7 +34,5 @@ fun AppPage(
         ),
         onOpenPullRequest = onOpenPullRequest,
         onDeleteRepo = onDeleteRepo,
-        onOpenWishlist = onOpenWishlist,
-        onBack = onBack,
     )
 }

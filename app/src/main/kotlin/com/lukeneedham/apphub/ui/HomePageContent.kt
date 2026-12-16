@@ -32,7 +32,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -115,47 +119,39 @@ data class MainBuildActions(
     val open: (String) -> Unit,
 )
 
+/**
+ * The one page of the app: the icon slider of the projects above a pager with one page per project, which
+ * [appPage] draws. Swiping the pager and the slider both change the selected project.
+ *
+ * @param initialRepo the project to show first (from a link), or null for the first.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomePageContent(
     state: HomeUiState,
+    initialRepo: String?,
     onRefresh: () -> Unit,
-    onToggleRepo: (String) -> Unit,
-    onDownload: (String) -> Unit,
-    onCancelDownload: (String) -> Unit,
-    onInstall: (String) -> Unit,
-    onOpen: (String) -> Unit,
-    mainBuild: MainBuildActions,
-    onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenSettings: () -> Unit,
     onNewApp: () -> Unit,
-    onOpenApp: (String) -> Unit,
+    onOpenWishlist: (String) -> Unit,
+    appPage: @Composable (String) -> Unit,
 ) {
     val background = AppTheme.colors.background
-    val listState = rememberLazyListState()
+    val repos = state.repos.map { it.repo }
+    val pagerState = rememberPagerState(initialPage = repos.indexOf(initialRepo).coerceAtLeast(0)) { repos.size }
     val scope = rememberCoroutineScope()
     var jumping by remember { mutableStateOf(false) }
     var jumpId by remember { mutableIntStateOf(0) }
-    // Items before the repo cards: the summary, and the error card if there is one
-    val headerCount = if (state.error != null) 2 else 1
-    val selectedIndex by remember(headerCount, state.repos.size) {
-        derivedStateOf { (listState.firstVisibleItemIndex - headerCount).coerceIn(0, (state.repos.size - 1).coerceAtLeast(0)) }
-    }
-    // Room after the last project, so that it too can be scrolled to the top and selected
-    val density = LocalDensity.current
-    var lastRepoHeight by remember { mutableIntStateOf(0) }
-    val lastRepo = state.repos.lastOrNull()?.repo
-    LaunchedEffect(lastRepo) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == lastRepo }?.size }
-            .collect { if (it != null) lastRepoHeight = it }
-    }
-    val trailingSpace by remember {
-        derivedStateOf {
-            // What the viewport holds beyond the last project, less the padding and spacing around it
-            (with(density) { (listState.layoutInfo.viewportSize.height - lastRepoHeight).toDp() } -
-                ListTopPadding - ListItemSpacing - ListBottomPadding).coerceAtLeast(0.dp)
+    // The projects may load after the page opens: go to the linked one once it is there, once only
+    var linkShown by rememberSaveable(initialRepo) { mutableStateOf(false) }
+    LaunchedEffect(initialRepo, repos) {
+        val index = repos.indexOf(initialRepo)
+        if (!linkShown && index >= 0) {
+            linkShown = true
+            pagerState.scrollToPage(index)
         }
     }
+    val selectedIndex = pagerState.currentPage.coerceIn(0, (repos.size - 1).coerceAtLeast(0))
     Scaffold(
         containerColor = background,
         topBar = {
@@ -163,6 +159,11 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
+                        repos.getOrNull(selectedIndex)?.let { repo ->
+                            IconButton(onClick = { onOpenWishlist(repo) }) {
+                                Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "Wishlist")
+                            }
+                        }
                         IconButton(onClick = onNewApp) {
                             Icon(painterResource(R.drawable.ic_add), contentDescription = "New project")
                         }
@@ -176,19 +177,19 @@ internal fun HomePageContent(
                         scrolledContainerColor = background,
                     ),
                 )
-                if (state.repos.isNotEmpty()) {
+                if (repos.isNotEmpty()) {
                     RepoNavigation(
-                        repos = state.repos.map { it.repo },
+                        repos = repos,
                         prCounts = state.repos.map { it.pullRequests.size },
                         selectedIndex = selectedIndex,
-                        // The row has already settled on the project it jumps to, so it ignores the list passing the ones between
+                        // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
                         followList = !jumping,
                         onSelect = { index ->
                             val id = ++jumpId
                             scope.launch {
                                 jumping = true
                                 try {
-                                    listState.animateScrollToItem(headerCount + index)
+                                    pagerState.animateScrollToPage(index)
                                 } finally {
                                     // A later jump has taken over if the id moved on
                                     if (id == jumpId) jumping = false
@@ -200,59 +201,34 @@ internal fun HomePageContent(
             }
         },
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = state.isLoading,
-            onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = ListTopPadding, bottom = ListBottomPadding),
-                verticalArrangement = Arrangement.spacedBy(ListItemSpacing),
+        if (repos.isEmpty()) {
+            PullToRefreshBox(
+                isRefreshing = state.isLoading,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize().padding(padding),
             ) {
-                item {
-                    val prCount = state.repos.sumOf { it.pullRequests.size }
-                    val projectCount = state.repos.count { it.pullRequests.isNotEmpty() }
-                    Text(
-                        when {
-                            prCount == 0 -> if (state.isLoading && state.repos.isEmpty()) "Loading…" else "No open pull requests"
-                            else -> "$prCount open pull request${if (prCount == 1) "" else "s"} in " +
-                                "$projectCount project${if (projectCount == 1) "" else "s"}"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.textSecondary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    if (state.error != null) {
+                        ErrorCard(state.error, onRetry = onRefresh)
+                    } else {
+                        Text(
+                            if (state.isLoading) "Loading…" else "No projects yet",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.colors.textSecondary,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    }
                 }
-                if (state.error != null) {
-                    item { ErrorCard(state.error, onRetry = onRefresh) }
-                }
-                items(state.repos, key = { it.repo }) { section ->
-                    RepoCard(
-                        section = section,
-                        expanded = section.repo !in state.collapsedRepos,
-                        onToggle = { onToggleRepo(section.repo) },
-                        onOpenApp = { onOpenApp(section.repo) },
-                        onDownload = onDownload,
-                        onCancelDownload = onCancelDownload,
-                        onInstall = onInstall,
-                        onOpen = onOpen,
-                        mainBuild = mainBuild,
-                        onOpenPullRequest = onOpenPullRequest,
-                    )
-                }
-                item(key = "trailing-space") { Spacer(Modifier.height(trailingSpace)) }
             }
+        } else {
+            HorizontalPager(
+                state = pagerState,
+                key = { repos[it] },
+                modifier = Modifier.fillMaxSize().padding(padding),
+            ) { page -> appPage(repos[page]) }
         }
     }
 }
-
-private val ListTopPadding = 4.dp
-
-private val ListBottomPadding = 32.dp
-
-private val ListItemSpacing = 14.dp
 
 /** The index of the item whose middle is nearest to the middle of the row, or null while nothing is shown. */
 private fun LazyListState.centredIndex(): Int? {
@@ -396,15 +372,11 @@ internal fun ErrorCard(message: String, onRetry: () -> Unit) {
 }
 
 /**
- * One project: a header that collapses and expands its pull requests. With no [onToggle] it is not collapsible: always
- * expanded, with no chevron (the page of the app). With no [onOpenApp] the header has no button to that page.
+ * One project: a header, and below it the links, the main build and the pull requests.
  */
 @Composable
 internal fun RepoCard(
     section: RepoSection,
-    expanded: Boolean,
-    onToggle: (() -> Unit)?,
-    onOpenApp: (() -> Unit)?,
     onDownload: (String) -> Unit,
     onCancelDownload: (String) -> Unit,
     onInstall: (String) -> Unit,
@@ -412,7 +384,6 @@ internal fun RepoCard(
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
 ) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     Surface(
         shape = MaterialTheme.shapes.large,
         color = AppTheme.colors.card,
@@ -422,7 +393,6 @@ internal fun RepoCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
                     .padding(start = 18.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -458,30 +428,8 @@ internal fun RepoCard(
                     },
                 )
                 Spacer(Modifier.width(4.dp))
-                if (onOpenApp != null) {
-                    IconButton(onClick = onOpenApp) {
-                        Icon(
-                            painterResource(R.drawable.ic_open),
-                            contentDescription = "Open the page of ${section.repo.substringAfter('/')}",
-                            tint = AppTheme.colors.textSecondary,
-                        )
-                    }
-                }
-                if (onToggle != null) {
-                    Icon(
-                        painterResource(R.drawable.ic_expand_more),
-                        contentDescription = if (expanded) "Collapse" else "Expand",
-                        modifier = Modifier.rotate(rotation),
-                        tint = AppTheme.colors.textSecondary,
-                    )
-                }
             }
-            // One animation for card and content together: the size follows the content, which fades with it
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
+            run {
                 Column {
                     val uriHandler = LocalUriHandler.current
                     HorizontalDivider(color = AppTheme.colors.border)
@@ -1066,17 +1014,12 @@ private fun Preview() {
     AppTheme {
         HomePageContent(
             state = HomeUiState(isLoading = false),
+            initialRepo = null,
             onRefresh = {},
-            onToggleRepo = {},
-            onDownload = {},
-            onCancelDownload = {},
-            onInstall = {},
-            onOpen = {},
-            mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
-            onOpenPullRequest = {},
             onOpenSettings = {},
             onNewApp = {},
-            onOpenApp = {},
+            onOpenWishlist = {},
+            appPage = {},
         )
     }
 }

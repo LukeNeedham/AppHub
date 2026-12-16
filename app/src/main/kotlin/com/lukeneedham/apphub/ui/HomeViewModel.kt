@@ -72,7 +72,6 @@ class HomeViewModel(
     private var isLoading = true
     private var error: String? = null
     private var repositories = emptyList<String>()
-    private var toggledRepos = emptySet<String>()
     private var mainApks = emptyMap<String, MainApk>()
     private var productionUrls = emptyMap<String, String>()
 
@@ -123,11 +122,6 @@ class HomeViewModel(
     }
 
     fun openMain(repo: String) = downloads.open(repo)
-
-    fun toggleRepo(repo: String) {
-        toggledRepos = if (repo in toggledRepos) toggledRepos - repo else toggledRepos + repo
-        publish()
-    }
 
     /** Call whenever the app comes back to the foreground: an install may have finished. */
     fun onResume() {
@@ -207,8 +201,7 @@ class HomeViewModel(
         val withNone = (repositories - withPullRequests.map { it.repo }.toSet())
             .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it]) }
         val sections = withPullRequests + withNone
-        val collapsed = sections.filter { (it.repo in toggledRepos) != it.pullRequests.isEmpty() }.map { it.repo }.toSet()
-        _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections, collapsedRepos = collapsed)
+        _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }
 
     private fun describe(e: Exception): String =
