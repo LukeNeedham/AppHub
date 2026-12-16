@@ -39,6 +39,9 @@ interface GithubApi {
     /** Every open PR, newest activity first. */
     suspend fun openPullRequests(): List<IssueDto>
 
+    /** One PR (or issue) of any state; null when there is none. */
+    suspend fun issue(repo: String, number: Int): IssueDto? = null
+
     /** The `owner/name` of every non-archived repo of the owner, most recently updated first. */
     suspend fun repositories(): List<String>
 
@@ -102,6 +105,13 @@ class KtorGithubApi(
         // serve this list unchecked for a minute, and a refresh would show the previous state
         return get<SearchDto>(url, forceNetwork = true).items.orEmpty()
     }
+
+    override suspend fun issue(repo: String, number: Int): IssueDto? =
+        try {
+            get<IssueDto>("https://api.github.com/repos/$repo/issues/$number", forceNetwork = true)
+        } catch (e: NotFoundException) {
+            null
+        }
 
     override suspend fun repositories(): List<String> {
         val names = mutableListOf<String>()
@@ -280,10 +290,16 @@ data class IssueDto(
     @SerialName("repository_url") val repositoryUrl: String? = null,
     val user: UserDto? = null,
     val draft: Boolean? = null,
+    val state: String? = null,
+    @SerialName("pull_request") val pullRequest: PullRefDto? = null,
     val body: String? = null,
     /** Changes on a push or a new comment, but not when a comment is edited. */
     @SerialName("updated_at") val updatedAt: String? = null,
 )
+
+/** The `pull_request` object of an issue: [mergedAt] is set once the PR was merged. */
+@Serializable
+data class PullRefDto(@SerialName("merged_at") val mergedAt: String? = null)
 
 @Serializable
 data class RepoDto(

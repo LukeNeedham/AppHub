@@ -11,6 +11,7 @@ import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
+import com.lukeneedham.apphub.domain.PullRequestState
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.statusFor
 import com.lukeneedham.common.logger.Logger
@@ -58,11 +59,13 @@ class PullRequestViewModel(
             isLoading = true
             publish()
             try {
+                // A merged or closed PR is not in the open list: look it up, so its page stays available
                 val found = source.openPullRequests().firstOrNull { it.repo == repo && it.number == number }
+                    ?: source.find(repo, number)
                 pullRequest = found
                 notFound = found == null
                 error = null
-                if (found != null && !merged) watchCi()
+                if (found != null && !merged && found.state == PullRequestState.Open) watchCi()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -78,7 +81,7 @@ class PullRequestViewModel(
     fun onResume() {
         tracker.confirmPending()
         // CI may have pushed a commit of its own meanwhile
-        if (pullRequest != null && !merged) watchCi()
+        if (pullRequest?.state == PullRequestState.Open && !merged) watchCi()
         publish()
     }
 
@@ -159,7 +162,8 @@ class PullRequestViewModel(
             notFound = notFound,
             isMerging = isMerging,
             mergeError = mergeError,
-            merged = merged,
+            merged = merged || pr?.state == PullRequestState.Merged,
+            closed = pr?.state == PullRequestState.Closed,
             ci = ci,
         )
     }

@@ -64,6 +64,10 @@ sealed interface WebsitePreview {
     }
 }
 
+/** Whether the pull request is still open, was merged, or was closed without a merge. */
+@Serializable
+enum class PullRequestState { Open, Merged, Closed }
+
 @Serializable
 data class PullRequest(
     /** `owner/name` */
@@ -84,6 +88,7 @@ data class PullRequest(
     val previewChanges: List<PreviewChange> = emptyList(),
     /** The preview of a website (a project with no APK); null for an app, or before the CI has commented. */
     val website: WebsitePreview? = null,
+    val state: PullRequestState = PullRequestState.Open,
 ) {
     val key: String get() = "$repo#$number"
 
@@ -92,7 +97,7 @@ data class PullRequest(
      * one, flagged [ApkTarget.isStale] because it does not include the latest commits.
      */
     val downloadableApk: ApkTarget?
-        get() = when (val build = apk) {
+        get() = if (state != PullRequestState.Open) null else when (val build = apk) {
             is ApkBuild.Succeeded -> ApkTarget(build.url, build.commit ?: tagOf(build.url), isStale = false)
             is ApkBuild.InProgress -> build.previousUrl?.let { ApkTarget(it, "stale-${tagOf(it)}", isStale = true) }
             else -> null
