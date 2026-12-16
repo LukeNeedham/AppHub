@@ -46,6 +46,7 @@ internal fun AllWishlistsPageContent(
     state: AllWishlistsUiState,
     onRefresh: () -> Unit,
     onToggle: (repo: String, item: WishlistItem) -> Unit,
+    onOpenWishlist: (repo: String) -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.colors.background
@@ -82,7 +83,11 @@ internal fun AllWishlistsPageContent(
                     Text("Nothing on any wishlist.")
                 }
                 state.apps.forEach { app ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.clickable { onOpenWishlist(app.repo) },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
                         // The initial shows for an app with no icon, and under the icon while it loads (as on Home)
                         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                             Text(
@@ -157,6 +162,7 @@ private fun Preview() {
             ),
             onRefresh = {},
             onToggle = { _, _ -> },
+            onOpenWishlist = {},
             onBack = {},
         )
     }

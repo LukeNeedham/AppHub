@@ -30,7 +30,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)
 
-            Route.AllWishlists -> AllWishlistsPage(onBack = ::onBack)
+            Route.AllWishlists -> AllWishlistsPage(onOpenWishlist = { navigateTo(Route.Wishlist(it)) }, onBack = ::onBack)
 
             is Route.RemoveApp -> RemoveAppPage(
                 repo = route.repo,

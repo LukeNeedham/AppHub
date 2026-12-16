@@ -22,6 +22,6 @@ private fun AllWishlistsPageScreenshot() {
         texts = mapOf("LukeNeedham/FlagTutor/offline-quiz.md" to "# Offline quiz\n\nThe quiz should work without a connection."),
     )
     AppTheme {
-        AllWishlistsPageContent(state = state, onRefresh = {}, onToggle = { _, _ -> }, onBack = {})
+        AllWishlistsPageContent(state = state, onRefresh = {}, onToggle = { _, _ -> }, onOpenWishlist = {}, onBack = {})
     }
 }
