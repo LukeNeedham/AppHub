@@ -19,7 +19,6 @@ fun AppPage(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     AppPageContent(
-        repo = repo,
         state = state,
         onRefresh = viewModel::refresh,
         onDownload = viewModel::download,
