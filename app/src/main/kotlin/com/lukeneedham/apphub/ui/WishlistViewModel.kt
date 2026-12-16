@@ -9,6 +9,7 @@ import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.WishlistItemChangedException
 import com.lukeneedham.apphub.domain.WishlistItemExistsException
 import com.lukeneedham.apphub.domain.WishlistSource
+import com.lukeneedham.apphub.domain.wishlistTitle
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,28 +44,24 @@ class WishlistViewModel(
         }
     }
 
-    fun startDraft() {
+    /** Clears the form. */
+    fun discardDraft() {
+        if (_uiState.value.draft.isSaving) return
         _uiState.value = _uiState.value.copy(draft = WishlistDraft())
     }
 
-    fun cancelDraft() {
-        _uiState.value = _uiState.value.copy(draft = null)
-    }
+    fun onDraftTextChange(text: String) = updateDraft { it.copy(text = text, error = null) }
 
-    fun onTitleChange(title: String) = updateDraft { it.copy(title = title, error = null) }
-
-    fun onDescriptionChange(description: String) = updateDraft { it.copy(description = description, error = null) }
-
-    /** Writes the draft to the repo as a new item, and closes the form when it is there. */
+    /** Writes the draft to the repo as a new item, and clears the form when it is there. */
     fun save() {
-        val draft = _uiState.value.draft ?: return
+        val draft = _uiState.value.draft
         if (!draft.canSave) return
         updateDraft { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
             try {
-                val item = source.add(repo, draft.title, draft.description)
+                val item = source.add(repo, wishlistTitle(draft.text), draft.text)
                 val items = (_uiState.value.items + item).distinctBy { it.fileName }.sortedBy { it.fileName.lowercase() }
-                _uiState.value = _uiState.value.copy(items = items, draft = null)
+                _uiState.value = _uiState.value.copy(items = items, draft = WishlistDraft())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -170,15 +167,14 @@ class WishlistViewModel(
     }
 
     private fun updateDraft(change: (WishlistDraft) -> WishlistDraft) {
-        val draft = _uiState.value.draft ?: return
-        _uiState.value = _uiState.value.copy(draft = change(draft))
+        _uiState.value = _uiState.value.copy(draft = change(_uiState.value.draft))
     }
 
     private fun describeSave(e: Exception): String =
         when (e) {
             is InvalidTokenException -> "GitHub rejected your token. Replace or remove it in Settings."
             is MissingPermissionException -> "Your token cannot write to this repo. In Settings, use a token with Contents: read and write."
-            is WishlistItemExistsException -> "There is already an item named ${e.fileName}. Pick another title."
+            is WishlistItemExistsException -> "There is already an item named ${e.fileName}. Write the request differently."
             is WishlistItemChangedException -> "${e.fileName} was changed in the repo meanwhile. Cancel, refresh and edit it again."
             else -> e.message ?: "Could not save the item"
         }
