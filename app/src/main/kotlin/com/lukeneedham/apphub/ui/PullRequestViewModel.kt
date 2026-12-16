@@ -2,14 +2,21 @@ package com.lukeneedham.apphub.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.apphub.domain.CiStatus
+import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
+import com.lukeneedham.apphub.domain.MergeRefusedException
+import com.lukeneedham.apphub.domain.MergeSource
+import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.statusFor
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +30,8 @@ class PullRequestViewModel(
     private val source: PullRequestSource,
     private val downloads: ApkDownloads,
     private val tracker: InstallTracker,
+    private val merger: MergeSource,
+    private val ciSource: CiStatusSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -33,6 +42,11 @@ class PullRequestViewModel(
     private var isLoading = true
     private var error: String? = null
     private var notFound = false
+    private var isMerging = false
+    private var mergeError: String? = null
+    private var merged = false
+    private var ci: CiStatus = CiStatus.Checking
+    private var ciJob: Job? = null
 
     init {
         refresh()
@@ -48,6 +62,7 @@ class PullRequestViewModel(
                 pullRequest = found
                 notFound = found == null
                 error = null
+                if (found != null && !merged) watchCi()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -62,7 +77,61 @@ class PullRequestViewModel(
     /** Call whenever the app comes back to the foreground: an install may have finished. */
     fun onResume() {
         tracker.confirmPending()
+        // CI may have pushed a commit of its own meanwhile
+        if (pullRequest != null && !merged) watchCi()
         publish()
+    }
+
+    /** Reads the CI status, and again every [CI_POLL_MS] while it runs. */
+    private fun watchCi() {
+        ciJob?.cancel()
+        ciJob = viewModelScope.launch {
+            while (true) {
+                try {
+                    ci = ciSource.status(repo, number)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.e("Could not read the CI status of $repo#$number", e)
+                    ci = CiStatus.Unknown(e.message)
+                }
+                publish()
+                if (ci !is CiStatus.Running) break
+                delay(CI_POLL_MS)
+            }
+        }
+    }
+
+    /** Squash merges the pull request, then reloads it: it is no longer open. */
+    fun merge() {
+        if (isMerging || merged) return
+        isMerging = true
+        mergeError = null
+        publish()
+        viewModelScope.launch {
+            try {
+                merger.merge(repo, number)
+                merged = true
+                ciJob?.cancel()
+                isMerging = false
+                publish()
+                refresh()
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: InvalidTokenException) {
+                mergeError = "GitHub rejected your token. Replace or remove it in Settings."
+            } catch (e: MissingPermissionException) {
+                mergeError = "Your token cannot merge here. In Settings, use a token with Pull requests: read and write on this repo."
+            } catch (e: MergeRefusedException) {
+                mergeError = e.message
+            } catch (e: Exception) {
+                Logger.e("Could not merge $repo#$number", e)
+                mergeError = e.message ?: "Could not merge the pull request"
+            }
+            isMerging = false
+            publish()
+        }
     }
 
     fun download() {
@@ -88,6 +157,10 @@ class PullRequestViewModel(
             error = error,
             item = pr?.let { PullRequestItem(it, downloads.stateOf(it), tracker.statusFor(it.offer)) },
             notFound = notFound,
+            isMerging = isMerging,
+            mergeError = mergeError,
+            merged = merged,
+            ci = ci,
         )
     }
 
@@ -97,4 +170,8 @@ class PullRequestViewModel(
             is InvalidTokenException -> "GitHub rejected your token. Replace or remove it in Settings."
             else -> e.message ?: "Could not load the pull request"
         }
+
+    private companion object {
+        const val CI_POLL_MS = 15_000L
+    }
 }

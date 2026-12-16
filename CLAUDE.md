@@ -59,3 +59,5 @@
   which then needs Contents: read and write on that repo.
   Tapping an item expands or collapses it to its full text (read from the repo); *Edit* there opens an editor whose *Save* commits the new text to the
   item's file (with the sha it was read at, so a change made meanwhile is refused).
+- **Style guide**: `docs/style-guide.md`. Buttons and status controls are always a border and a translucent fill in a colour of
+  `AppColors` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.

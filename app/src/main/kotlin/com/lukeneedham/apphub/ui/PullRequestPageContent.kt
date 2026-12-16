@@ -10,7 +10,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.unit.sp
+import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +77,21 @@ internal fun PullRequestPageContent(
     onCancelDownload: () -> Unit,
     onInstall: () -> Unit,
     onOpen: () -> Unit,
+    onMerge: () -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.colors.background
     val uriHandler = LocalUriHandler.current
+    var confirmingMerge by remember { mutableStateOf(false) }
+    if (confirmingMerge) {
+        AlertDialog(
+            onDismissRequest = { confirmingMerge = false },
+            title = { Text("Merge #$number?") },
+            text = { Text("This squash merges the pull request into ${repo.substringAfter('/')}.") },
+            confirmButton = { TextButton(onClick = { confirmingMerge = false; onMerge() }) { Text("Merge") } },
+            dismissButton = { TextButton(onClick = { confirmingMerge = false }) { Text("Cancel") } },
+        )
+    }
     Scaffold(
         containerColor = background,
         topBar = {
@@ -143,6 +181,21 @@ internal fun PullRequestPageContent(
                     )
                 }
 
+                if (state.merged) {
+                    Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                } else {
+                    CiOrMerge(
+                        state,
+                        pr.isDraft,
+                        onMerge = { confirmingMerge = true },
+                        onOpenChecks = { uriHandler.openUri("${pr.url}/checks") },
+                        onRefresh = onRefresh,
+                    )
+                }
+                if (state.mergeError != null) {
+                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
+                }
+
                 if (pr.previewChanges.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.colors.border)
                     PreviewChangesSection(pr.previewChanges)
@@ -180,7 +233,78 @@ private fun Preview() {
             onCancelDownload = {},
             onInstall = {},
             onOpen = {},
+            onMerge = {},
             onBack = {},
         )
+    }
+}
+
+/**
+ * One full-width control of one size and shape in every state, styled like the status pill of Home (docs/status-colors.md):
+ * the merge button once CI passed (green), before that what CI is doing (blue running, red broken, grey unknown). Never a solid fill: see docs/style-guide.md.
+ */
+@Composable
+private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit, onOpenChecks: () -> Unit, onRefresh: () -> Unit) {
+    val colors = AppTheme.colors
+    when (val ci = state.ci) {
+        CiStatus.Passed -> when {
+            state.isMerging -> StatusBar(colors.installed, onClick = null) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
+                Text("Merging")
+            }
+            isDraft -> StatusBar(colors.idle, onClick = null) { Text("Draft") }
+            else -> StatusBar(colors.installed, onClick = onMerge) { Text("Merge") }
+        }
+        CiStatus.Checking -> StatusBar(colors.building, onClick = onOpenChecks) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
+            Text("CI")
+        }
+        is CiStatus.Running -> StatusBar(colors.building, onClick = onOpenChecks) {
+            CircularProgressIndicator(
+                progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.5.dp,
+                color = it,
+            )
+            Text("CI  ${ci.done}/${ci.total}")
+        }
+        is CiStatus.Failed -> StatusBar(colors.failed, onClick = onOpenChecks) {
+            Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+            Text("CI  ${ci.names.size} failed")
+        }
+        is CiStatus.Unknown -> StatusBar(colors.idle, onClick = onRefresh) {
+            Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+            Text("CI")
+        }
+    }
+}
+
+/**
+ * The shared body: [color] on a faint tint of itself with a border, as the pill of Home (docs/style-guide.md). [content] gets the
+ * colour to draw its icon in, and its text takes it too.
+ */
+@Composable
+private fun StatusBar(color: Color, onClick: (() -> Unit)?, content: @Composable RowScope.(Color) -> Unit) {
+    // The pale status colours do not read as text on their own tint in light mode, so the text takes a darker shade
+    val tone = if (isSystemInDarkTheme()) color else lerp(color, Color.Black, 0.3f)
+    val shape = RoundedCornerShape(12.dp)
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    val body: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides tone) {
+                ProvideTextStyle(MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
+            }
+        }
+    }
+    val container = color.copy(alpha = 0.14f)
+    val border = BorderStroke(1.dp, color.copy(alpha = 0.45f))
+    if (onClick != null) {
+        Surface(onClick = onClick, modifier = modifier, shape = shape, color = container, border = border, content = body)
+    } else {
+        Surface(modifier = modifier, shape = shape, color = container, border = border, content = body)
     }
 }

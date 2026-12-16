@@ -8,6 +8,10 @@ import com.lukeneedham.apphub.domain.DownloadState
 import com.lukeneedham.apphub.domain.InstallLaunch
 import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.InstallTracker
+import com.lukeneedham.apphub.domain.CiStatus
+import com.lukeneedham.apphub.domain.CiStatusSource
+import com.lukeneedham.apphub.domain.MergeRefusedException
+import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.ui.ApkDownloads
@@ -80,6 +84,18 @@ class PullRequestViewModelTest {
         override fun open(packageName: String) = true
     }
 
+    private class FakeMerger(var failure: Exception? = null) : MergeSource {
+        val merged = mutableListOf<Int>()
+        override suspend fun merge(repo: String, number: Int) {
+            failure?.let { throw it }
+            merged += number
+        }
+    }
+
+    private class FakeCi(var status: CiStatus) : CiStatusSource {
+        override suspend fun status(repo: String, number: Int) = status
+    }
+
     private class FakeTracker : InstallTracker {
         override fun statusFor(repo: String, buildId: String) = InstallStatus.Unknown
         override fun packageNameFor(repo: String): String? = null
@@ -93,10 +109,12 @@ class PullRequestViewModelTest {
         source: PullRequestSource,
         downloader: ApkDownloader = FakeDownloader(),
         installer: ApkInstaller = FakeInstaller(),
+        merger: MergeSource = FakeMerger(),
+        ci: CiStatusSource = FakeCi(CiStatus.Passed),
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci)
     }
 
     @Test
@@ -156,5 +174,41 @@ class PullRequestViewModelTest {
         assertEquals(1, downloader.downloaded.size)
         assertEquals(1, installer.installed.size)
         assertTrue(viewModel.uiState.value.item?.download is DownloadState.Downloaded)
+    }
+
+    @Test
+    fun mergeMergesThePullRequestAndMarksItMerged() = runTest(dispatcher) {
+        val merger = FakeMerger()
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), merger = merger)
+        advanceUntilIdle()
+
+        viewModel.merge()
+        advanceUntilIdle()
+
+        assertEquals(listOf(2), merger.merged)
+        assertTrue(viewModel.uiState.value.merged)
+        assertNull(viewModel.uiState.value.mergeError)
+    }
+
+    @Test
+    fun aRefusedMergeShowsItsReason() = runTest(dispatcher) {
+        val merger = FakeMerger(MergeRefusedException("Merge conflict"))
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), merger = merger)
+        advanceUntilIdle()
+
+        viewModel.merge()
+        advanceUntilIdle()
+
+        assertEquals("Merge conflict", viewModel.uiState.value.mergeError)
+        assertTrue(!viewModel.uiState.value.merged)
+        assertTrue(!viewModel.uiState.value.isMerging)
+    }
+
+    @Test
+    fun showsTheCiStatusOfThePullRequest() = runTest(dispatcher) {
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), ci = FakeCi(CiStatus.Failed(listOf("android / build"))))
+        advanceUntilIdle()
+
+        assertEquals(CiStatus.Failed(listOf("android / build")), viewModel.uiState.value.ci)
     }
 }
