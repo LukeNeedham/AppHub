@@ -114,6 +114,7 @@ class WishlistTest {
             override suspend fun add(repo: String, title: String, description: String) = WishlistItem("new.md")
             override suspend fun read(repo: String, item: WishlistItem) = ""
             override suspend fun update(repo: String, item: WishlistItem, text: String) {}
+            override suspend fun delete(repo: String, item: WishlistItem) {}
         }
         val viewModel = WishlistViewModel("o/r", ok)
         advanceUntilIdle()
@@ -125,6 +126,7 @@ class WishlistTest {
             override suspend fun add(repo: String, title: String, description: String): WishlistItem = throw java.io.IOException("offline")
             override suspend fun read(repo: String, item: WishlistItem): String = throw java.io.IOException("offline")
             override suspend fun update(repo: String, item: WishlistItem, text: String): Unit = throw java.io.IOException("offline")
+            override suspend fun delete(repo: String, item: WishlistItem) {}
         }
         val failed = WishlistViewModel("o/r", failing)
         advanceUntilIdle()
@@ -180,6 +182,7 @@ class WishlistTest {
             }
             override suspend fun read(repo: String, item: WishlistItem) = ""
             override suspend fun update(repo: String, item: WishlistItem, text: String) {}
+            override suspend fun delete(repo: String, item: WishlistItem) {}
         }
         val viewModel = WishlistViewModel("o/r", source)
         advanceUntilIdle()
@@ -209,6 +212,7 @@ class WishlistTest {
             override suspend fun add(repo: String, title: String, description: String) = WishlistItem("b.md")
             override suspend fun read(repo: String, item: WishlistItem) = "# A\n\nFull text"
             override suspend fun update(repo: String, item: WishlistItem, text: String) {
+            override suspend fun delete(repo: String, item: WishlistItem) {}
                 saved += text
             }
         }
@@ -258,5 +262,60 @@ class WishlistTest {
         } catch (e: WishlistItemChangedException) {
             assertEquals("a.md", e.fileName)
         }
+    }
+
+    @Test
+    fun `the repository deletes a file with the sha it read, and reports a change made meanwhile`() = runTest {
+        val deletes = mutableListOf<String>()
+        var stale = false
+        val api = object : GithubApi by FakeApi(emptyList()) {
+            override suspend fun fileContent(repo: String, path: String) = FileContent("text", "sha1")
+            override suspend fun deleteFile(repo: String, path: String, sha: String, message: String) {
+                if (stale) throw FileExistsException(path)
+                deletes += "$path $sha"
+            }
+        }
+        val repository = WishlistRepository(api)
+        val item = WishlistItem("a.md")
+
+        repository.delete("o/r", item)
+        assertEquals(listOf("wishlist/a.md sha1"), deletes)
+
+        stale = true
+        try {
+            repository.delete("o/r", item)
+            org.junit.Assert.fail("expected an exception")
+        } catch (e: WishlistItemChangedException) {
+            assertEquals("a.md", e.fileName)
+        }
+    }
+
+    @Test
+    fun `the view model removes a deleted item, and keeps it with an error when the delete fails`() = runTest {
+        var fail = false
+        val source = object : WishlistSource {
+            override suspend fun items(repo: String) = listOf(WishlistItem("a.md"), WishlistItem("b.md"))
+            override suspend fun add(repo: String, title: String, description: String) = WishlistItem("new.md")
+            override suspend fun read(repo: String, item: WishlistItem) = ""
+            override suspend fun update(repo: String, item: WishlistItem, text: String) {}
+            override suspend fun delete(repo: String, item: WishlistItem) {
+                if (fail) throw java.io.IOException("offline")
+            }
+        }
+        val viewModel = WishlistViewModel("o/r", source)
+        advanceUntilIdle()
+
+        fail = true
+        viewModel.askDelete(WishlistItem("a.md"))
+        viewModel.confirmDelete()
+        advanceUntilIdle()
+        assertEquals(2, viewModel.uiState.value.items.size)
+        assertNotNull(viewModel.uiState.value.deleting?.error)
+
+        fail = false
+        viewModel.confirmDelete()
+        advanceUntilIdle()
+        assertEquals(listOf(WishlistItem("b.md")), viewModel.uiState.value.items)
+        assertEquals(null, viewModel.uiState.value.deleting)
     }
 }

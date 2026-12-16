@@ -19,7 +19,7 @@ private fun WishlistPageScreenshot() {
     )
     AppTheme {
         WishlistPageContent(repo = "LukeNeedham/FlagTutor", state = state, onRefresh = {}, onAdd = {}, onTitleChange = {}, onDescriptionChange = {},
-            onSave = {}, onCancel = {}, onToggle = {}, onStartEdit = {}, onEditTextChange = {}, onSaveEdit = {}, onCancelEdit = {}, onBack = {},
+            onSave = {}, onCancel = {}, onToggle = {}, onStartEdit = {}, onEditTextChange = {}, onSaveEdit = {}, onCancelEdit = {}, onAskDelete = {}, onConfirmDelete = {}, onCancelDelete = {}, onBack = {},
         )
     }
 }
