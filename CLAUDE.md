@@ -27,6 +27,7 @@
 - **Back and up are the same**: every on-screen back button does exactly what the system back does (`onBack`); there
   is no separate up navigation. Opening a PR from a deep link replaces the back stack with Home and the PR page,
   so back always returns to Home.
+- The three-dots circle button after it opens a bottom sheet on Home with the options of the app, such as *Delete repo*; an app is shown as two cards, the app and its pull requests.
 - **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, its
   own `AppViewModel`, no route of its own). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
 - AppHub lists the open PRs of the owner's public repos with their APK and web deploy links, and downloads
@@ -50,7 +51,7 @@
   workflow). No secret of ci-workflows can create repos. `NEW_APP_WORKFLOW`, `NEW_APP_REF`, `newAppRunTitle` and the ids of `NewAppStack`
   must match that workflow (its `stack` input is required, so a dispatch without one is refused), and the name check (`newAppNameError`)
   must match `check_name` of `scripts/new_app.py`. A website has no package, so the page shows none for it.
-- **Wishlist**: The app card has a *Wishlist* circle button in its button row (next to GitHub and Claude), for the app selected in the pager of Home; a three-dots button next to it opens a bottom sheet with the options of the app, such as *Delete repo* (`Route.Wishlist`, `WishlistPage`), which lists the Markdown files of the
+- **Wishlist**: the app card on Home has a *Wishlist* circle button in its button row, next to GitHub and Claude (`Route.Wishlist`, `WishlistPage`), which lists the Markdown files of the
   `wishlist/` directory of the app's repo (`docs/wishlist.md` in `LukeNeedham/ci-workflows`, the sync creates the directory in every app).
   The Claude icon button (`CircleIconButton`, as elsewhere in the app) next to an item opens `claude.ai/code` with the prompt of `wishlistPrompt` (which also tells Claude to delete the item's file in
   the PR that implements it) and puts the same prompt on the clipboard, as the link may not fill it in everywhere.
