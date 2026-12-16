@@ -73,18 +73,22 @@ internal fun AllWishlistsPageContent(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (state.error != null) {
-                    ErrorCard(state.error, onRetry = onRefresh)
+                    Box(Modifier.padding(horizontal = 16.dp)) { ErrorCard(state.error, onRetry = onRefresh) }
                 }
                 if (!state.isLoading && state.error == null && state.apps.isEmpty()) {
-                    Text("Nothing on any wishlist.")
+                    Text("Nothing on any wishlist.", modifier = Modifier.padding(horizontal = 16.dp))
                 }
                 state.apps.forEach { app ->
                     Row(
-                        modifier = Modifier.clickable { onOpenWishlist(app.repo) },
+                        // The whole width, padding included, opens the wishlist of the app
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenWishlist(app.repo) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -106,7 +110,7 @@ internal fun AllWishlistsPageContent(
                     app.items.forEach { item ->
                         val key = wishlistKey(app.repo, item)
                         val expanded = key in state.expanded
-                        Column(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable { onToggle(app.repo, item) },
                                 verticalAlignment = Alignment.CenterVertically,
