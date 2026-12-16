@@ -12,7 +12,17 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
@@ -165,7 +175,13 @@ internal fun PullRequestPageContent(
                 if (state.merged) {
                     Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
                 } else {
-                    CiOrMerge(state, pr.isDraft, onMerge = { confirmingMerge = true })
+                    CiOrMerge(
+                        state,
+                        pr.isDraft,
+                        onMerge = { confirmingMerge = true },
+                        onOpenChecks = { uriHandler.openUri("${pr.url}/checks") },
+                        onRefresh = onRefresh,
+                    )
                 }
                 if (state.mergeError != null) {
                     Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
@@ -214,9 +230,9 @@ private fun Preview() {
     }
 }
 
-/** The merge button once CI passed; before that, what CI is doing. */
+/** The merge button once CI passed; before that, a small indicator of what CI is doing, which opens the checks (or reloads, when CI could not be read). */
 @Composable
-private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit) {
+private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit, onOpenChecks: () -> Unit, onRefresh: () -> Unit) {
     when (val ci = state.ci) {
         CiStatus.Passed -> {
             Button(
@@ -232,20 +248,47 @@ private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -
                 )
             }
         }
-        CiStatus.Checking -> CiMessage("Checking CI…", AppTheme.colors.textSecondary)
-        is CiStatus.Running -> {
-            CiMessage("CI is running: ${ci.done} of ${ci.total} checks done", AppTheme.colors.textSecondary)
-            LinearProgressIndicator(
-                progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
-                modifier = Modifier.fillMaxWidth(),
-            )
+        CiStatus.Checking -> CiIndicator("Checking", AppTheme.colors.building, onClick = onOpenChecks) {
+            CircularProgressIndicator(color = AppTheme.colors.building, strokeWidth = 3.dp, modifier = Modifier.size(CI_SIZE))
         }
-        is CiStatus.Failed -> CiMessage("CI failed: ${ci.names.joinToString(", ")}", AppTheme.colors.failed)
-        is CiStatus.Unknown -> CiMessage("Could not read CI" + (ci.message?.let { ": $it" } ?: ""), AppTheme.colors.textSecondary)
+        is CiStatus.Running -> CiIndicator("Running", AppTheme.colors.building, onClick = onOpenChecks) {
+            CircularProgressIndicator(
+                progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
+                color = AppTheme.colors.building,
+                trackColor = AppTheme.colors.border,
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(CI_SIZE),
+            )
+            Text("${ci.done}/${ci.total}", fontSize = 9.sp, color = AppTheme.colors.building, fontWeight = FontWeight.Bold)
+        }
+        is CiStatus.Failed -> CiIndicator("Failed", AppTheme.colors.failed, onClick = onOpenChecks) {
+            CiIcon(R.drawable.ic_close, AppTheme.colors.failed)
+        }
+        is CiStatus.Unknown -> CiIndicator("Unknown", AppTheme.colors.idle, onClick = onRefresh) {
+            CiIcon(R.drawable.ic_refresh, AppTheme.colors.idle)
+        }
     }
 }
 
+private val CI_SIZE = 36.dp
+
+/** A round [content] of [CI_SIZE] and one word, [label], in [color]. */
 @Composable
-private fun CiMessage(text: String, color: androidx.compose.ui.graphics.Color) {
-    Text(text, style = MaterialTheme.typography.titleSmall, color = color, modifier = Modifier.fillMaxWidth())
+private fun CiIndicator(label: String, color: Color, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Open the checks", onClick = onClick).padding(end = 8.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(CI_SIZE), content = content)
+        Text("CI · $label", style = MaterialTheme.typography.titleSmall, color = color)
+    }
+}
+
+/** A filled circle in [color] with [icon] in white. */
+@Composable
+private fun CiIcon(icon: Int, color: Color) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(CI_SIZE).clip(CircleShape).background(color)) {
+        Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+    }
 }
