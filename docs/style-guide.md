@@ -36,3 +36,8 @@ Rules:
 
 The Material `Button` (a solid fill) is still used on some pages (New project, Settings, Remove app, Wishlist and its dialogs). These are to
 be moved to the pattern above; new code must not add more.
+
+## Page transitions
+
+Pages slide horizontally, never fade, and the transition is not written in the app: `AppNavigation` passes `navForwardTransition()` and
+`navBackTransition()` of the `common` library (0.10.0 and later) to the `NavDisplay` (`transitionSpec`, `popTransitionSpec`, `predictivePopTransitionSpec`).
