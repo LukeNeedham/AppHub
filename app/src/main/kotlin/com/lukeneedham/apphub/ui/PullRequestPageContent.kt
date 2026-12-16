@@ -116,26 +116,6 @@ internal fun PullRequestPageContent(
 
                 val pr = item.pr
 
-                if (state.merged) {
-                    Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
-                } else {
-                    Button(
-                        onClick = { confirmingMerge = true },
-                        enabled = !state.isMerging && !pr.isDraft,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(if (state.isMerging) "Merging…" else "Merge") }
-                    if (pr.isDraft) {
-                        Text(
-                            "A draft cannot be merged. Mark it ready for review first.",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AppTheme.colors.textSecondary,
-                        )
-                    }
-                }
-                if (state.mergeError != null) {
-                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
-                }
-
                 Text(pr.title, style = MaterialTheme.typography.headlineSmall)
                 Text(
                     "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
@@ -178,6 +158,26 @@ internal fun PullRequestPageContent(
                         style = MaterialTheme.typography.labelMedium,
                         color = AppTheme.colors.failed,
                     )
+                }
+
+                if (state.merged) {
+                    Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                } else {
+                    Button(
+                        onClick = { confirmingMerge = true },
+                        enabled = !state.isMerging && !pr.isDraft,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(if (state.isMerging) "Merging…" else "Merge") }
+                    if (pr.isDraft) {
+                        Text(
+                            "A draft cannot be merged. Mark it ready for review first.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AppTheme.colors.textSecondary,
+                        )
+                    }
+                }
+                if (state.mergeError != null) {
+                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
                 }
 
                 if (pr.previewChanges.isNotEmpty()) {
