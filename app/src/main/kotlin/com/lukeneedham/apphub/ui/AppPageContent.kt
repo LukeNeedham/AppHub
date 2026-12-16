@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -16,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.apphub.domain.PullRequestRef
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
-/** The body of one app on Home: its section, which pulls to refresh, and where it is deleted. */
+/** The body of one app on Home: its two cards, which pull to refresh. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppPageContent(
@@ -28,7 +27,8 @@ internal fun AppPageContent(
     onOpen: (String) -> Unit,
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
-    onDeleteRepo: () -> Unit,
+    onOpenWishlist: () -> Unit,
+    onOpenMore: () -> Unit,
 ) {
     PullToRefreshBox(
         isRefreshing = state.isLoading,
@@ -50,9 +50,10 @@ internal fun AppPageContent(
                     onOpen = onOpen,
                     mainBuild = mainBuild,
                     onOpenPullRequest = onOpenPullRequest,
+                    onOpenWishlist = onOpenWishlist,
+                    onOpenMore = onOpenMore,
                 )
             }
-            OutlinedButton(onClick = onDeleteRepo, modifier = Modifier.padding(top = 16.dp)) { Text("Delete repo") }
         }
     }
 }
@@ -70,7 +71,8 @@ private fun Preview() {
             onOpen = {},
             mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
             onOpenPullRequest = {},
-            onDeleteRepo = {},
+            onOpenWishlist = {},
+            onOpenMore = {},
         )
     }
 }

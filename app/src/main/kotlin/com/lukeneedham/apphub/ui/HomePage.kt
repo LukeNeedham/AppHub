@@ -24,13 +24,14 @@ fun HomePage(
         initialRepo = initialRepo,
         onRefresh = viewModel::refresh,
         onOpenSettings = onOpenSettings,
-        onOpenWishlist = onOpenWishlist,
+        onDeleteRepo = onDeleteRepo,
         newAppPage = { NewAppPage(onOpenSettings = onOpenSettings) },
-        appPage = { repo ->
+        appPage = { repo, onOpenMore ->
             AppPage(
                 repo = repo,
                 onOpenPullRequest = onOpenPullRequest,
-                onDeleteRepo = { onDeleteRepo(repo) },
+                onOpenWishlist = { onOpenWishlist(repo) },
+                onOpenMore = onOpenMore,
             )
         },
     )

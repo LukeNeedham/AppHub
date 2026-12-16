@@ -127,9 +127,9 @@ private fun HomePageScreenshot() {
                 initialRepo = null,
                 onRefresh = {},
                 onOpenSettings = {},
-                onOpenWishlist = {},
+                onDeleteRepo = {},
                 newAppPage = {},
-                appPage = { repo ->
+                appPage = { repo, _ ->
                     AppPageContent(
                         state = AppUiState(isLoading = false, section = state.repos.first { it.repo == repo }),
                         onRefresh = {},
@@ -139,7 +139,8 @@ private fun HomePageScreenshot() {
                         onOpen = {},
                         mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
                         onOpenPullRequest = {},
-                        onDeleteRepo = {},
+                        onOpenWishlist = {},
+                        onOpenMore = {},
                     )
                 },
             )

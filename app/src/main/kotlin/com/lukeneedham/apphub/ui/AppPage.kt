@@ -13,7 +13,8 @@ import org.koin.core.parameter.parametersOf
 fun AppPage(
     repo: String,
     onOpenPullRequest: (PullRequestRef) -> Unit,
-    onDeleteRepo: () -> Unit,
+    onOpenWishlist: () -> Unit,
+    onOpenMore: () -> Unit,
 ) {
     val viewModel = koinViewModel<AppViewModel>(key = repo, parameters = { parametersOf(repo) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -32,6 +33,7 @@ fun AppPage(
             open = { viewModel.openMain() },
         ),
         onOpenPullRequest = onOpenPullRequest,
-        onDeleteRepo = onDeleteRepo,
+        onOpenWishlist = onOpenWishlist,
+        onOpenMore = onOpenMore,
     )
 }

@@ -132,8 +132,8 @@ internal fun HomePageContent(
     initialRepo: String?,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenWishlist: (String) -> Unit,
-    appPage: @Composable (String) -> Unit,
+    onDeleteRepo: (String) -> Unit,
+    appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
     newAppPage: @Composable () -> Unit,
 ) {
     val background = AppTheme.colors.background
@@ -152,6 +152,32 @@ internal fun HomePageContent(
         }
     }
     val selectedIndex = pagerState.currentPage.coerceIn(0, repos.size)
+    // The app whose options sheet is open
+    var optionsRepo by rememberSaveable { mutableStateOf<String?>(null) }
+    optionsRepo?.let { repo ->
+        ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.colors.card) {
+            Text(
+                repo.substringAfter('/'),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        optionsRepo = null
+                        onDeleteRepo(repo)
+                    }
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = AppTheme.colors.failed)
+                Text("Delete repo", color = AppTheme.colors.failed)
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
     Scaffold(
         containerColor = background,
         topBar = {
@@ -159,11 +185,6 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
-                        repos.getOrNull(selectedIndex)?.let { repo ->
-                            IconButton(onClick = { onOpenWishlist(repo) }) {
-                                Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "Wishlist")
-                            }
-                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
@@ -208,7 +229,11 @@ internal fun HomePageContent(
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
                 val repo = repos.getOrNull(page)
-                if (repo != null) appPage(repo) else newAppPage()
+                if (repo != null) {
+                    appPage(repo) { optionsRepo = repo }
+                } else {
+                    newAppPage()
+                }
             }
         }
     }
@@ -375,7 +400,11 @@ internal fun RepoCard(
     onOpen: (String) -> Unit,
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
+    onOpenWishlist: () -> Unit,
+    onOpenMore: () -> Unit,
 ) {
+    // Two cards: the app (header, links and main build), and its pull requests
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = AppTheme.colors.card,
@@ -440,6 +469,16 @@ internal fun RepoCard(
                             description = "Start a Claude session on ${section.repo}",
                             onClick = { uriHandler.openUri(section.claudeUrl) },
                         )
+                        CircleIconButton(
+                            icon = R.drawable.ic_wishlist,
+                            description = "Wishlist of ${section.repo}",
+                            onClick = onOpenWishlist,
+                        )
+                        CircleIconButton(
+                            icon = R.drawable.ic_more_vert,
+                            description = "More options for ${section.repo}",
+                            onClick = onOpenMore,
+                        )
                         section.mainBuild?.let { item ->
                             Spacer(Modifier.weight(1f))
                             StatusControl(
@@ -464,22 +503,30 @@ internal fun RepoCard(
                         }
                     }
                     section.mainBuild?.let { item -> MainBuildErrors(item) }
-                    if (section.pullRequests.isEmpty()) {
-                        HorizontalDivider(color = AppTheme.colors.border)
-                        Text(
-                            "No open pull requests",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.colors.textSecondary,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                        )
-                    }
-                    section.pullRequests.forEach { item ->
-                        HorizontalDivider(color = AppTheme.colors.border)
-                        PullRequestRow(item, onDownload, onCancelDownload, onInstall, onOpen, onOpenPullRequest)
-                    }
                 }
             }
         }
+    }
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = AppTheme.colors.card,
+        border = BorderStroke(1.dp, AppTheme.colors.border),
+    ) {
+        Column {
+            if (section.pullRequests.isEmpty()) {
+                Text(
+                    "No open pull requests",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                )
+            }
+            section.pullRequests.forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider(color = AppTheme.colors.border)
+                PullRequestRow(item, onDownload, onCancelDownload, onInstall, onOpen, onOpenPullRequest)
+            }
+        }
+    }
     }
 }
 
@@ -1009,8 +1056,8 @@ private fun Preview() {
             initialRepo = null,
             onRefresh = {},
             onOpenSettings = {},
-            onOpenWishlist = {},
-            appPage = {},
+            onDeleteRepo = {},
+            appPage = { _, _ -> },
             newAppPage = {},
         )
     }
