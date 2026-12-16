@@ -14,6 +14,7 @@ fun HomePage(
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenWishlist: (String) -> Unit,
+    onOpenAllWishlists: () -> Unit,
     onDeleteRepo: (String) -> Unit,
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
@@ -24,6 +25,7 @@ fun HomePage(
         initialRepo = initialRepo,
         onRefresh = viewModel::refresh,
         onOpenSettings = onOpenSettings,
+        onOpenAllWishlists = onOpenAllWishlists,
         onDeleteRepo = onDeleteRepo,
         newAppPage = { NewAppPage(onOpenSettings = onOpenSettings) },
         appPage = { repo, onOpenMore ->

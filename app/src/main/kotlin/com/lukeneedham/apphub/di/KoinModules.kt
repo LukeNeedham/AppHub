@@ -39,6 +39,7 @@ import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import com.lukeneedham.apphub.ui.RemoveAppViewModel
 import com.lukeneedham.apphub.ui.SettingsViewModel
+import com.lukeneedham.apphub.ui.AllWishlistsViewModel
 import com.lukeneedham.apphub.ui.WishlistViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -76,6 +77,7 @@ object KoinModules {
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get()) }
+        viewModel { AllWishlistsViewModel(get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }

@@ -133,6 +133,7 @@ internal fun HomePageContent(
     initialRepo: String?,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenAllWishlists: () -> Unit,
     onDeleteRepo: (String) -> Unit,
     appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
     newAppPage: @Composable () -> Unit,
@@ -186,6 +187,9 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
+                        IconButton(onClick = onOpenAllWishlists) {
+                            Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "All wishlists")
+                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
@@ -1072,6 +1076,7 @@ private fun Preview() {
             initialRepo = null,
             onRefresh = {},
             onOpenSettings = {},
+            onOpenAllWishlists = {},
             onDeleteRepo = {},
             appPage = { _, _ -> },
             newAppPage = {},

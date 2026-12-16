@@ -24,6 +24,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class Wishlist(val repo: String) : Route
 
+    /** The wishlists of all apps as one list, grouped by app. */
+    @Serializable
+    data object AllWishlists : Route
+
     /** Where an app is deleted and removed from `apps.json`, by its repo `owner/name`. */
     @Serializable
     data class RemoveApp(val repo: String) : Route
