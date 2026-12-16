@@ -12,6 +12,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
@@ -163,18 +165,7 @@ internal fun PullRequestPageContent(
                 if (state.merged) {
                     Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
                 } else {
-                    Button(
-                        onClick = { confirmingMerge = true },
-                        enabled = !state.isMerging && !pr.isDraft,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(if (state.isMerging) "Merging…" else "Merge") }
-                    if (pr.isDraft) {
-                        Text(
-                            "A draft cannot be merged. Mark it ready for review first.",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AppTheme.colors.textSecondary,
-                        )
-                    }
+                    CiOrMerge(state, pr.isDraft, onMerge = { confirmingMerge = true })
                 }
                 if (state.mergeError != null) {
                     Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
@@ -221,4 +212,40 @@ private fun Preview() {
             onBack = {},
         )
     }
+}
+
+/** The merge button once CI passed; before that, what CI is doing. */
+@Composable
+private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit) {
+    when (val ci = state.ci) {
+        CiStatus.Passed -> {
+            Button(
+                onClick = onMerge,
+                enabled = !state.isMerging && !isDraft,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (state.isMerging) "Merging…" else "Merge") }
+            if (isDraft) {
+                Text(
+                    "A draft cannot be merged. Mark it ready for review first.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = AppTheme.colors.textSecondary,
+                )
+            }
+        }
+        CiStatus.Checking -> CiMessage("Checking CI…", AppTheme.colors.textSecondary)
+        is CiStatus.Running -> {
+            CiMessage("CI is running: ${ci.done} of ${ci.total} checks done", AppTheme.colors.textSecondary)
+            LinearProgressIndicator(
+                progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        is CiStatus.Failed -> CiMessage("CI failed: ${ci.names.joinToString(", ")}", AppTheme.colors.failed)
+        is CiStatus.Unknown -> CiMessage("Could not read CI" + (ci.message?.let { ": $it" } ?: ""), AppTheme.colors.textSecondary)
+    }
+}
+
+@Composable
+private fun CiMessage(text: String, color: androidx.compose.ui.graphics.Color) {
+    Text(text, style = MaterialTheme.typography.titleSmall, color = color, modifier = Modifier.fillMaxWidth())
 }

@@ -3,6 +3,7 @@ package com.lukeneedham.apphub.screenshot
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.apphub.domain.ApkBuild
+import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.DownloadState
 import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.PreviewChange
@@ -19,6 +20,7 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 private fun PullRequestPageScreenshot() {
     val state = PullRequestUiState(
         isLoading = false,
+        ci = CiStatus.Passed,
         item = PullRequestItem(
             pr = PullRequest(
                 repo = "LukeNeedham/FlagTutor",

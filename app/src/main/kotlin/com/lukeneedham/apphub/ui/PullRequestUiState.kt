@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.PullRequest
@@ -23,6 +24,8 @@ data class PullRequestUiState(
     val item: PullRequestItem? = null,
     /** The list loaded and has no such PR: it was merged or closed, or never existed. */
     val notFound: Boolean = false,
+    /** The CI of the head commit: the merge button shows only once it passed. */
+    val ci: CiStatus = CiStatus.Checking,
     /** The merge is in progress. */
     val isMerging: Boolean = false,
     /** Why the last merge did not happen. */

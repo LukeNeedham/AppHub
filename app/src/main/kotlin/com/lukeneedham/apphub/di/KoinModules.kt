@@ -4,6 +4,7 @@ import com.lukeneedham.apphub.data.AndroidApkInstaller
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
+import com.lukeneedham.apphub.data.KtorCiStatusApi
 import com.lukeneedham.apphub.data.KtorGithubApi
 import com.lukeneedham.apphub.data.KtorMergeApi
 import com.lukeneedham.apphub.data.KtorNewAppApi
@@ -20,6 +21,7 @@ import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.data.githubHttpClient
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
+import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.GITHUB_OWNER
 import com.lukeneedham.apphub.domain.InstallTracker
@@ -60,6 +62,7 @@ object KoinModules {
         single<PullRequestCache> { PrefsPullRequestCache(androidContext()) }
         single { PullRequestRepository(get(), get()) } bind PullRequestSource::class
         single { MainBuildRepository(get(), get()) } bind MainBuildSource::class
+        single<CiStatusSource> { KtorCiStatusApi(get(), get()) }
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
@@ -70,7 +73,7 @@ object KoinModules {
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
         viewModel { (repo: String) -> AppViewModel(repo, get(), get(), get(), get(), get()) }
-        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get()) }
+        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
