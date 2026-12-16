@@ -36,3 +36,8 @@ Rules:
 
 The Material `Button` (a solid fill) is still used on some pages (New project, Settings, Remove app, Wishlist and its dialogs). These are to
 be moved to the pattern above; new code must not add more.
+
+## Page transitions
+
+Pages slide horizontally, never fade: `AppNavigation` sets `transitionSpec` (new page in from the right, old page out a third of the
+width to the left), `popTransitionSpec` and `predictivePopTransitionSpec` (the reverse) on the `NavDisplay`, 300 ms.
