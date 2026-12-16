@@ -32,6 +32,12 @@ class PullRequestRepository(
         return api.repositories().filter { it.lowercase() in apps }
     }
 
+    override suspend fun find(repo: String, number: Int): PullRequest? {
+        val issue = api.issue(repo, number)?.toOpenIssue() ?: return null
+        // Not saved to the cache: that holds the open pull requests only
+        return fetch(issue).pr
+    }
+
     override suspend fun openPullRequests(): List<PullRequest> {
         val apps = api.commonApps()
         // Only the apps listed in the common repo: the search covers every repo of the owner
@@ -81,6 +87,7 @@ class PullRequestRepository(
                 description = issue.body?.trim()?.takeIf { it.isNotEmpty() },
                 previewChanges = CommentParser.parsePreviewChanges(bodies),
                 website = website,
+                state = issue.state,
             ),
         )
     }

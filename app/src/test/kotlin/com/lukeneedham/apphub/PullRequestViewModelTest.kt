@@ -14,6 +14,7 @@ import com.lukeneedham.apphub.domain.MergeRefusedException
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
+import com.lukeneedham.apphub.domain.PullRequestState
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -60,8 +61,13 @@ class PullRequestViewModelTest {
         description = "About PR $number",
     )
 
-    private class FakeSource(var prs: List<PullRequest>, var saved: List<PullRequest> = emptyList()) : PullRequestSource {
+    private class FakeSource(
+        var prs: List<PullRequest>,
+        var saved: List<PullRequest> = emptyList(),
+        var other: List<PullRequest> = emptyList(),
+    ) : PullRequestSource {
         override suspend fun openPullRequests() = prs
+        override suspend fun find(repo: String, number: Int) = other.firstOrNull { it.repo == repo && it.number == number }
         override fun cached() = saved
     }
 
@@ -188,6 +194,17 @@ class PullRequestViewModelTest {
         assertEquals(listOf(2), merger.merged)
         assertTrue(viewModel.uiState.value.merged)
         assertNull(viewModel.uiState.value.mergeError)
+    }
+
+    @Test
+    fun aMergedPullRequestStillOpensAsMerged() = runTest(dispatcher) {
+        val merged = pr(2).copy(state = PullRequestState.Merged)
+        val viewModel = viewModel(2, FakeSource(emptyList(), other = listOf(merged)))
+        advanceUntilIdle()
+
+        assertNotNull(viewModel.uiState.value.item)
+        assertTrue(viewModel.uiState.value.merged)
+        assertTrue(!viewModel.uiState.value.notFound)
     }
 
     @Test

@@ -8,6 +8,9 @@ import java.io.File
 interface PullRequestSource {
     suspend fun openPullRequests(): List<PullRequest>
 
+    /** The pull request whatever its state (open, merged or closed); null when it does not exist. */
+    suspend fun find(repo: String, number: Int): PullRequest? = null
+
     /** The `owner/name` of every repo to list, with or without open pull requests. */
     suspend fun repositories(): List<String> = emptyList()
 

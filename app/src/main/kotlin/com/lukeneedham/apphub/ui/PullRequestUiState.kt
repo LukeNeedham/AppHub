@@ -32,4 +32,6 @@ data class PullRequestUiState(
     val mergeError: String? = null,
     /** The PR was merged from this page. */
     val merged: Boolean = false,
+    /** The PR was closed without being merged. */
+    val closed: Boolean = false,
 )
