@@ -54,6 +54,7 @@ private fun PullRequestPageScreenshot() {
             onCancelDownload = {},
             onInstall = {},
             onOpen = {},
+            onMerge = {},
             onBack = {},
         )
     }

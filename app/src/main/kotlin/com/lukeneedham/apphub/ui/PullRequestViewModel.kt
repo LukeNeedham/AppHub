@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
+import com.lukeneedham.apphub.domain.MergeRefusedException
+import com.lukeneedham.apphub.domain.MergeSource
+import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RateLimitException
@@ -23,6 +26,7 @@ class PullRequestViewModel(
     private val source: PullRequestSource,
     private val downloads: ApkDownloads,
     private val tracker: InstallTracker,
+    private val merger: MergeSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -33,6 +37,9 @@ class PullRequestViewModel(
     private var isLoading = true
     private var error: String? = null
     private var notFound = false
+    private var isMerging = false
+    private var mergeError: String? = null
+    private var merged = false
 
     init {
         refresh()
@@ -65,6 +72,37 @@ class PullRequestViewModel(
         publish()
     }
 
+    /** Squash merges the pull request, then reloads it: it is no longer open. */
+    fun merge() {
+        if (isMerging || merged) return
+        isMerging = true
+        mergeError = null
+        publish()
+        viewModelScope.launch {
+            try {
+                merger.merge(repo, number)
+                merged = true
+                isMerging = false
+                publish()
+                refresh()
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: InvalidTokenException) {
+                mergeError = "GitHub rejected your token. Replace or remove it in Settings."
+            } catch (e: MissingPermissionException) {
+                mergeError = "Your token cannot merge here. In Settings, use a token with Pull requests: read and write on this repo."
+            } catch (e: MergeRefusedException) {
+                mergeError = e.message
+            } catch (e: Exception) {
+                Logger.e("Could not merge $repo#$number", e)
+                mergeError = e.message ?: "Could not merge the pull request"
+            }
+            isMerging = false
+            publish()
+        }
+    }
+
     fun download() {
         pullRequest?.let(downloads::download)
     }
@@ -88,6 +126,9 @@ class PullRequestViewModel(
             error = error,
             item = pr?.let { PullRequestItem(it, downloads.stateOf(it), tracker.statusFor(it.offer)) },
             notFound = notFound,
+            isMerging = isMerging,
+            mergeError = mergeError,
+            merged = merged,
         )
     }
 

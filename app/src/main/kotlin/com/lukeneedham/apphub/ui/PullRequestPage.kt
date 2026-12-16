@@ -57,6 +57,7 @@ fun PullRequestPage(
         onCancelDownload = viewModel::cancelDownload,
         onInstall = viewModel::install,
         onOpen = viewModel::open,
+        onMerge = viewModel::merge,
         onBack = onBack,
     )
 }

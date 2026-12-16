@@ -10,7 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +56,21 @@ internal fun PullRequestPageContent(
     onCancelDownload: () -> Unit,
     onInstall: () -> Unit,
     onOpen: () -> Unit,
+    onMerge: () -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.colors.background
     val uriHandler = LocalUriHandler.current
+    var confirmingMerge by remember { mutableStateOf(false) }
+    if (confirmingMerge) {
+        AlertDialog(
+            onDismissRequest = { confirmingMerge = false },
+            title = { Text("Merge #$number?") },
+            text = { Text("This squash merges the pull request into ${repo.substringAfter('/')}.") },
+            confirmButton = { TextButton(onClick = { confirmingMerge = false; onMerge() }) { Text("Merge") } },
+            dismissButton = { TextButton(onClick = { confirmingMerge = false }) { Text("Cancel") } },
+        )
+    }
     Scaffold(
         containerColor = background,
         topBar = {
@@ -98,6 +115,26 @@ internal fun PullRequestPageContent(
                 }
 
                 val pr = item.pr
+
+                if (state.merged) {
+                    Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                } else {
+                    Button(
+                        onClick = { confirmingMerge = true },
+                        enabled = !state.isMerging && !pr.isDraft,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(if (state.isMerging) "Merging…" else "Merge") }
+                    if (pr.isDraft) {
+                        Text(
+                            "A draft cannot be merged. Mark it ready for review first.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AppTheme.colors.textSecondary,
+                        )
+                    }
+                }
+                if (state.mergeError != null) {
+                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
+                }
 
                 Text(pr.title, style = MaterialTheme.typography.headlineSmall)
                 Text(
@@ -180,6 +217,7 @@ private fun Preview() {
             onCancelDownload = {},
             onInstall = {},
             onOpen = {},
+            onMerge = {},
             onBack = {},
         )
     }

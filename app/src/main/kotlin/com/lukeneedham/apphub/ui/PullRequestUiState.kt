@@ -23,4 +23,10 @@ data class PullRequestUiState(
     val item: PullRequestItem? = null,
     /** The list loaded and has no such PR: it was merged or closed, or never existed. */
     val notFound: Boolean = false,
+    /** The merge is in progress. */
+    val isMerging: Boolean = false,
+    /** Why the last merge did not happen. */
+    val mergeError: String? = null,
+    /** The PR was merged from this page. */
+    val merged: Boolean = false,
 )
