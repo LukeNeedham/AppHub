@@ -30,6 +30,9 @@ interface WishlistSource {
 
     /** Replaces the text of [item] of [repo] with [text] (a commit on its default branch). Throws as [add] does, and [WishlistItemChangedException] when it was changed meanwhile. */
     suspend fun update(repo: String, item: WishlistItem, text: String)
+
+    /** Deletes [item] from the wishlist of [repo] (a commit on its default branch). Throws as [update] does. */
+    suspend fun delete(repo: String, item: WishlistItem)
 }
 
 /** The item was changed in the repo since it was read. */
