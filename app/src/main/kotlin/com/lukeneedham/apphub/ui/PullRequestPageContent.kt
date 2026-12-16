@@ -124,7 +124,7 @@ internal fun PullRequestPageContent(
                 if (item == null) {
                     Text(
                         when {
-                            state.notFound -> "This pull request is not open any more. It may have been merged or closed."
+                            state.notFound -> "This pull request could not be found."
                             state.isLoading -> "Loading…"
                             else -> "Could not find this pull request."
                         },
@@ -145,7 +145,9 @@ internal fun PullRequestPageContent(
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PullRequestStatus(item, onDownload = onDownload, onCancel = onCancelDownload, onInstall = onInstall, onOpen = onOpen)
+                    if (!state.merged && !state.closed) {
+                        PullRequestStatus(item, onDownload = onDownload, onCancel = onCancelDownload, onInstall = onInstall, onOpen = onOpen)
+                    }
                     Spacer(Modifier.weight(1f))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (pr.webUrl != null) {
@@ -182,7 +184,17 @@ internal fun PullRequestPageContent(
                 }
 
                 if (state.merged) {
-                    Text("Merged", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                    StatusBar(AppTheme.colors.installed, onClick = null) {
+                        Icon(painterResource(R.drawable.ic_pull_request), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+                        Text("Merged")
+                    }
+                    OutlinedButton(onClick = { uriHandler.openUri(pr.url) }, modifier = Modifier.fillMaxWidth()) { Text("Open on GitHub") }
+                } else if (state.closed) {
+                    StatusBar(AppTheme.colors.idle, onClick = null) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
+                        Text("Closed")
+                    }
+                    OutlinedButton(onClick = { uriHandler.openUri(pr.url) }, modifier = Modifier.fillMaxWidth()) { Text("Open on GitHub") }
                 } else {
                     CiOrMerge(
                         state,

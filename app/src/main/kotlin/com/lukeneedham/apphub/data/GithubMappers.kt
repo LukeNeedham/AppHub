@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.MAIN_APK_ASSET
 import com.lukeneedham.apphub.domain.MainApk
+import com.lukeneedham.apphub.domain.PullRequestState
 import java.time.Instant
 
 /** The commit line of the release notes that says which commit the APK is of (ci-workflows `scripts/main_build.py`). */
@@ -17,6 +18,7 @@ internal data class OpenIssue(
     val isDraft: Boolean,
     val body: String?,
     val updatedAt: String,
+    val state: PullRequestState = PullRequestState.Open,
 ) {
     val key: String get() = "$repo#$number"
 }
@@ -38,6 +40,11 @@ internal fun IssueDto.toOpenIssue(): OpenIssue? {
         isDraft = draft == true,
         body = body,
         updatedAt = updatedAt.orEmpty(),
+        state = when {
+            pullRequest?.mergedAt != null -> PullRequestState.Merged
+            state == "closed" -> PullRequestState.Closed
+            else -> PullRequestState.Open
+        },
     )
 }
 
