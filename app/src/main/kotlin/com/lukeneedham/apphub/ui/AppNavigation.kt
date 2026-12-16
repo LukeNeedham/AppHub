@@ -19,20 +19,22 @@ import com.lukeneedham.apphub.domain.LinkTarget
  */
 @Composable
 fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
-    val backStack = rememberNavBackStack(Route.Home)
+    val backStack = rememberNavBackStack(Route.Home())
 
     LaunchedEffect(pendingLink) {
         val link = pendingLink ?: return@LaunchedEffect
         onLinkShown()
-        // Always a fresh stack of Home and the page, so back goes Home; the new openedAt makes the page a new
+        // Always a fresh stack with Home at the bottom, so back goes Home; the new openedAt makes the page a new
         // entry even when the same pull request is already showing, so its ViewModel reloads
-        val page = when (link) {
-            is LinkTarget.PullRequest -> Route.PullRequest(link.ref.repo, link.ref.number, openedAt = System.currentTimeMillis())
-            is LinkTarget.App -> Route.App(link.repo)
-        }
         backStack.clear()
-        backStack.add(Route.Home)
-        backStack.add(page)
+        when (link) {
+            is LinkTarget.PullRequest -> {
+                backStack.add(Route.Home())
+                backStack.add(Route.PullRequest(link.ref.repo, link.ref.number, openedAt = System.currentTimeMillis()))
+            }
+            // An app is a page of Home
+            is LinkTarget.App -> backStack.add(Route.Home(link.repo))
+        }
     }
 
     NavDisplay(

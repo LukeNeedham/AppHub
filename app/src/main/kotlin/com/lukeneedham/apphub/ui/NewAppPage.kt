@@ -5,9 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 
+/** The page that creates a project: the last page of Home, after the apps. */
 @Composable
 fun NewAppPage(
-    onBack: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val viewModel = koinViewModel<NewAppViewModel>()
@@ -20,6 +20,5 @@ fun NewAppPage(
         onCreate = viewModel::create,
         onDismissResult = viewModel::dismissResult,
         onOpenSettings = onOpenSettings,
-        onBack = onBack,
     )
 }

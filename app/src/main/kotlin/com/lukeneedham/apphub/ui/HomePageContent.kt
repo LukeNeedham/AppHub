@@ -32,7 +32,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -80,6 +84,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -115,45 +120,63 @@ data class MainBuildActions(
     val open: (String) -> Unit,
 )
 
+/**
+ * The one page of the app: the icon slider of the projects above a pager with one page per project, which
+ * [appPage] draws. Swiping the pager and the slider both change the selected project.
+ *
+ * @param initialRepo the project to show first (from a link), or null for the first.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomePageContent(
     state: HomeUiState,
+    initialRepo: String?,
     onRefresh: () -> Unit,
-    onToggleRepo: (String) -> Unit,
-    onDownload: (String) -> Unit,
-    onCancelDownload: (String) -> Unit,
-    onInstall: (String) -> Unit,
-    onOpen: (String) -> Unit,
-    mainBuild: MainBuildActions,
-    onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenSettings: () -> Unit,
-    onNewApp: () -> Unit,
-    onOpenApp: (String) -> Unit,
+    onDeleteRepo: (String) -> Unit,
+    appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
+    newAppPage: @Composable () -> Unit,
 ) {
     val background = AppTheme.colors.background
-    val listState = rememberLazyListState()
+    val repos = state.repos.map { it.repo }
+    val pagerState = rememberPagerState(initialPage = repos.indexOf(initialRepo).coerceAtLeast(0)) { repos.size + 1 }
     val scope = rememberCoroutineScope()
     var jumping by remember { mutableStateOf(false) }
     var jumpId by remember { mutableIntStateOf(0) }
-    // Items before the repo cards: the summary, and the error card if there is one
-    val headerCount = if (state.error != null) 2 else 1
-    val selectedIndex by remember(headerCount, state.repos.size) {
-        derivedStateOf { (listState.firstVisibleItemIndex - headerCount).coerceIn(0, (state.repos.size - 1).coerceAtLeast(0)) }
+    // The projects may load after the page opens: go to the linked one once it is there, once only
+    var linkShown by rememberSaveable(initialRepo) { mutableStateOf(false) }
+    LaunchedEffect(initialRepo, repos) {
+        val index = repos.indexOf(initialRepo)
+        if (!linkShown && index >= 0) {
+            linkShown = true
+            pagerState.scrollToPage(index)
+        }
     }
-    // Room after the last project, so that it too can be scrolled to the top and selected
-    val density = LocalDensity.current
-    var lastRepoHeight by remember { mutableIntStateOf(0) }
-    val lastRepo = state.repos.lastOrNull()?.repo
-    LaunchedEffect(lastRepo) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == lastRepo }?.size }
-            .collect { if (it != null) lastRepoHeight = it }
-    }
-    val trailingSpace by remember {
-        derivedStateOf {
-            // What the viewport holds beyond the last project, less the padding and spacing around it
-            (with(density) { (listState.layoutInfo.viewportSize.height - lastRepoHeight).toDp() } -
-                ListTopPadding - ListItemSpacing - ListBottomPadding).coerceAtLeast(0.dp)
+    val selectedIndex = pagerState.currentPage.coerceIn(0, repos.size)
+    // The app whose options sheet is open
+    var optionsRepo by rememberSaveable { mutableStateOf<String?>(null) }
+    optionsRepo?.let { repo ->
+        ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.colors.card) {
+            Text(
+                repo.substringAfter('/'),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        optionsRepo = null
+                        onDeleteRepo(repo)
+                    }
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = AppTheme.colors.failed)
+                Text("Delete repo", color = AppTheme.colors.failed)
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
     Scaffold(
@@ -163,9 +186,6 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
-                        IconButton(onClick = onNewApp) {
-                            Icon(painterResource(R.drawable.ic_add), contentDescription = "New project")
-                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
@@ -176,83 +196,49 @@ internal fun HomePageContent(
                         scrolledContainerColor = background,
                     ),
                 )
-                if (state.repos.isNotEmpty()) {
-                    RepoNavigation(
-                        repos = state.repos.map { it.repo },
-                        prCounts = state.repos.map { it.pullRequests.size },
-                        selectedIndex = selectedIndex,
-                        // The row has already settled on the project it jumps to, so it ignores the list passing the ones between
-                        followList = !jumping,
-                        onSelect = { index ->
-                            val id = ++jumpId
-                            scope.launch {
-                                jumping = true
-                                try {
-                                    listState.animateScrollToItem(headerCount + index)
-                                } finally {
-                                    // A later jump has taken over if the id moved on
-                                    if (id == jumpId) jumping = false
-                                }
+                RepoNavigation(
+                    repos = repos,
+                    prCounts = state.repos.map { it.pullRequests.size },
+                    selectedIndex = selectedIndex,
+                    // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
+                    followList = !jumping,
+                    onSelect = { index ->
+                        val id = ++jumpId
+                        scope.launch {
+                            jumping = true
+                            try {
+                                pagerState.animateScrollToPage(index)
+                            } finally {
+                                // A later jump has taken over if the id moved on
+                                if (id == jumpId) jumping = false
                             }
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         },
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = state.isLoading,
-            onRefresh = onRefresh,
-            modifier = Modifier.fillMaxSize().padding(padding),
-        ) {
-            LazyColumn(
-                state = listState,
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // With no project yet, a failed load is shown here, above the page that creates one
+            if (repos.isEmpty() && state.error != null) {
+                Box(Modifier.padding(16.dp)) { ErrorCard(state.error, onRetry = onRefresh) }
+            }
+            HorizontalPager(
+                state = pagerState,
+                // The page count can shrink before this composition has the shorter list: never index past it
+                key = { repos.getOrNull(it) ?: if (it == repos.size) NewAppKey else "extra-$it" },
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = ListTopPadding, bottom = ListBottomPadding),
-                verticalArrangement = Arrangement.spacedBy(ListItemSpacing),
-            ) {
-                item {
-                    val prCount = state.repos.sumOf { it.pullRequests.size }
-                    val projectCount = state.repos.count { it.pullRequests.isNotEmpty() }
-                    Text(
-                        when {
-                            prCount == 0 -> if (state.isLoading && state.repos.isEmpty()) "Loading…" else "No open pull requests"
-                            else -> "$prCount open pull request${if (prCount == 1) "" else "s"} in " +
-                                "$projectCount project${if (projectCount == 1) "" else "s"}"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.textSecondary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
+            ) { page ->
+                val repo = repos.getOrNull(page)
+                if (repo != null) {
+                    appPage(repo) { optionsRepo = repo }
+                } else {
+                    newAppPage()
                 }
-                if (state.error != null) {
-                    item { ErrorCard(state.error, onRetry = onRefresh) }
-                }
-                items(state.repos, key = { it.repo }) { section ->
-                    RepoCard(
-                        section = section,
-                        expanded = section.repo !in state.collapsedRepos,
-                        onToggle = { onToggleRepo(section.repo) },
-                        onOpenApp = { onOpenApp(section.repo) },
-                        onDownload = onDownload,
-                        onCancelDownload = onCancelDownload,
-                        onInstall = onInstall,
-                        onOpen = onOpen,
-                        mainBuild = mainBuild,
-                        onOpenPullRequest = onOpenPullRequest,
-                    )
-                }
-                item(key = "trailing-space") { Spacer(Modifier.height(trailingSpace)) }
             }
         }
     }
 }
-
-private val ListTopPadding = 4.dp
-
-private val ListBottomPadding = 32.dp
-
-private val ListItemSpacing = 14.dp
 
 /** The index of the item whose middle is nearest to the middle of the row, or null while nothing is shown. */
 private fun LazyListState.centredIndex(): Int? {
@@ -318,8 +304,9 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            itemsIndexed(repos, key = { _, repo -> repo }) { index, repo ->
-                val name = repo.substringAfter('/')
+            itemsIndexed(repos + NewAppKey, key = { _, repo -> repo }) { index, repo ->
+                val isNew = repo == NewAppKey
+                val name = if (isNew) "New project" else repo.substringAfter('/')
                 val count = prCounts.getOrElse(index) { 0 }
                 Box(
                     modifier = Modifier
@@ -342,19 +329,23 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                         },
                         modifier = Modifier
                             .fillMaxSize()
-                            .semantics { contentDescription = "Jump to $name" },
+                            .semantics { contentDescription = if (isNew) "New project" else "Jump to $name" },
                         shape = CircleShape,
                         color = AppTheme.colors.card,
                         border = BorderStroke(1.dp, AppTheme.colors.border),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            // The initial shows for repos without an icon, and under the icon while it loads
-                            Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
-                            AsyncImage(
-                                model = freshIconRequest(repo),
-                                contentDescription = null,
-                                modifier = Modifier.padding(4.dp).fillMaxSize().clip(CircleShape),
-                            )
+                            if (isNew) {
+                                Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.colors.textSecondary)
+                            } else {
+                                // The initial shows for repos without an icon, and under the icon while it loads
+                                Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                                AsyncImage(
+                                    model = freshIconRequest(repo),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(4.dp).fillMaxSize().clip(CircleShape),
+                                )
+                            }
                         }
                     }
                     if (count > 0) {
@@ -382,6 +373,9 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
     }
 }
 
+/** The key of the last item of the icon row, which is the page that creates a project; no repo is named so. */
+private const val NewAppKey = "+new"
+
 @Composable
 internal fun ErrorCard(message: String, onRetry: () -> Unit) {
     Surface(
@@ -396,23 +390,22 @@ internal fun ErrorCard(message: String, onRetry: () -> Unit) {
 }
 
 /**
- * One project: a header that collapses and expands its pull requests. With no [onToggle] it is not collapsible: always
- * expanded, with no chevron (the page of the app). With no [onOpenApp] the header has no button to that page.
+ * One project: a header, and below it the links, the main build and the pull requests.
  */
 @Composable
 internal fun RepoCard(
     section: RepoSection,
-    expanded: Boolean,
-    onToggle: (() -> Unit)?,
-    onOpenApp: (() -> Unit)?,
     onDownload: (String) -> Unit,
     onCancelDownload: (String) -> Unit,
     onInstall: (String) -> Unit,
     onOpen: (String) -> Unit,
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
+    onOpenWishlist: () -> Unit,
+    onOpenMore: () -> Unit,
 ) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    // Two cards: the app (header, links and main build), and its pull requests
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = AppTheme.colors.card,
@@ -422,7 +415,6 @@ internal fun RepoCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier)
                     .padding(start = 18.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -458,30 +450,8 @@ internal fun RepoCard(
                     },
                 )
                 Spacer(Modifier.width(4.dp))
-                if (onOpenApp != null) {
-                    IconButton(onClick = onOpenApp) {
-                        Icon(
-                            painterResource(R.drawable.ic_open),
-                            contentDescription = "Open the page of ${section.repo.substringAfter('/')}",
-                            tint = AppTheme.colors.textSecondary,
-                        )
-                    }
-                }
-                if (onToggle != null) {
-                    Icon(
-                        painterResource(R.drawable.ic_expand_more),
-                        contentDescription = if (expanded) "Collapse" else "Expand",
-                        modifier = Modifier.rotate(rotation),
-                        tint = AppTheme.colors.textSecondary,
-                    )
-                }
             }
-            // One animation for card and content together: the size follows the content, which fades with it
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
+            run {
                 Column {
                     val uriHandler = LocalUriHandler.current
                     HorizontalDivider(color = AppTheme.colors.border)
@@ -500,46 +470,79 @@ internal fun RepoCard(
                             description = "Start a Claude session on ${section.repo}",
                             onClick = { uriHandler.openUri(section.claudeUrl) },
                         )
-                        section.mainBuild?.let { item ->
-                            Spacer(Modifier.weight(1f))
-                            StatusControl(
-                                controlOf(item),
-                                onDownload = { mainBuild.download(item.repo) },
-                                onCancel = { mainBuild.cancelDownload(item.repo) },
-                                onInstall = { mainBuild.install(item.repo) },
-                                onOpen = { mainBuild.open(item.repo) },
+                        CircleIconButton(
+                            icon = R.drawable.ic_wishlist,
+                            description = "Wishlist of ${section.repo}",
+                            onClick = onOpenWishlist,
+                        )
+                        CircleIconButton(
+                            icon = R.drawable.ic_more_vert,
+                            description = "More options for ${section.repo}",
+                            onClick = onOpenMore,
+                        )
+                    }
+                    // The build of main has a row of its own: it does not fit beside the buttons
+                    if (section.mainBuild != null || section.productionUrl != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (section.mainBuild != null) "Main" else "Production",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = AppTheme.colors.textSecondary,
                             )
-                        }
-                        // A website has no APK: its pill opens the production deployment
-                        section.productionUrl?.let { url ->
                             Spacer(Modifier.weight(1f))
-                            StatusControl(
-                                productionControl(AppTheme.colors),
-                                onDownload = {},
-                                onCancel = {},
-                                onInstall = {},
-                                onOpen = {},
-                                onOpenPreview = { uriHandler.openUri(url) },
-                            )
+                            section.mainBuild?.let { item ->
+                                StatusControl(
+                                    controlOf(item),
+                                    onDownload = { mainBuild.download(item.repo) },
+                                    onCancel = { mainBuild.cancelDownload(item.repo) },
+                                    onInstall = { mainBuild.install(item.repo) },
+                                    onOpen = { mainBuild.open(item.repo) },
+                                )
+                            }
+                            // A website has no APK: its pill opens the production deployment
+                            section.productionUrl?.let { url ->
+                                StatusControl(
+                                    productionControl(AppTheme.colors),
+                                    onDownload = {},
+                                    onCancel = {},
+                                    onInstall = {},
+                                    onOpen = {},
+                                    onOpenPreview = { uriHandler.openUri(url) },
+                                )
+                            }
                         }
                     }
                     section.mainBuild?.let { item -> MainBuildErrors(item) }
-                    if (section.pullRequests.isEmpty()) {
-                        HorizontalDivider(color = AppTheme.colors.border)
-                        Text(
-                            "No open pull requests",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.colors.textSecondary,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                        )
-                    }
-                    section.pullRequests.forEach { item ->
-                        HorizontalDivider(color = AppTheme.colors.border)
-                        PullRequestRow(item, onDownload, onCancelDownload, onInstall, onOpen, onOpenPullRequest)
-                    }
                 }
             }
         }
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = AppTheme.colors.card,
+        border = BorderStroke(1.dp, AppTheme.colors.border),
+    ) {
+        Column {
+            if (section.pullRequests.isEmpty()) {
+                Text(
+                    "No open pull requests",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                )
+            }
+            section.pullRequests.forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider(color = AppTheme.colors.border)
+                PullRequestRow(item, onDownload, onCancelDownload, onInstall, onOpen, onOpenPullRequest)
+            }
+        }
+    }
     }
 }
 
@@ -1066,17 +1069,12 @@ private fun Preview() {
     AppTheme {
         HomePageContent(
             state = HomeUiState(isLoading = false),
+            initialRepo = null,
             onRefresh = {},
-            onToggleRepo = {},
-            onDownload = {},
-            onCancelDownload = {},
-            onInstall = {},
-            onOpen = {},
-            mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
-            onOpenPullRequest = {},
             onOpenSettings = {},
-            onNewApp = {},
-            onOpenApp = {},
+            onDeleteRepo = {},
+            appPage = { _, _ -> },
+            newAppPage = {},
         )
     }
 }

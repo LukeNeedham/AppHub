@@ -28,7 +28,6 @@ private fun NewAppPageScreenshot() {
             onCreate = {},
             onDismissResult = {},
             onOpenSettings = {},
-            onBack = {},
         )
     }
 }

@@ -51,7 +51,7 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 private const val CLAUDE_APP_ACCESS_URL = "https://github.com/apps/claude/installations/select_target"
 private const val VERCEL_NEW_PROJECT_URL = "https://vercel.com/new"
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The body of the page that creates a project, shown on Home. */
 @Composable
 internal fun NewAppPageContent(
     state: NewAppUiState,
@@ -61,35 +61,17 @@ internal fun NewAppPageContent(
     onCreate: () -> Unit,
     onDismissResult: () -> Unit,
     onOpenSettings: () -> Unit,
-    onBack: () -> Unit,
 ) {
-    val background = AppTheme.colors.background
-    Scaffold(
-        containerColor = background,
-        topBar = {
-            TopAppBar(
-                title = { Text("New project") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
-                    }
-                },
-                actions = { PageDebugButton("NewAppPage") },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = background),
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (!state.signedIn) NeedsToken(onOpenSettings)
-            if (!state.hasCreationToken) NeedsCreationToken(onOpenSettings)
-            FormCard(state, onNameChange, onStackChange, onPrivateChange, onCreate)
-            state.progress?.let { ProgressCard(it, state.stack, onDismissResult) }
-            if (state.error != null) {
-                Text(state.error, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.failed)
-            }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (!state.signedIn) NeedsToken(onOpenSettings)
+        if (!state.hasCreationToken) NeedsCreationToken(onOpenSettings)
+        FormCard(state, onNameChange, onStackChange, onPrivateChange, onCreate)
+        state.progress?.let { ProgressCard(it, state.stack, onDismissResult) }
+        if (state.error != null) {
+            Text(state.error, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.failed)
         }
     }
 }
@@ -279,7 +261,6 @@ private fun Preview() {
             onCreate = {},
             onDismissResult = {},
             onOpenSettings = {},
-            onBack = {},
         )
     }
 }
@@ -297,7 +278,6 @@ private fun PreviewSignedOut() {
             onCreate = {},
             onDismissResult = {},
             onOpenSettings = {},
-            onBack = {},
         )
     }
 }
@@ -315,7 +295,6 @@ private fun PreviewWebsite() {
             onCreate = {},
             onDismissResult = {},
             onOpenSettings = {},
-            onBack = {},
         )
     }
 }
@@ -339,7 +318,6 @@ private fun PreviewDone() {
             onCreate = {},
             onDismissResult = {},
             onOpenSettings = {},
-            onBack = {},
         )
     }
 }

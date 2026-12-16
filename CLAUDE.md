@@ -27,6 +27,9 @@
 - **Back and up are the same**: every on-screen back button does exactly what the system back does (`onBack`); there
   is no separate up navigation. Opening a PR from a deep link replaces the back stack with Home and the PR page,
   so back always returns to Home.
+- The three-dots circle button after it opens a bottom sheet on Home with the options of the app, such as *Delete repo*; an app is shown as two cards, the app and its pull requests.
+- **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, its
+  own `AppViewModel`, no route of its own). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
 - AppHub lists the open PRs of the owner's public repos with their APK and web deploy links, and downloads
   and installs the APKs. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
 - When the shared CI comment format changes in `LukeNeedham/ci-workflows`
@@ -39,7 +42,7 @@
   app replaces on every push to `main` (`android_main_build.yml` in `LukeNeedham/ci-workflows`, through the caller
   `build_main.yml`). `MAIN_RELEASE_TAG` and `MAIN_APK_ASSET` must match it. Which commit the APK is of comes from the
   `commit:` line of the release notes (`scripts/main_build.py` there). AppHub never starts a build.
-- The plus on Home opens `NewAppPage`, which creates a project in two steps (`docs/create-app.md` in `LukeNeedham/ci-workflows`): the user
+- The last item of the icon row on Home is a plus, which shows `NewAppPage` (the last page of the pager, no route of its own), which creates a project in two steps (`docs/create-app.md` in `LukeNeedham/ci-workflows`): the user
   first **chooses its stack**, `NewAppStack` (`kmp`, an Android app, or `next-js`, a website with no Android app), with none chosen at first:
   there is no default, and nothing can be created without one. It makes
   the repo itself, with a token of its own (the create new app token, entered on the Settings page and kept in its own Keystore entry, only
@@ -48,7 +51,7 @@
   workflow). No secret of ci-workflows can create repos. `NEW_APP_WORKFLOW`, `NEW_APP_REF`, `newAppRunTitle` and the ids of `NewAppStack`
   must match that workflow (its `stack` input is required, so a dispatch without one is refused), and the name check (`newAppNameError`)
   must match `check_name` of `scripts/new_app.py`. A website has no package, so the page shows none for it.
-- **Wishlist**: the app page has a *Wishlist* star icon on the right of its toolbar (`Route.Wishlist`, `WishlistPage`), which lists the Markdown files of the
+- **Wishlist**: the app card on Home has a *Wishlist* circle button in its button row, next to GitHub and Claude (`Route.Wishlist`, `WishlistPage`), which lists the Markdown files of the
   `wishlist/` directory of the app's repo (`docs/wishlist.md` in `LukeNeedham/ci-workflows`, the sync creates the directory in every app).
   The Claude icon button (`CircleIconButton`, as elsewhere in the app) next to an item opens `claude.ai/code` with the prompt of `wishlistPrompt` (which also tells Claude to delete the item's file in
   the PR that implements it) and puts the same prompt on the clipboard, as the link may not fill it in everywhere.

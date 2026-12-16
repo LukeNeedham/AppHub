@@ -14,6 +14,8 @@ import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.WebsitePreview
+import com.lukeneedham.apphub.ui.AppPageContent
+import com.lukeneedham.apphub.ui.AppUiState
 import com.lukeneedham.apphub.ui.HomePageContent
 import com.lukeneedham.apphub.ui.HomeUiState
 import com.lukeneedham.apphub.ui.MainBuildActions
@@ -122,17 +124,25 @@ private fun HomePageScreenshot() {
         AppTheme {
             HomePageContent(
                 state = state,
+                initialRepo = null,
                 onRefresh = {},
-                onToggleRepo = {},
-                onDownload = {},
-                onCancelDownload = {},
-                onInstall = {},
-                onOpen = {},
-                mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
-                onOpenPullRequest = {},
                 onOpenSettings = {},
-                onNewApp = {},
-                onOpenApp = {},
+                onDeleteRepo = {},
+                newAppPage = {},
+                appPage = { repo, _ ->
+                    AppPageContent(
+                        state = AppUiState(isLoading = false, section = state.repos.first { it.repo == repo }),
+                        onRefresh = {},
+                        onDownload = {},
+                        onCancelDownload = {},
+                        onInstall = {},
+                        onOpen = {},
+                        mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
+                        onOpenPullRequest = {},
+                        onOpenWishlist = {},
+                        onOpenMore = {},
+                    )
+                },
             )
         }
     }

@@ -178,17 +178,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun reposWithoutPullRequestsStartCollapsedAndCanBeExpanded() = runTest(dispatcher) {
-        val source = FakeSource(listOf(pr(1)), repos = listOf("LukeNeedham/FlagTutor", "LukeNeedham/Empty"))
-        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
-        advanceUntilIdle()
-        assertEquals(setOf("LukeNeedham/Empty"), viewModel.uiState.value.collapsedRepos)
-
-        viewModel.toggleRepo("LukeNeedham/Empty")
-        assertEquals(emptySet<String>(), viewModel.uiState.value.collapsedRepos)
-    }
-
-    @Test
     fun mergedPullRequestsDisappearAndTheirFilesArePruned() = runTest(dispatcher) {
         val source = FakeSource(listOf(pr(1), pr(2)))
         val downloader = FakeDownloader()
@@ -257,17 +246,6 @@ class HomeViewModelTest {
         assertTrue(target.isStale)
         assertEquals(null, rebuilding.copy(apk = ApkBuild.InProgress("newcommit", null)).downloadableApk)
         assertTrue(!pr(1).downloadableApk!!.isStale)
-    }
-
-    @Test
-    fun reposCanBeCollapsedAndExpanded() = runTest(dispatcher) {
-        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore())
-        advanceUntilIdle()
-
-        viewModel.toggleRepo("LukeNeedham/FlagTutor")
-        assertEquals(setOf("LukeNeedham/FlagTutor"), viewModel.uiState.value.collapsedRepos)
-        viewModel.toggleRepo("LukeNeedham/FlagTutor")
-        assertEquals(emptySet<String>(), viewModel.uiState.value.collapsedRepos)
     }
 
     @Test
