@@ -15,6 +15,7 @@ CI ([ci-workflows](https://github.com/LukeNeedham/ci-workflows)) leaves on every
 
 Use it to install a PR's build in a tap, open its web preview, jump to the PR or its Claude Code session, see
 whether the build you have installed is the latest, and install the latest `main` build of any repo.
+It installs the way an app store does, through Android's package installer sessions, so the apps it installs are not treated as restricted sideloads (which would grey out their accessibility switch on Android 13 and newer).
 Every PR also has a link of its own, `https://www.lukeneedham.com/apphub/pr/<id>/<number>` that opens it
 in the app.
 Every app has one too, `https://www.lukeneedham.com/apphub/app/<id>`, with the stable `id` of its entry in ci-workflows' `apps.json`.
