@@ -298,9 +298,6 @@ fun githubHttpClient(okHttp: OkHttpClient): HttpClient = HttpClient(OkHttp) {
 }
 
 @Serializable
-data class SearchDto(val items: List<IssueDto>? = null)
-
-@Serializable
 data class IssueDto(
     val number: Int? = null,
     val title: String? = null,
