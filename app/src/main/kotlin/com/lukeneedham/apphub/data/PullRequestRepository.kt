@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.CommentParser
+import com.lukeneedham.apphub.domain.GeneratedDescription
 import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
@@ -92,7 +93,7 @@ class PullRequestRepository(
 
     private suspend fun fetch(issue: OpenIssue): CachedPullRequest {
         val repo = issue.repo
-        val generated = CommentParser.isGenerated(issue.body)
+        val generated = GeneratedDescription.isGenerated(issue.body)
         // The description CI generates says everything the comments used to: only a PR from before that needs its comments
         val comments = if (generated) emptyList() else api.comments(repo, issue.number).map { it.toIssueComment() }
         val bodies = comments.map { it.body }
@@ -101,10 +102,10 @@ class PullRequestRepository(
         val website: WebsitePreview?
         val previewChanges: List<PreviewChange>
         if (generated) {
-            parsed = CommentParser.generatedBlock(issue.body, "build")?.let { CommentParser.parseApkBuild(it, issue.updatedAtMillis()) }
-            website = CommentParser.generatedBlock(issue.body, "web-preview-link")?.let { CommentParser.parseWebsitePreview(it) }
+            parsed = GeneratedDescription.build(issue.body, issue.updatedAtMillis())
+            website = GeneratedDescription.website(issue.body)
             web = null
-            previewChanges = CommentParser.generatedBlock(issue.body, "previews-diff")?.let { CommentParser.parsePreviewChanges(it) }.orEmpty()
+            previewChanges = GeneratedDescription.previewChanges(issue.body)
         } else {
             val (apkOfComments, webOfComments) = CommentParser.parse(comments.map { it.body to it.updatedAtMillis })
             parsed = apkOfComments
@@ -126,8 +127,8 @@ class PullRequestRepository(
                 apk = apk,
                 // The CI's own comment names the preview exactly; otherwise the first preview host in any comment (Vercel's bot, Netlify...)
                 webUrl = website?.url ?: web,
-                sessionUrl = CommentParser.parseSessionUrl(listOf(issue.body) + bodies),
-                description = CommentParser.parseDescriptionText(issue.body),
+                sessionUrl = if (generated) GeneratedDescription.session(issue.body) else CommentParser.parseSessionUrl(listOf(issue.body) + bodies),
+                description = if (generated) GeneratedDescription.text(issue.body) else issue.body?.trim()?.takeIf { it.isNotEmpty() },
                 previewChanges = previewChanges,
                 website = website,
                 state = issue.state,
