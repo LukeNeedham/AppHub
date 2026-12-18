@@ -2,8 +2,10 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.CommentParser
+import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
+import com.lukeneedham.apphub.domain.WebsitePreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -90,11 +92,27 @@ class PullRequestRepository(
 
     private suspend fun fetch(issue: OpenIssue): CachedPullRequest {
         val repo = issue.repo
-        val comments = api.comments(repo, issue.number).map { it.toIssueComment() }
+        val generated = CommentParser.isGenerated(issue.body)
+        // The description CI generates says everything the comments used to: only a PR from before that needs its comments
+        val comments = if (generated) emptyList() else api.comments(repo, issue.number).map { it.toIssueComment() }
         val bodies = comments.map { it.body }
-        val (parsed, web) = CommentParser.parse(comments.map { it.body to it.updatedAtMillis })
+        val parsed: ApkBuild?
+        val web: String?
+        val website: WebsitePreview?
+        val previewChanges: List<PreviewChange>
+        if (generated) {
+            parsed = CommentParser.generatedBlock(issue.body, "build")?.let { CommentParser.parseApkBuild(it, issue.updatedAtMillis()) }
+            website = CommentParser.generatedBlock(issue.body, "web-preview-link")?.let { CommentParser.parseWebsitePreview(it) }
+            web = null
+            previewChanges = CommentParser.generatedBlock(issue.body, "previews-diff")?.let { CommentParser.parsePreviewChanges(it) }.orEmpty()
+        } else {
+            val (apkOfComments, webOfComments) = CommentParser.parse(comments.map { it.body to it.updatedAtMillis })
+            parsed = apkOfComments
+            web = webOfComments
+            website = CommentParser.parseWebsitePreview(bodies)
+            previewChanges = CommentParser.parsePreviewChanges(bodies)
+        }
         val apk = parsed.withPreviousBuildTime(repo)
-        val website = CommentParser.parseWebsitePreview(bodies)
         return CachedPullRequest(
             updatedAt = issue.updatedAt,
             pr = PullRequest(
@@ -109,8 +127,8 @@ class PullRequestRepository(
                 // The CI's own comment names the preview exactly; otherwise the first preview host in any comment (Vercel's bot, Netlify...)
                 webUrl = website?.url ?: web,
                 sessionUrl = CommentParser.parseSessionUrl(listOf(issue.body) + bodies),
-                description = issue.body?.trim()?.takeIf { it.isNotEmpty() },
-                previewChanges = CommentParser.parsePreviewChanges(bodies),
+                description = CommentParser.parseDescriptionText(issue.body),
+                previewChanges = previewChanges,
                 website = website,
                 state = issue.state,
             ),

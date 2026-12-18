@@ -35,9 +35,10 @@
   `HomeViewModel` loads every app at once, so a refresh on any page refreshes all of them). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
 - AppHub lists the open PRs of the owner's public repos with their APK and web deploy links, and downloads
   and installs the APKs. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
-- When the shared CI comment format changes in `LukeNeedham/ci-workflows`
-  (`.github/workflows/android_pr_build.yml`, and `web_pr.yml` with `scripts/web_preview.py` for a website's preview comment, which has the
-  header `web-preview-link` and the URL on a line `<!-- preview-url: URL -->`), update `CommentParser` and its test to match. A website has
+- When the generated PR description changes in `LukeNeedham/ci-workflows` (`scripts/pr_description.py`, `docs/pr-description.md`: the
+  blocks `build`, `previews-diff`, `screenshots` and `web-preview-link`, each between `<!-- name -->` and `<!-- /name -->`, a website's URL
+  on a line `<!-- preview-url: URL -->`), update `CommentParser` and its test to match. A PR whose description has no `build` block is from
+  before that, and AppHub still reads its comments. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
   `controlOf` in `ui/HomePage.kt`.

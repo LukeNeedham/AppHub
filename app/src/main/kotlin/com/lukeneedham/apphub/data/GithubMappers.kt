@@ -21,6 +21,9 @@ internal data class OpenIssue(
     val state: PullRequestState = PullRequestState.Open,
 ) {
     val key: String get() = "$repo#$number"
+
+    /** When the PR was last edited, as epoch milliseconds: the CI edits the description when a build ends, so it dates the build. */
+    fun updatedAtMillis(): Long? = runCatching { Instant.parse(updatedAt).toEpochMilli() }.getOrNull()
 }
 
 /** A comment of a pull request, with the time it was last edited as epoch milliseconds when GitHub gave one. */

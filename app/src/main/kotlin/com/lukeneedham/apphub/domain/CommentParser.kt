@@ -1,9 +1,10 @@
 package com.lukeneedham.apphub.domain
 
 /**
- * Reads the comments the CI posts on a pull request. The APK comment format comes from the shared
- * workflow in LukeNeedham/ci-workflows (`android_pr_build.yml`); the web deploy link comes from a
- * separate comment, posted by whatever hosts the preview.
+ * Reads what the CI says of a pull request. CI generates the description of every PR (`scripts/pr_description.py` in
+ * LukeNeedham/ci-workflows): its build, previews, screenshots and a website's preview are blocks between markers such as
+ * `<!-- build -->` and `<!-- /build -->`, read by [generatedBlock]. A PR from before that has comments of the CI instead
+ * (the APK comment of `android_pr_build.yml`, a web deploy link posted by whatever hosts the preview), which the rest of this reads.
  */
 object CommentParser {
 
@@ -27,6 +28,37 @@ object CommentParser {
         "github.io",
     )
 
+    private val generatedMarkers = listOf("build", "previews-diff", "screenshots", "web-preview-link")
+
+    /**
+     * The block [name] of a generated description, from its opening marker to its closing one, both included; null when the
+     * block is not there. [name] is `build`, `previews-diff`, `screenshots` or `web-preview-link`.
+     */
+    fun generatedBlock(body: String?, name: String): String? {
+        if (body == null) return null
+        val start = body.indexOf("<!-- $name -->")
+        if (start < 0) return null
+        val endMarker = "<!-- /$name -->"
+        val end = body.indexOf(endMarker, start)
+        return if (end < 0) null else body.substring(start, end + endMarker.length)
+    }
+
+    /** Whether [body] is a description the CI generated, which says everything the comments used to say. */
+    fun isGenerated(body: String?): Boolean = generatedBlock(body, "build") != null
+
+    private val appHubLine = Regex("""^\s*📦[^\n]*\n?""")
+
+    /**
+     * What the author wrote in a generated description: the text after the AppHub line and before the first generated block. Null when
+     * there is none. A description that is not generated is the text as it is.
+     */
+    fun parseDescriptionText(body: String?): String? {
+        if (body == null) return null
+        if (!isGenerated(body)) return body.trim().takeIf { it.isNotEmpty() }
+        val firstBlock = generatedMarkers.map { body.indexOf("<!-- $it -->") }.filter { it >= 0 }.minOrNull() ?: body.length
+        return body.substring(0, firstBlock).replace(appHubLine, "").trim().takeIf { it.isNotEmpty() }
+    }
+
     /** Null when the comment is not the APK comment. */
     fun parseApkBuild(body: String, updatedAtMillis: Long? = null): ApkBuild? {
         val sha = commit.find(body)?.groupValues?.get(1) ?: return null
@@ -49,7 +81,7 @@ object CommentParser {
      * a line of its own, `<!-- preview-url: URL -->`. Null when [body] is not that comment.
      */
     fun parseWebsitePreview(body: String): WebsitePreview? {
-        if (!body.contains(WEBSITE_MARKER)) return null
+        if (!body.contains(WEBSITE_MARKER) && !body.contains("<!-- web-preview-link -->")) return null
         val url = websiteUrl.find(body)?.groupValues?.get(1)
         return when {
             url != null && body.contains("Preview needs a login") -> WebsitePreview.NeedsLogin(url)
