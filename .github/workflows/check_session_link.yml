@@ -1,0 +1,28 @@
+name: Check Claude session link
+
+# AppHub finds the Claude Code session of a PR from a https://claude.ai/code/session_... link in the PR description,
+# so a PR without one fails right away. `edited` re-runs it when the description is fixed.
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  session-link:
+    # Bots (the ci-workflows sync, dependabot) have no Claude Code session
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check the PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$PR_BODY" | grep -Eq 'https://claude\.ai/code/session_[A-Za-z0-9_-]+'; then
+            echo "Found the Claude Code session link."
+          else
+            echo "::error title=Claude Code session link missing::Add the https://claude.ai/code/session_... link to the PR description, or AppHub cannot list the session for this PR."
+            exit 1
+          fi
