@@ -105,7 +105,7 @@ class PullRequestViewModel(
         }
     }
 
-    /** Squash merges the pull request, then reloads it: it is no longer open. */
+    /** Squash merges the pull request and remembers it as merged: nothing is loaded from GitHub again. */
     fun merge() {
         if (isMerging || merged) return
         isMerging = true
@@ -115,10 +115,12 @@ class PullRequestViewModel(
             try {
                 merger.merge(repo, number)
                 merged = true
+                pullRequest = pullRequest?.copy(state = PullRequestState.Merged)
                 ciJob?.cancel()
                 isMerging = false
+                // Home and the lists of the apps drop it too
+                source.markMerged(repo, number)
                 publish()
-                refresh()
                 return@launch
             } catch (e: CancellationException) {
                 throw e

@@ -25,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,31 +83,63 @@ class HomeViewModel(
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
         // A new or removed token changes what GitHub allows and shows: load again
         viewModelScope.launch { tokenStore.token.drop(1).collect { refresh() } }
+        // A PR merged from its page is gone from the lists at once, with no load
+        viewModelScope.launch {
+            source.merges.collect { key ->
+                pullRequests = pullRequests.filter { it.key != key }
+                publish()
+                forgetClosedPullRequests()
+            }
+        }
         // Showing or hiding auto merge PRs only changes the list, so there is nothing to load
         viewModelScope.launch { displaySettings.showAutoMergePrs.drop(1).collect { publish() } }
     }
 
     fun refresh() {
-        viewModelScope.launch {
+        viewModelScope.launch { load(quiet = false) }
+    }
+
+    /**
+     * Loads everything. A [quiet] load is one of [watch]: it shows no spinner, keeps the list of repos, and leaves the
+     * error alone when it fails, as the next one may well work. Returns whether the pull requests were listed.
+     */
+    private suspend fun load(quiet: Boolean): Boolean {
+        if (!quiet) {
             isLoading = true
             publish()
-            var listed = false
-            try {
-                pullRequests = source.openPullRequests()
-                error = null
-                listed = true
-                repositories = source.repositories()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Logger.e("Could not load pull requests", e)
-                error = describe(e)
-            }
-            refreshMainBuilds(allRepos())
-            // After the main builds, whose downloads must be kept as well
-            if (listed) forgetClosedPullRequests()
-            isLoading = false
-            publish()
+        }
+        var listed = false
+        try {
+            pullRequests = source.openPullRequests()
+            error = null
+            listed = true
+            if (!quiet) repositories = source.repositories()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Could not load pull requests", e)
+            if (!quiet) error = describe(e)
+        }
+        refreshMainBuilds(allRepos())
+        // After the main builds, whose downloads must be kept as well
+        if (listed) forgetClosedPullRequests()
+        if (!quiet) isLoading = false
+        publish()
+        return listed
+    }
+
+    /**
+     * Keeps the list up to date for as long as it runs: every [intervalMs] it loads quietly. Every request is revalidated
+     * through the HTTP cache and a `304` does not count against the rate limit, so a poll in which nothing changed is
+     * free. A load that fails waits twice as long for the next one, up to [MAX_BACKOFF] times. Run it only while Home is on screen.
+     */
+    suspend fun watch(intervalMs: Long = POLL_INTERVAL_MS) {
+        var failures = 0
+        while (true) {
+            delay(intervalMs shl failures)
+            // A pull to refresh in progress is doing the same work
+            if (isLoading) continue
+            failures = if (load(quiet = true)) 0 else minOf(failures + 1, MAX_BACKOFF)
         }
     }
 
@@ -214,4 +247,9 @@ class HomeViewModel(
             is InvalidTokenException -> "GitHub rejected your token. Replace or remove it in Settings."
             else -> e.message ?: "Could not load pull requests"
         }
+
+    private companion object {
+        const val POLL_INTERVAL_MS = 30_000L
+        const val MAX_BACKOFF = 4
+    }
 }

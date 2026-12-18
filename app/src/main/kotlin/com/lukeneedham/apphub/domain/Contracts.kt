@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.domain
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 
@@ -16,6 +17,15 @@ interface PullRequestSource {
 
     /** What the last successful (or partly successful) load found, to show before the next one finishes. */
     fun cached(): List<PullRequest> = emptyList()
+
+    /**
+     * Remembers that the pull request was merged from this app: it leaves [cached] and the next [openPullRequests] at once,
+     * and is announced on [merges], so nothing has to ask GitHub (whose lists can lag behind a merge) to know it is gone.
+     */
+    fun markMerged(repo: String, number: Int) = Unit
+
+    /** The key (`owner/name#number`) of each pull request [markMerged] was called for. */
+    val merges: Flow<String> get() = emptyFlow()
 }
 
 sealed interface DownloadEvent {

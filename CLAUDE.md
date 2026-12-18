@@ -31,13 +31,16 @@
   is no separate up navigation. Opening a PR from a deep link replaces the back stack with Home and the PR page,
   so back always returns to Home.
 - The three-dots circle button after it opens a bottom sheet on Home with the options of the app, such as *Delete repo*; an app is shown as two cards, the app and its pull requests.
-- **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, its
-  own `AppViewModel`, no route of its own). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
+- **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, no route and no view model of its own:
+  `HomeViewModel` loads every app at once, so a refresh on any page refreshes all of them). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
 - AppHub lists the open PRs of the owner's public repos with their APK and web deploy links, and downloads
   and installs the APKs. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
-- When the shared CI comment format changes in `LukeNeedham/ci-workflows`
-  (`.github/workflows/android_pr_build.yml`, and `web_pr.yml` with `scripts/web_preview.py` for a website's preview comment, which has the
-  header `web-preview-link` and the URL on a line `<!-- preview-url: URL -->`), update `CommentParser` and its test to match. A website has
+- **AppHub reads the generated PR description, never the text a person reads** (`GeneratedDescription`): every part is a block between
+  `<!-- name -->` and `<!-- /name -->` (`apphub-link`, `description`, `session`, `problem`, `build`, `previews-diff`, `screenshots`,
+  `web-preview-link`), and the build, the changed previews and a website's preview are a hidden `<!-- build-data: JSON -->`,
+  `<!-- previews-data: JSON -->` or `<!-- web-data: JSON -->` line inside their block. When `scripts/pr_description.py` or `docs/pr-description.md`
+  in `LukeNeedham/ci-workflows` change, update `GeneratedDescription` and its test to match. A description without the `apphub-link`
+  block is from before that: its comments are read by `CommentParser`. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
   `controlOf` in `ui/HomePage.kt`.

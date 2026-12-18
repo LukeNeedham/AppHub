@@ -69,6 +69,8 @@ class PullRequestViewModelTest {
         override suspend fun openPullRequests() = prs
         override suspend fun find(repo: String, number: Int) = other.firstOrNull { it.repo == repo && it.number == number }
         override fun cached() = saved
+        val markedMerged = mutableListOf<String>()
+        override fun markMerged(repo: String, number: Int) { markedMerged += "$repo#$number" }
     }
 
     private class FakeDownloader : ApkDownloader {
@@ -185,13 +187,17 @@ class PullRequestViewModelTest {
     @Test
     fun mergeMergesThePullRequestAndMarksItMerged() = runTest(dispatcher) {
         val merger = FakeMerger()
-        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), merger = merger)
+        val source = FakeSource(listOf(pr(2)))
+        val viewModel = viewModel(2, source, merger = merger)
         advanceUntilIdle()
 
         viewModel.merge()
         advanceUntilIdle()
 
         assertEquals(listOf(2), merger.merged)
+        // Remembered, with no reload that GitHub's lagging list could contradict
+        assertEquals(listOf("$repo#2"), source.markedMerged)
+        assertEquals(PullRequestState.Merged, viewModel.uiState.value.item?.pr?.state)
         assertTrue(viewModel.uiState.value.merged)
         assertNull(viewModel.uiState.value.mergeError)
     }

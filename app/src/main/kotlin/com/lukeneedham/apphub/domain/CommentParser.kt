@@ -1,9 +1,9 @@
 package com.lukeneedham.apphub.domain
 
 /**
- * Reads the comments the CI posts on a pull request. The APK comment format comes from the shared
- * workflow in LukeNeedham/ci-workflows (`android_pr_build.yml`); the web deploy link comes from a
- * separate comment, posted by whatever hosts the preview.
+ * Reads the comments the CI used to post on a pull request, which only a PR from before CI generated its description still has
+ * ([GeneratedDescription] reads that). The APK comment format comes from the shared workflow in LukeNeedham/ci-workflows
+ * (`android_pr_build.yml`); the web deploy link comes from a separate comment, posted by whatever hosts the preview.
  */
 object CommentParser {
 

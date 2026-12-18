@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -94,8 +96,14 @@ class HomeViewModelTest {
     }
 
     private class FakeSource(var prs: List<PullRequest>, var repos: List<String> = emptyList()) : PullRequestSource {
-        override suspend fun openPullRequests() = prs
+        var failure: Exception? = null
+        override suspend fun openPullRequests(): List<PullRequest> {
+            failure?.let { throw it }
+            return prs
+        }
         override suspend fun repositories() = repos
+        val mergeEvents = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
+        override val merges: Flow<String> = mergeEvents
     }
 
     private class FakeDownloader : ApkDownloader {
@@ -149,6 +157,50 @@ class HomeViewModelTest {
         display.setShowAutoMergePrs(true)
         advanceUntilIdle()
         assertEquals(listOf(1, 2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun aPullRequestMergedFromItsPageLeavesTheListWithoutALoad() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1), pr(2)))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+
+        // GitHub is not asked again: its list still has both
+        source.mergeEvents.tryEmit("$repo#1")
+        advanceUntilIdle()
+
+        assertEquals(listOf(2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun watchingPicksUpAMergeOnGithubWithoutASpinnerOrAnError() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1), pr(2)))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+        val states = mutableListOf<com.lukeneedham.apphub.ui.HomeUiState>()
+        backgroundScope.launch(dispatcher) { viewModel.uiState.collect { states += it } }
+        backgroundScope.launch(dispatcher) { viewModel.watch(intervalMs = 1_000) }
+        advanceTimeBy(500)
+
+        source.prs = listOf(pr(2))
+        advanceTimeBy(1_000)
+
+        assertEquals(listOf(2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+        assertTrue(states.none { it.isLoading })
+    }
+
+    @Test
+    fun aFailedPollKeepsTheListAndShowsNoError() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1)))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+        backgroundScope.launch(dispatcher) { viewModel.watch(intervalMs = 1_000) }
+
+        source.failure = java.io.IOException("offline")
+        advanceTimeBy(1_500)
+
+        assertEquals(listOf(1), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+        assertEquals(null, viewModel.uiState.value.error)
     }
 
     @Test
