@@ -33,8 +33,8 @@
 - The three-dots circle button after it opens a bottom sheet on Home with the options of the app, such as *Delete repo*; an app is shown as two cards, the app and its pull requests.
 - **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, no route and no view model of its own:
   `HomeViewModel` loads every app at once, so a refresh on any page refreshes all of them). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
-- AppHub lists the open PRs of the owner's public repos with their APK and web deploy links, and downloads
-  and installs the APKs. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
+- AppHub lists the open PRs of the owner's public repos with their APK and web deploy links (one `GET /repos/{repo}/pulls` per repo, revalidated by ETag: the search API lags behind a push), and downloads
+  and installs the APKs. Home polls every 5 s while a build or a website preview is on its way, every 30 s otherwise. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
 - **AppHub reads the generated PR description, never the text a person reads** (`GeneratedDescription`): every part is a block between
   `<!-- name -->` and `<!-- /name -->` (`apphub-link`, `description`, `session`, `problem`, `build`, `previews-diff`, `screenshots`,
   `web-preview-link`), and the build, the changed previews and a website's preview are a hidden `<!-- build-data: JSON -->`,
