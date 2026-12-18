@@ -190,6 +190,33 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun whileABuildIsInProgressItPollsFasterThanOtherwise() = runTest(dispatcher) {
+        val building = pr(1).copy(apk = ApkBuild.InProgress(commit = "abc1234", previousUrl = null))
+        val source = FakeSource(listOf(building))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+        backgroundScope.launch(dispatcher) { viewModel.watch(intervalMs = 10_000, fastIntervalMs = 1_000) }
+        advanceTimeBy(500)
+
+        source.prs = listOf(pr(1))
+        advanceTimeBy(1_000)
+        assertTrue(viewModel.uiState.value.repos.single().pullRequests.single().pr.apk is ApkBuild.Succeeded)
+    }
+
+    @Test
+    fun withNothingOnItsWayItPollsAtTheSlowInterval() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1)))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+        backgroundScope.launch(dispatcher) { viewModel.watch(intervalMs = 10_000, fastIntervalMs = 1_000) }
+        advanceTimeBy(500)
+
+        source.prs = listOf(pr(1), pr(2))
+        advanceTimeBy(2_000)
+        assertEquals(listOf(1), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+    }
+
+    @Test
     fun aFailedPollKeepsTheListAndShowsNoError() = runTest(dispatcher) {
         val source = FakeSource(listOf(pr(1)))
         val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
