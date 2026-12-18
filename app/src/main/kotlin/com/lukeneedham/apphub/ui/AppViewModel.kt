@@ -75,6 +75,12 @@ class AppViewModel(
         }
     }
 
+    /** Home loaded the pull requests of every app and saved them: show those, with no request of its own. */
+    fun reloadFromCache() {
+        pullRequests = source.cached().filter { it.repo == repo }
+        publish()
+    }
+
     /** Call whenever the app comes back to the foreground: an install may have finished. */
     fun onResume() {
         tracker.confirmPending()

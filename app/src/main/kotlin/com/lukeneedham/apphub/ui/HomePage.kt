@@ -35,6 +35,7 @@ fun HomePage(
                 onOpenWishlist = { onOpenWishlist(repo) },
                 onOpenMore = onOpenMore,
                 onRefreshHome = viewModel::refresh,
+                homeLoadCount = state.loadCount,
             )
         },
     )
