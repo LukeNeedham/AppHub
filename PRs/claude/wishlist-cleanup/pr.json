@@ -1,0 +1,5 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24o7cAXB4hME6KfJac",
+  "description": "Adds a wishlist item for the one cleanup left in this repo: the `pr.json` of an old PR has no `type`, which is now a required field."
+}
