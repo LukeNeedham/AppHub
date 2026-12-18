@@ -775,6 +775,7 @@ private const val Blank = "\u00A0"
 
 /** The current time, brought up to date every second while [sinceMillis] is under a minute ago (it counts seconds), else every half minute. */
 @Composable
+@Suppress("ClockInComposable") // The clock is the point of this one: it keeps counting
 private fun rememberNowMillis(sinceMillis: Long?): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(sinceMillis) {
@@ -791,6 +792,7 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
  * so GitHub's own CDN cache (five minutes, keyed by URL) cannot serve an old icon for long either.
  */
 @Composable
+@Suppress("ClockInComposable") // The time only makes the URL change every minute, it is not shown
 internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
     return remember(repo) {
