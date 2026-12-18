@@ -33,7 +33,9 @@ fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
         when (link) {
             is LinkTarget.PullRequest -> {
                 backStack.add(Route.Home())
-                backStack.add(Route.PullRequest(link.ref.repo, link.ref.number, openedAt = System.currentTimeMillis()))
+                @Suppress("ClockInComposable") // Only an identity for the entry, it is not shown
+                val openedAt = System.currentTimeMillis()
+                backStack.add(Route.PullRequest(link.ref.repo, link.ref.number, openedAt = openedAt))
             }
             // An app is a page of Home
             is LinkTarget.App -> backStack.add(Route.Home(link.repo))
