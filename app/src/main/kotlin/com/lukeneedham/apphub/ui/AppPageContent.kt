@@ -19,7 +19,9 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppPageContent(
-    state: AppUiState,
+    section: RepoSection?,
+    isLoading: Boolean,
+    error: String?,
     onRefresh: () -> Unit,
     onDownload: (String) -> Unit,
     onCancelDownload: (String) -> Unit,
@@ -31,17 +33,17 @@ internal fun AppPageContent(
     onOpenMore: () -> Unit,
 ) {
     PullToRefreshBox(
-        isRefreshing = state.isLoading,
+        isRefreshing = isLoading,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         ) {
-            if (state.error != null) {
-                ErrorCard(state.error, onRetry = onRefresh)
+            if (error != null) {
+                ErrorCard(error, onRetry = onRefresh)
             }
-            state.section?.let { section ->
+            section?.let { section ->
                 RepoCard(
                     section = section,
                     onDownload = onDownload,
@@ -63,7 +65,9 @@ internal fun AppPageContent(
 private fun Preview() {
     AppTheme {
         AppPageContent(
-            state = AppUiState(isLoading = false, section = RepoSection("LukeNeedham/FlagTutor", emptyList())),
+            section = RepoSection("LukeNeedham/FlagTutor", emptyList()),
+            isLoading = false,
+            error = null,
             onRefresh = {},
             onDownload = {},
             onCancelDownload = {},

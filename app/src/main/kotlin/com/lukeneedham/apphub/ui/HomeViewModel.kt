@@ -70,7 +70,6 @@ class HomeViewModel(
     // All of this is touched on the main thread only, from viewModelScope
     private var pullRequests = emptyList<PullRequest>()
     private var isLoading = true
-    private var loadCount = 0
     private var error: String? = null
     private var repositories = emptyList<String>()
     private var mainApks = emptyMap<String, MainApk>()
@@ -107,7 +106,6 @@ class HomeViewModel(
             // After the main builds, whose downloads must be kept as well
             if (listed) forgetClosedPullRequests()
             isLoading = false
-            loadCount++
             publish()
         }
     }
@@ -203,7 +201,7 @@ class HomeViewModel(
         val withNone = (repositories - withPullRequests.map { it.repo }.toSet())
             .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it]) }
         val sections = withPullRequests + withNone
-        _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections, loadCount = loadCount)
+        _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }
 
     private fun describe(e: Exception): String =

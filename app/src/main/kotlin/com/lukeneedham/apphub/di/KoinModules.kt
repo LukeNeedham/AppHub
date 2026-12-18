@@ -34,7 +34,6 @@ import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
-import com.lukeneedham.apphub.ui.AppViewModel
 import com.lukeneedham.apphub.ui.HomeViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
@@ -75,7 +74,6 @@ object KoinModules {
         single(named(KoinQualifier.APPLICATION_SCOPE)) { ApplicationScope.create() }
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
-        viewModel { (repo: String) -> AppViewModel(repo, get(), get(), get(), get(), get()) }
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }

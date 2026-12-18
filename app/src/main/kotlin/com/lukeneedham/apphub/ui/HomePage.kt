@@ -31,11 +31,11 @@ fun HomePage(
         appPage = { repo, onOpenMore ->
             AppPage(
                 repo = repo,
+                homeState = state,
+                home = viewModel,
                 onOpenPullRequest = onOpenPullRequest,
                 onOpenWishlist = { onOpenWishlist(repo) },
                 onOpenMore = onOpenMore,
-                onRefreshHome = viewModel::refresh,
-                homeLoadCount = state.loadCount,
             )
         },
     )

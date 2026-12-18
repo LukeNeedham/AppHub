@@ -15,7 +15,6 @@ import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.ui.AppPageContent
-import com.lukeneedham.apphub.ui.AppUiState
 import com.lukeneedham.apphub.ui.HomePageContent
 import com.lukeneedham.apphub.ui.HomeUiState
 import com.lukeneedham.apphub.ui.MainBuildActions
@@ -132,7 +131,9 @@ private fun HomePageScreenshot() {
                 newAppPage = {},
                 appPage = { repo, _ ->
                     AppPageContent(
-                        state = AppUiState(isLoading = false, section = state.repos.first { it.repo == repo }),
+                        section = state.repos.first { it.repo == repo },
+                        isLoading = false,
+                        error = null,
                         onRefresh = {},
                         onDownload = {},
                         onCancelDownload = {},
