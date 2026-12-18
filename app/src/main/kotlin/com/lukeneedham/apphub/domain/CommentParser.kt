@@ -43,8 +43,12 @@ object CommentParser {
         return if (end < 0) null else body.substring(start, end + endMarker.length)
     }
 
-    /** Whether [body] is a description the CI generated, which says everything the comments used to say. */
-    fun isGenerated(body: String?): Boolean = generatedBlock(body, "build") != null
+    /**
+     * Whether [body] is a description the CI generated, which says everything the comments used to say. An app has a `build` block, a
+     * website (which has no build) its `web-preview-link` block.
+     */
+    fun isGenerated(body: String?): Boolean =
+        generatedBlock(body, "build") != null || generatedBlock(body, "web-preview-link") != null
 
     private val appHubLine = Regex("""^\s*📦[^\n]*\n?""")
 

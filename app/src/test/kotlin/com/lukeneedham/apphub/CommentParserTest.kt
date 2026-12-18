@@ -322,6 +322,13 @@ class CommentParserTest {
     }
 
     @Test
+    fun aWebsiteDescriptionHasNoBuildBlockAndIsStillGenerated() {
+        val site = "📦 [Open in AppHub](https://x/apphub/pr/site/3)\n\nText.\n\n<!-- web-preview-link -->\n<!-- preview-url: https://x.vercel.app -->\n<!-- /web-preview-link -->"
+        assertEquals(true, CommentParser.isGenerated(site))
+        assertEquals("Text.", CommentParser.parseDescriptionText(site))
+    }
+
+    @Test
     fun theBuildIsReadFromItsBlock() {
         assertEquals(
             ApkBuild.Succeeded(apk, "be7d718", "09/10/2026 12:56:20", 5L),

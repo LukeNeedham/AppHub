@@ -37,7 +37,7 @@
   and installs the APKs. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
 - When the generated PR description changes in `LukeNeedham/ci-workflows` (`scripts/pr_description.py`, `docs/pr-description.md`: the
   blocks `build`, `previews-diff`, `screenshots` and `web-preview-link`, each between `<!-- name -->` and `<!-- /name -->`, a website's URL
-  on a line `<!-- preview-url: URL -->`), update `CommentParser` and its test to match. A PR whose description has no `build` block is from
+  on a line `<!-- preview-url: URL -->`), update `CommentParser` and its test to match. A PR whose description has neither a `build` nor a `web-preview-link` block is from
   before that, and AppHub still reads its comments. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
