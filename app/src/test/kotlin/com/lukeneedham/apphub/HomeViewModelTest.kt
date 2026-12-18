@@ -96,6 +96,8 @@ class HomeViewModelTest {
     private class FakeSource(var prs: List<PullRequest>, var repos: List<String> = emptyList()) : PullRequestSource {
         override suspend fun openPullRequests() = prs
         override suspend fun repositories() = repos
+        val mergeEvents = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 4)
+        override val merges: Flow<String> = mergeEvents
     }
 
     private class FakeDownloader : ApkDownloader {
@@ -149,6 +151,19 @@ class HomeViewModelTest {
         display.setShowAutoMergePrs(true)
         advanceUntilIdle()
         assertEquals(listOf(1, 2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun aPullRequestMergedFromItsPageLeavesTheListWithoutALoad() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1), pr(2)))
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+
+        // GitHub is not asked again: its list still has both
+        source.mergeEvents.tryEmit("$repo#1")
+        advanceUntilIdle()
+
+        assertEquals(listOf(2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
     }
 
     @Test

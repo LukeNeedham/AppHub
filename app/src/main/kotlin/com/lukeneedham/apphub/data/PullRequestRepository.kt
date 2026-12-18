@@ -8,6 +8,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.time.Instant
@@ -33,6 +36,19 @@ class PullRequestRepository(
 
     override fun cached(): List<PullRequest> = cache.load().values.map { it.pr }
 
+    /** Merged from here and perhaps still listed by GitHub, whose search lags behind: hidden until it stops listing them. */
+    private val mergedHere: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val mergeEvents = MutableSharedFlow<String>(extraBufferCapacity = 16)
+
+    override val merges: Flow<String> = mergeEvents.asSharedFlow()
+
+    override fun markMerged(repo: String, number: Int) {
+        val key = "$repo#$number"
+        mergedHere += key
+        cache.save(cache.load() - key)
+        mergeEvents.tryEmit(key)
+    }
+
     override suspend fun repositories(): List<String> {
         val apps = shownRepos()
         return api.repositories().filter { it.lowercase() in apps }
@@ -47,7 +63,10 @@ class PullRequestRepository(
     override suspend fun openPullRequests(): List<PullRequest> {
         val apps = shownRepos()
         // Only the apps listed in the common repo: the search covers every repo of the owner
-        val issues = api.openPullRequests().mapNotNull { it.toOpenIssue() }.filter { it.repo.lowercase() in apps }
+        val listed = api.openPullRequests().mapNotNull { it.toOpenIssue() }.filter { it.repo.lowercase() in apps }
+        // Once GitHub stops listing a PR merged here, it needs no remembering
+        mergedHere.retainAll(listed.map { it.key }.toSet())
+        val issues = listed.filter { it.key !in mergedHere }
         val known = cache.load()
         val resolved = ConcurrentHashMap<String, CachedPullRequest>()
         try {

@@ -82,6 +82,14 @@ class HomeViewModel(
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
         // A new or removed token changes what GitHub allows and shows: load again
         viewModelScope.launch { tokenStore.token.drop(1).collect { refresh() } }
+        // A PR merged from its page is gone from the lists at once, with no load
+        viewModelScope.launch {
+            source.merges.collect { key ->
+                pullRequests = pullRequests.filter { it.key != key }
+                publish()
+                forgetClosedPullRequests()
+            }
+        }
         // Showing or hiding auto merge PRs only changes the list, so there is nothing to load
         viewModelScope.launch { displaySettings.showAutoMergePrs.drop(1).collect { publish() } }
     }
