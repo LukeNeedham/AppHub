@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.common.logger.Logger
+import org.koin.core.context.GlobalContext
 
 /** Gets the result of an install session of [AndroidApkInstaller]: opens the system's confirmation when the user has to confirm, and logs the rest. */
 class InstallResultReceiver : BroadcastReceiver() {
@@ -31,7 +33,11 @@ class InstallResultReceiver : BroadcastReceiver() {
                     Logger.e("Could not open the install confirmation", e, tag = "Install")
                 }
             }
-            PackageInstaller.STATUS_SUCCESS -> Logger.i("Install finished", tag = "Install")
+            PackageInstaller.STATUS_SUCCESS -> {
+                Logger.i("Install finished", tag = "Install")
+                // The install finishes after AppHub may already be back on screen, so tell it now
+                GlobalContext.getOrNull()?.get<ApkDownloads>()?.onInstallFinished()
+            }
             else -> Logger.w("Install failed, status $status: $message", tag = "Install")
         }
     }

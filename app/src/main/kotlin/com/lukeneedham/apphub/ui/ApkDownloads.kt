@@ -103,6 +103,12 @@ class ApkDownloads(
         notifyChanged()
     }
 
+    /** Call when an install may have finished (the system reports it): records it and updates every screen. */
+    fun onInstallFinished() {
+        tracker.confirmPending()
+        notifyChanged()
+    }
+
     /** Starts the installed app of a PR whose build is installed. */
     fun open(pr: PullRequest) = open(pr.repo)
 
