@@ -1,0 +1,5 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24o7cAXB4hME6KfJac",
+  "description": "AppHub now sees changes to a PR, above all the end of its APK build, as soon as CI has written them.\n\n- Open PRs are listed per repo (`GET /repos/{repo}/pulls`, revalidated by ETag, so an unchanged repo costs a free `304`) instead of through the search API, whose index lags behind a push or a description edit by up to a minute.\n- `HomeViewModel.watch` polls every 5 seconds while a PR has a build in progress or a website preview that is not ready yet, and every 30 seconds otherwise. A failed poll still backs off. A repo with no change answers `304`, which does not count against the rate limit, so the faster poll costs nothing while nothing changes."
+}

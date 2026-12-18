@@ -23,6 +23,9 @@ import io.ktor.http.contentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -97,14 +100,29 @@ class KtorGithubApi(
     private val tokenStore: TokenStore,
 ) : GithubApi {
 
-    /** Every open PR in [owner]'s repos, newest activity first. One search call. */
+    /**
+     * Every open PR of the apps (those of `apps.json`, and the common repo), newest activity first: one request per repo, each revalidated
+     * through the HTTP cache, so a repo where nothing changed costs a `304`, which does not count against the rate limit. The search API
+     * lists all the repos in one request, but its index lags behind by seconds to a minute, which is the delay of every update that
+     * AppHub shows (a build finishing, a merge); the list of a repo is up to date at once.
+     */
     override suspend fun openPullRequests(): List<IssueDto> {
-        val url = "https://api.github.com/search/issues?q=is:pr+is:open+archived:false+user:$owner" +
-            "&sort=updated&order=desc&per_page=100"
-        // Revalidated every time: GitHub marks responses max-age=60, so the HTTP cache would otherwise
-        // serve this list unchecked for a minute, and a refresh would show the previous state
-        return get<SearchDto>(url, forceNetwork = true).items.orEmpty()
+        val apps = commonApps() + COMMON_REPO.lowercase()
+        val repos = repositories().filter { it.lowercase() in apps }
+        return coroutineScope { repos.map { async { pullsOf(it) } }.awaitAll() }
+            .flatten()
+            .sortedByDescending { it.updatedAt }
     }
+
+    /** The open PRs of [repo]. Revalidated every time: GitHub marks responses max-age=60, so the cache would serve the list unchecked for a minute. */
+    private suspend fun pullsOf(repo: String): List<IssueDto> =
+        try {
+            get<List<IssueDto>>("https://api.github.com/repos/$repo/pulls?state=open&sort=updated&direction=desc&per_page=100", forceNetwork = true)
+                // The list of a repo does not say which repo it is of, as the search does
+                .map { it.copy(repositoryUrl = "https://api.github.com/repos/$repo") }
+        } catch (e: NotFoundException) {
+            emptyList()
+        }
 
     override suspend fun issue(repo: String, number: Int): IssueDto? =
         try {
@@ -278,9 +296,6 @@ fun githubHttpClient(okHttp: OkHttpClient): HttpClient = HttpClient(OkHttp) {
         json(apiJson)
     }
 }
-
-@Serializable
-data class SearchDto(val items: List<IssueDto>? = null)
 
 @Serializable
 data class IssueDto(

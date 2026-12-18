@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.DownloadState
@@ -15,6 +16,7 @@ import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.isAutoMerge
 import com.lukeneedham.apphub.domain.mainKey
 import com.lukeneedham.apphub.domain.newClaudeSessionUrl
@@ -129,19 +131,24 @@ class HomeViewModel(
     }
 
     /**
-     * Keeps the list up to date for as long as it runs: every [intervalMs] it loads quietly. Every request is revalidated
-     * through the HTTP cache and a `304` does not count against the rate limit, so a poll in which nothing changed is
-     * free. A load that fails waits twice as long for the next one, up to [MAX_BACKOFF] times. Run it only while Home is on screen.
+     * Keeps the list up to date for as long as it runs: every [intervalMs] it loads quietly, and every [fastIntervalMs] while something is
+     * on its way (a build in progress, a website preview not ready yet), so that the end of it shows as soon as CI has written it. Every
+     * request is revalidated through the HTTP cache and a `304` does not count against the rate limit, so a poll in which nothing
+     * changed is free. A load that fails waits twice as long for the next one, up to [MAX_BACKOFF] times. Run it only while Home is on screen.
      */
-    suspend fun watch(intervalMs: Long = POLL_INTERVAL_MS) {
+    suspend fun watch(intervalMs: Long = POLL_INTERVAL_MS, fastIntervalMs: Long = FAST_POLL_INTERVAL_MS) {
         var failures = 0
         while (true) {
-            delay(intervalMs shl failures)
+            delay((if (somethingIsOnItsWay()) minOf(fastIntervalMs, intervalMs) else intervalMs) shl failures)
             // A pull to refresh in progress is doing the same work
             if (isLoading) continue
             failures = if (load(quiet = true)) 0 else minOf(failures + 1, MAX_BACKOFF)
         }
     }
+
+    /** Whether a pull request is waiting for CI: its APK is being built, or the preview of its website is not ready. */
+    private fun somethingIsOnItsWay(): Boolean =
+        pullRequests.any { it.apk is ApkBuild.InProgress || it.website is WebsitePreview.NotReady }
 
     fun downloadMain(repo: String) {
         val item = mainItem(repo) ?: return
@@ -250,6 +257,9 @@ class HomeViewModel(
 
     private companion object {
         const val POLL_INTERVAL_MS = 30_000L
+
+        /** While a build is on its way: a poll of the unchanged repos costs a `304`, which is free. */
+        const val FAST_POLL_INTERVAL_MS = 5_000L
         const val MAX_BACKOFF = 4
     }
 }

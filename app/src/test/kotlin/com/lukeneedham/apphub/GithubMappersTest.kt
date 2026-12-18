@@ -2,7 +2,6 @@ package com.lukeneedham.apphub
 
 import com.lukeneedham.apphub.data.IssueDto
 import com.lukeneedham.apphub.data.ReleaseDto
-import com.lukeneedham.apphub.data.SearchDto
 import com.lukeneedham.apphub.data.WorkflowRunDto
 import com.lukeneedham.apphub.data.apiJson
 import com.lukeneedham.apphub.data.toMainApk
@@ -19,7 +18,17 @@ class GithubMappersTest {
         val issue = apiJson.decodeFromString<IssueDto>("{}")
         assertNull(issue.number)
         assertNull(issue.title)
-        assertNull(apiJson.decodeFromString<SearchDto>("{}").items)
+    }
+
+    @Test
+    fun `an entry of the pulls list of a repo is an open issue once its repo is set`() {
+        val entry = apiJson.decodeFromString<IssueDto>(
+            """{"number":4,"title":"T","html_url":"https://github.com/o/r/pull/4","user":{"login":"luke"},"draft":false,"state":"open","body":"b","updated_at":"2026-12-18T10:00:00Z","merged_at":null}""",
+        ).copy(repositoryUrl = "https://api.github.com/repos/o/r")
+        val issue = entry.toOpenIssue()!!
+        assertEquals("o/r", issue.repo)
+        assertEquals(4, issue.number)
+        assertEquals("luke", issue.author)
     }
 
     @Test
