@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24of7Nv1ZrmzeAA3bW",
+  "description": "The PR page now shows the testing steps of the PR as a checklist, and remembers which ones you ticked.\n\n- CI writes the steps (the `testing` list of `pr.json`, [ci-workflows#111](https://github.com/LukeNeedham/ci-workflows/pull/111)) as a hidden `testing-data` line in the description: `GeneratedDescription.testSteps` reads it, and `PullRequest.testSteps` holds it.\n- `TestStepsSection` on `PullRequestPage` draws each step with a checkbox and a count (\"2 of 5 done\").\n- A tick is kept on the device by the SHA-256 of the exact text of the step, per PR (`PrefsTestProgress`). A step that is reworded is a new step, unticked; one that stays word for word keeps its tick when the PR is pushed again or the steps are reordered.\n- Tests for the parsing, the key and the view model; the screenshot of the PR page shows the checklist.\n\nUntil ci-workflows#111 is merged, no description has a `testing` block, so the checklist does not show.",
+  "testing": [
+    "Open the PR page of a PR whose description has a \"How to test\" section (any PR opened after ci-workflows#111 was merged and its app synced). Check that the same steps are listed under \"How to test\", each with an empty checkbox, and that it says \"0 of N done\".",
+    "Tick the first step by tapping its checkbox or its text. Check that the box fills green, the text turns grey and the count goes to \"1 of N done\".",
+    "Go back to Home, open the same PR again, and check that the tick is still there. Close the app completely, open the PR again, and check the tick is still there.",
+    "Untick the step and check that the count goes back to \"0 of N done\".",
+    "Tick a step, then push a change to the PR that rewords that step in its `pr.json` (leave another step as it is). When AppHub has refreshed, check that the reworded step is unticked and the step you left alone keeps its tick.",
+    "Open a PR with no testing steps (a PR from before, or a `ci` PR) and check that the \"How to test\" section is not shown."
+  ]
+}

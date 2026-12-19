@@ -130,6 +130,7 @@ class PullRequestRepository(
                 sessionUrl = if (generated) GeneratedDescription.session(issue.body) else CommentParser.parseSessionUrl(listOf(issue.body) + bodies),
                 description = if (generated) GeneratedDescription.text(issue.body) else issue.body?.trim()?.takeIf { it.isNotEmpty() },
                 previewChanges = previewChanges,
+                testSteps = if (generated) GeneratedDescription.testSteps(issue.body) else emptyList(),
                 website = website,
                 state = issue.state,
             ),

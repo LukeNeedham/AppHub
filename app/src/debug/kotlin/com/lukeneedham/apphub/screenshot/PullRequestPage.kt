@@ -9,6 +9,7 @@ import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PreviewChangeKind
 import com.lukeneedham.apphub.domain.PullRequest
+import com.lukeneedham.apphub.domain.TestStepItem
 import com.lukeneedham.apphub.ui.PullRequestItem
 import com.lukeneedham.apphub.ui.PullRequestPageContent
 import com.lukeneedham.apphub.ui.PullRequestUiState
@@ -21,6 +22,11 @@ private fun PullRequestPageScreenshot() {
     val state = PullRequestUiState(
         isLoading = false,
         ci = CiStatus.Passed,
+        testSteps = listOf(
+            TestStepItem("Open a quiz from the home screen.", done = true),
+            TestStepItem("Answer a question and check that the score pill goes up.", done = true),
+            TestStepItem("Finish the quiz and check that the score page shows your total.", done = false),
+        ),
         item = PullRequestItem(
             pr = PullRequest(
                 repo = "LukeNeedham/FlagTutor",
@@ -57,6 +63,7 @@ private fun PullRequestPageScreenshot() {
             onInstall = {},
             onOpen = {},
             onMerge = {},
+            onTestStepChecked = { _, _ -> },
             onBack = {},
         )
     }

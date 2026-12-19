@@ -57,6 +57,14 @@ object AppTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalAppColors.current
+
+    /** The text styles of the app. New code reads them here, never from `MaterialTheme` (the skill, Own `AppTheme`). */
+    val typography: Typography
+        @Composable
+        @ReadOnlyComposable
+        // The one place that reads the Material typography, until the pages are moved off it
+        @Suppress("NoMaterialTheme")
+        get() = MaterialTheme.typography
 }
 
 @Composable

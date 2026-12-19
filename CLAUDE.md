@@ -44,11 +44,14 @@
   and installs the APKs. Home polls every 5 s while a build or a website preview is on its way, every 30 s otherwise. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
 - **AppHub reads the generated PR description, never the text a person reads** (`GeneratedDescription`): every part is a block between
   `<!-- name -->` and `<!-- /name -->` (`apphub-link`, `description`, `session`, `problem`, `build`, `previews-diff`, `screenshots`,
-  `web-preview-link`), and the build, the changed previews and a website's preview are a hidden `<!-- build-data: JSON -->`,
-  `<!-- previews-data: JSON -->` or `<!-- web-data: JSON -->` line inside their block. When `scripts/pr_description.py` or `docs/pr-description.md`
+  `web-preview-link`, `testing`), and the build, the changed previews, a website's preview and the testing steps are a hidden `<!-- build-data: JSON -->`,
+  `<!-- previews-data: JSON -->`, `<!-- web-data: JSON -->` or `<!-- testing-data: JSON -->` (a list of strings) line inside their block. When `scripts/pr_description.py` or `docs/pr-description.md`
   in `LukeNeedham/ci-workflows` change, update `GeneratedDescription` and its test to match. A description without the `apphub-link`
   block is from before that: its comments are read by `CommentParser`. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
+- **Test steps**: the `testing` of a PR's `pr.json` (steps for a manual tester) is shown on the PR page as a checklist (`TestStepsSection`, `GeneratedDescription.testSteps`). A tick is remembered on the device
+  (`PrefsTestProgress`) by the SHA-256 of the **exact text** of the step (`testStepKey`), per `repo#number`: a step that CI words differently is a new, unticked step, and a step that stays word for word keeps its tick
+  across pushes and reordering. Never key a tick by position.
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
   `controlOf` in `ui/HomePage.kt`.
 - The main build is the latest build of `main`: the APK `app-debug.apk` of the rolling release `main-build`, which the CI of each

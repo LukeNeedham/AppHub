@@ -86,6 +86,8 @@ data class PullRequest(
     val description: String? = null,
     /** The previews this PR changes compared with main, from the CI's "Preview changes" comment; empty when none or not posted. */
     val previewChanges: List<PreviewChange> = emptyList(),
+    /** The steps for a manual tester, from the `testing` of the PR's `pr.json`; empty when there are none (a PR from before, or a `ci` PR). */
+    val testSteps: List<String> = emptyList(),
     /** The preview of a website (a project with no APK); null for an app, or before the CI has commented. */
     val website: WebsitePreview? = null,
     val state: PullRequestState = PullRequestState.Open,
