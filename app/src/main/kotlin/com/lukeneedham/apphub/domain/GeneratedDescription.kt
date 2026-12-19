@@ -77,6 +77,14 @@ object GeneratedDescription {
         }
     }
 
+    /**
+     * The steps of the testing instructions (the `testing` of the file of the PR, which CI numbers in the text a person reads): the hidden
+     * `testing-data` list of its block, each trimmed, blank and repeated ones left out. Empty when the PR has none.
+     */
+    fun testSteps(body: String?): List<String> =
+        decode<List<String>>(dataOf(blockOf(body, "testing"), "testing-data")).orEmpty()
+            .map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
     @Serializable
     private class PreviewData(val name: String, val kind: String, val before: String? = null, val after: String? = null)
 

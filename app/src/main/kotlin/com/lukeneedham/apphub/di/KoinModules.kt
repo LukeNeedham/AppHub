@@ -14,6 +14,7 @@ import com.lukeneedham.apphub.data.NewAppApi
 import com.lukeneedham.apphub.data.NewAppRepository
 import com.lukeneedham.apphub.data.PrefsDisplaySettings
 import com.lukeneedham.apphub.data.PrefsInstallTracker
+import com.lukeneedham.apphub.data.PrefsTestProgress
 import com.lukeneedham.apphub.data.PrefsPullRequestCache
 import com.lukeneedham.apphub.data.PullRequestCache
 import com.lukeneedham.apphub.data.PullRequestRepository
@@ -71,10 +72,11 @@ object KoinModules {
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
         single<ApkInstaller> { AndroidApkInstaller(androidContext()) }
         single<InstallTracker> { PrefsInstallTracker(androidContext()) }
+        single<TestProgress> { PrefsTestProgress(androidContext()) }
         single(named(KoinQualifier.APPLICATION_SCOPE)) { ApplicationScope.create() }
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
-        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get()) }
+        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
