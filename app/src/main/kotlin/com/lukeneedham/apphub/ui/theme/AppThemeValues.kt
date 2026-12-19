@@ -3,13 +3,15 @@ package com.lukeneedham.apphub.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 
 /**
- * Every colour the app uses, named for what it is used for rather than for a Material role.
- * Read them with `AppTheme.colors`; [AppTheme] hands Material components their own scheme built from these.
+ * Every colour and the typeface the app uses. A colour is named for what it is used for, never for a Material slot, and the theme has no text
+ * styles or shapes (`docs/app-conventions.md` in ci-workflows, *Theme*). Read them with `AppTheme.current`; [AppTheme] hands Material components
+ * their own scheme built from these.
  */
 @Immutable
-data class AppColors(
+data class AppThemeValues(
     /** Behind every page. */
     val background: Color,
     /** Cards and sheets sitting on the [background]. */
@@ -34,9 +36,11 @@ data class AppColors(
     val failed: Color,
     /** Nothing to do. */
     val idle: Color,
+    /** The typeface of every text. */
+    val fontFamily: FontFamily,
 )
 
-internal val LightAppColors = AppColors(
+internal val LightAppThemeValues = AppThemeValues(
     background = Color(0xFFFAF7F3),
     card = Color.White,
     border = Color(0xFFEAE3DA),
@@ -50,9 +54,10 @@ internal val LightAppColors = AppColors(
     stale = Color(0xFFE29A1B),
     failed = Color(0xFFD93F57),
     idle = Color(0xFF756A5F),
+    fontFamily = FontFamily.Default,
 )
 
-internal val DarkAppColors = AppColors(
+internal val DarkAppThemeValues = AppThemeValues(
     background = Color(0xFF16120E),
     card = Color(0xFF1D1914),
     border = Color(0xFF373028),
@@ -66,6 +71,7 @@ internal val DarkAppColors = AppColors(
     stale = Color(0xFFE29A1B),
     failed = Color(0xFFFF8A9B),
     idle = Color(0xFFB3A89C),
+    fontFamily = FontFamily.Default,
 )
 
-internal val LocalAppColors = staticCompositionLocalOf { LightAppColors }
+internal val LocalAppTheme = staticCompositionLocalOf { LightAppThemeValues }

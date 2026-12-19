@@ -50,7 +50,7 @@ internal fun AllWishlistsPageContent(
     onOpenWishlist: (repo: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val background = AppTheme.colors.background
+    val background = AppTheme.current.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     Scaffold(
@@ -97,8 +97,8 @@ internal fun AllWishlistsPageContent(
                         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 app.repo.substringAfter('/').take(1).uppercase(),
-                                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
-                                color = AppTheme.colors.textSecondary,
+                                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+                                color = AppTheme.current.textSecondary,
                             )
                             AsyncImage(
                                 model = freshIconRequest(app.repo),
@@ -106,7 +106,7 @@ internal fun AllWishlistsPageContent(
                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
                             )
                         }
-                        Text(app.repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), fontWeight = FontWeight.Bold)
+                        Text(app.repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), fontWeight = FontWeight.Bold)
                     }
                     app.items.forEach { item ->
                         val key = wishlistKey(app.repo, item)
@@ -124,7 +124,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     item.title,
                                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                    style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
+                                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
                                 )
                                 CircleIconButton(
                                     icon = R.drawable.ic_claude,
@@ -142,7 +142,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     state.texts[key] ?: "Loading…",
                                     modifier = Modifier.padding(start = 32.dp, top = 8.dp),
-                                    style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                                 )
                             }
                         }

@@ -39,11 +39,11 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Debug: this page", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+        Text("Debug: this page", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         Text(
             "Copy the page name into a prompt to say which page to change.",
-            style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-            color = AppTheme.colors.textSecondary,
+            style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+            color = AppTheme.current.textSecondary,
         )
         DebugRow("Page", info.page, onCopy)
         DebugRow("Content", info.content, onCopy)
@@ -56,8 +56,8 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
 private fun DebugRow(label: String, value: String, onCopy: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.colors.textSecondary)
-            Text(value, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
+            Text(label, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary)
+            Text(value, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
         }
         IconButton(onClick = { onCopy(value) }) {
             Icon(painterResource(R.drawable.ic_copy), contentDescription = "Copy $label", modifier = Modifier.size(20.dp))

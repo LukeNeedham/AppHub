@@ -61,7 +61,7 @@ internal fun SettingsPageContent(
     onBack: () -> Unit,
     onOpenDebug: (() -> Unit)?,
 ) {
-    val background = AppTheme.colors.background
+    val background = AppTheme.current.background
     Scaffold(
         containerColor = background,
         topBar = {
@@ -100,21 +100,21 @@ private fun GithubCard(
 ) {
     val uriHandler = LocalUriHandler.current
     Card {
-        Text("GitHub", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+        Text("GitHub", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         if (state.signedIn) {
             Text(
                 "Signed in with a GitHub token",
-                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
             )
             state.rateLimit?.let {
                 Text(
                     "${it.remaining} of ${it.limit} requests left this hour",
-                    style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    color = AppTheme.current.textSecondary,
                 )
             }
             if (state.error != null) {
-                Text(state.error, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.colors.failed)
+                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.failed)
             }
             OutlinedButton(onClick = onRemove, shape = CircleShape) { Text("Remove token") }
         } else {
@@ -124,8 +124,8 @@ private fun GithubCard(
                     "with its Build button, only shows when there is one, and what lets it create a new app (the plus on the " +
                     "home page). For those the token needs the Actions permission (read and write); " +
                     "for the rate limit alone it needs no permissions.",
-                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                color = AppTheme.colors.textSecondary,
+                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                color = AppTheme.current.textSecondary,
             )
             TokenSteps()
             OutlinedTextField(
@@ -166,11 +166,11 @@ private fun RepoCreationTokenCard(
 ) {
     val uriHandler = LocalUriHandler.current
     Card {
-        Text("Create new app token", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+        Text("Create new app token", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         if (state.hasRepoCreationToken) {
             Text(
                 "Saved on this device, and only used to create the repos of new apps.",
-                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
             )
             OutlinedButton(onClick = onRemove, shape = CircleShape) { Text("Remove token") }
         } else {
@@ -179,8 +179,8 @@ private fun RepoCreationTokenCard(
                     "ci-workflows can create repos. Make a fine-grained token for all repositories with the permission " +
                     "Repository creation (write), or Administration (write) if that is not offered. A classic token with the " +
                     "scope repo works too. Set the longest expiration: after it, create a new token and replace this one.",
-                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                color = AppTheme.colors.textSecondary,
+                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                color = AppTheme.current.textSecondary,
             )
             OutlinedTextField(
                 value = state.repoCreationTokenInput,
@@ -204,7 +204,7 @@ private fun RepoCreationTokenCard(
 @Composable
 private fun TokenSteps() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("How to create a token", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp))
+        Text("How to create a token", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp))
         listOf(
             "Tap \"Create a token\" below. It opens GitHub: sign in if it asks.",
             "Token name: anything, for example AppHub.",
@@ -216,8 +216,8 @@ private fun TokenSteps() {
             "Come back here, paste it in the field and tap \"Save token\".",
         ).forEachIndexed { index, step ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${index + 1}.", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.colors.accent)
-                Text(step, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), modifier = Modifier.weight(1f))
+                Text("${index + 1}.", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.accent)
+                Text(step, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), modifier = Modifier.weight(1f))
             }
         }
     }
@@ -227,8 +227,8 @@ private fun TokenSteps() {
 private fun Card(content: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = AppTheme.colors.card,
-        border = BorderStroke(1.dp, AppTheme.colors.border),
+        color = AppTheme.current.card,
+        border = BorderStroke(1.dp, AppTheme.current.border),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
@@ -239,17 +239,17 @@ private fun Card(content: @Composable () -> Unit) {
 private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = AppTheme.colors.card,
-        border = BorderStroke(1.dp, AppTheme.colors.border),
+        color = AppTheme.current.card,
+        border = BorderStroke(1.dp, AppTheme.current.border),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Show auto merge PRs", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+                Text("Show auto merge PRs", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 Text(
                     "PRs with [auto-merge] in their title. When off, they are hidden from the home page.",
-                    style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    color = AppTheme.current.textSecondary,
                 )
             }
             Switch(checked = checked, onCheckedChange = onCheckedChange)
@@ -261,20 +261,20 @@ private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 private fun SettingsRow(title: String, subtitle: String, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = AppTheme.colors.card,
-        border = BorderStroke(1.dp, AppTheme.colors.border),
+        color = AppTheme.current.card,
+        border = BorderStroke(1.dp, AppTheme.current.border),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
-                Text(subtitle, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.colors.textSecondary)
+                Text(title, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+                Text(subtitle, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.textSecondary)
             }
             Icon(
                 painterResource(R.drawable.ic_expand_more),
                 contentDescription = null,
                 modifier = Modifier.rotate(-90f),
-                tint = AppTheme.colors.textSecondary,
+                tint = AppTheme.current.textSecondary,
             )
         }
     }

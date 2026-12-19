@@ -48,7 +48,7 @@
   in `LukeNeedham/ci-workflows` change, update `GeneratedDescription` and its test to match. A description without the `apphub-link`
   block is from before that: its comments are read by `CommentParser`. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
-- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job). The theme holds colours (`AppTheme.colors`) and the typeface (`AppTheme.fontFamily`) only, as the convention says
+- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job). The theme is **one** class, `AppThemeValues` (`ui/theme/AppThemeValues.kt`), behind **one** composition local, `LocalAppTheme`, read as `AppTheme.current`: it holds colours, **named for their use, never for a Material slot**, and the typeface (`AppTheme.current.fontFamily`), only, as the convention says
   (`docs/app-conventions.md` in `LukeNeedham/ci-workflows`): **no text-style scale and no shapes in the theme**. Each `Text` sets its own `TextStyle` (font family from the theme, size, line height, weight inline) and each shape is a `RoundedCornerShape(...)` where it is used.
   `AppTheme { }` in `ui/theme/AppTheme.kt` is the one place that sets Material up, for its own components (the line is `@Suppress("NoMaterialTheme")`).
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
@@ -75,4 +75,4 @@
   Tapping an item expands or collapses it to its full text (read from the repo); *Edit* there opens an editor whose *Save* commits the new text to the
   item's file (with the sha it was read at, so a change made meanwhile is refused).
 - **Style guide**: `docs/style-guide.md`. Buttons and status controls are always a border and a translucent fill in a colour of
-  `AppColors` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.
+  `AppThemeValues` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.
