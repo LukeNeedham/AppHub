@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,10 +36,10 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Debug: this page", style = MaterialTheme.typography.titleMedium)
+        Text("Debug: this page", style = AppTheme.typography.titleMedium)
         Text(
             "Copy the page name into a prompt to say which page to change.",
-            style = MaterialTheme.typography.bodySmall,
+            style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.textSecondary,
         )
         DebugRow("Page", info.page, onCopy)
@@ -54,8 +53,8 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
 private fun DebugRow(label: String, value: String, onCopy: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = AppTheme.colors.textSecondary)
-            Text(value, style = MaterialTheme.typography.bodyLarge)
+            Text(label, style = AppTheme.typography.labelSmall, color = AppTheme.colors.textSecondary)
+            Text(value, style = AppTheme.typography.bodyLarge)
         }
         IconButton(onClick = { onCopy(value) }) {
             Icon(painterResource(R.drawable.ic_copy), contentDescription = "Copy $label", modifier = Modifier.size(20.dp))

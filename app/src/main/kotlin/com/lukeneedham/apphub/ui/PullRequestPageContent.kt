@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -128,7 +127,7 @@ internal fun PullRequestPageContent(
                             state.isLoading -> "Loading…"
                             else -> "Could not find this pull request."
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colors.textSecondary,
                     )
                     OutlinedButton(onClick = { uriHandler.openUri("https://github.com/$repo/pull/$number") }) { Text("Open on GitHub") }
@@ -137,10 +136,10 @@ internal fun PullRequestPageContent(
 
                 val pr = item.pr
 
-                Text(pr.title, style = MaterialTheme.typography.headlineSmall)
+                Text(pr.title, style = AppTheme.typography.headlineSmall)
                 Text(
                     "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = AppTheme.typography.labelLarge,
                     color = AppTheme.colors.textSecondary,
                 )
 
@@ -178,7 +177,7 @@ internal fun PullRequestPageContent(
                 (item.download as? DownloadState.Failed)?.let { failed ->
                     Text(
                         "Download failed: ${failed.message}",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = AppTheme.typography.labelMedium,
                         color = AppTheme.colors.failed,
                     )
                 }
@@ -204,7 +203,7 @@ internal fun PullRequestPageContent(
                     )
                 }
                 if (state.mergeError != null) {
-                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
+                    Text(state.mergeError, style = AppTheme.typography.labelMedium, color = AppTheme.colors.failed)
                 }
 
                 if (pr.previewChanges.isNotEmpty()) {
@@ -213,15 +212,15 @@ internal fun PullRequestPageContent(
                 }
 
                 HorizontalDivider(color = AppTheme.colors.border)
-                Text("Description", style = MaterialTheme.typography.titleMedium)
+                Text("Description", style = AppTheme.typography.titleMedium)
                 if (pr.description != null) {
                     SelectionContainer(Modifier.fillMaxWidth()) {
-                        Text(pr.description, style = MaterialTheme.typography.bodyMedium)
+                        Text(pr.description, style = AppTheme.typography.bodyMedium)
                     }
                 } else {
                     Text(
                         "No description",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colors.textSecondary,
                     )
                 }
@@ -307,7 +306,7 @@ private fun StatusBar(color: Color, onClick: (() -> Unit)?, content: @Composable
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides tone) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
+                ProvideTextStyle(AppTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
             }
         }
     }

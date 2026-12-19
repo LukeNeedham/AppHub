@@ -49,7 +49,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -160,7 +159,7 @@ internal fun HomePageContent(
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.colors.card) {
             Text(
                 repo.substringAfter('/'),
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
             Row(
@@ -343,7 +342,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                                 Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.colors.textSecondary)
                             } else {
                                 // The initial shows for repos without an icon, and under the icon while it loads
-                                Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
+                                Text(name.take(1).uppercase(), style = AppTheme.typography.titleMedium, color = AppTheme.colors.textSecondary)
                                 AsyncImage(
                                     model = freshIconRequest(repo),
                                     contentDescription = null,
@@ -365,7 +364,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                         ) {
                             Text(
                                 count.toString(),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = AppTheme.typography.labelSmall,
                                 color = Color.Black,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -383,11 +382,11 @@ private const val NewAppKey = "+new"
 @Composable
 internal fun ErrorCard(message: String, onRetry: () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.failed.copy(alpha = 0.12f),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(message, color = AppTheme.colors.failed, style = MaterialTheme.typography.bodyMedium)
+            Text(message, color = AppTheme.colors.failed, style = AppTheme.typography.bodyMedium)
             TextButton(onClick = onRetry, contentPadding = PaddingValues(0.dp)) { Text("Try again") }
         }
     }
@@ -411,7 +410,7 @@ internal fun RepoCard(
     // Two cards: the app (header, links and main build), and its pull requests
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
     ) {
@@ -427,7 +426,7 @@ internal fun RepoCard(
                 Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                     Text(
                         section.repo.substringAfter('/').take(1).uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.typography.titleMedium,
                         color = AppTheme.colors.textSecondary,
                     )
                     AsyncImage(
@@ -440,7 +439,7 @@ internal fun RepoCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         section.repo.substringAfter('/'),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -493,7 +492,7 @@ internal fun RepoCard(
                         ) {
                             Text(
                                 if (section.mainBuild != null) "Main" else "Production",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = AppTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = AppTheme.colors.textSecondary,
                             )
@@ -527,7 +526,7 @@ internal fun RepoCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
     ) {
@@ -535,7 +534,7 @@ internal fun RepoCard(
             if (section.pullRequests.isEmpty()) {
                 Text(
                     "No open pull requests",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.typography.bodyMedium,
                     color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -574,10 +573,10 @@ private fun PullRequestRow(
                 .padding(top = 14.dp, bottom = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(pr.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(pr.title, style = AppTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
-                style = MaterialTheme.typography.labelMedium,
+                style = AppTheme.typography.labelMedium,
                 color = AppTheme.colors.textSecondary,
             )
         }
@@ -614,7 +613,7 @@ private fun PullRequestRow(
         (item.download as? DownloadState.Failed)?.let { failed ->
             Text(
                 "Download failed: ${failed.message}",
-                style = MaterialTheme.typography.labelMedium,
+                style = AppTheme.typography.labelMedium,
                 color = AppTheme.colors.failed,
             )
         }
@@ -631,7 +630,7 @@ private fun MainBuildErrors(item: MainBuildItem) {
     ) {
         Text(
             "Download failed: ${downloadFailed.message}",
-            style = MaterialTheme.typography.labelMedium,
+            style = AppTheme.typography.labelMedium,
             color = AppTheme.colors.failed,
         )
     }
@@ -692,7 +691,7 @@ private fun PillLines(
     val descriptionSize = 11.sp
     val description = progressText ?: apk?.builtAtMillis?.let { ageText(it, rememberNowMillis(it)) }
     val statusSize = 13.sp
-    val statusStyle = MaterialTheme.typography.labelMedium.copy(fontSize = statusSize, lineHeight = statusSize * 1.25f)
+    val statusStyle = AppTheme.typography.labelMedium.copy(fontSize = statusSize, lineHeight = statusSize * 1.25f)
     val statusText = @Composable { text: String ->
         Text(text, style = statusStyle, color = statusColor, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -703,7 +702,7 @@ private fun PillLines(
             statusText(if (alone) Blank else status)
             Text(
                 description ?: Blank,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = descriptionSize, lineHeight = descriptionSize * 1.25f),
+                style = AppTheme.typography.labelSmall.copy(fontSize = descriptionSize, lineHeight = descriptionSize * 1.25f),
                 color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -734,8 +733,8 @@ private fun PillSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(status, style = MaterialTheme.typography.titleMedium)
-            description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            Text(status, style = AppTheme.typography.titleMedium)
+            description?.let { Text(it, style = AppTheme.typography.bodyLarge) }
             apk?.builtAtMillis?.let { millis ->
                 SheetRow("Built", ageText(millis, rememberNowMillis(millis)))
             }
@@ -755,7 +754,7 @@ private fun PillSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(painterResource(action.icon), contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(action.description, style = MaterialTheme.typography.bodyLarge)
+                    Text(action.description, style = AppTheme.typography.bodyLarge)
                 }
             }
         }
@@ -765,8 +764,8 @@ private fun PillSheet(
 @Composable
 private fun SheetRow(label: String, value: String) {
     Column {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.textSecondary)
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        Text(label, style = AppTheme.typography.labelMedium, color = AppTheme.colors.textSecondary)
+        Text(value, style = AppTheme.typography.bodyLarge)
     }
 }
 
@@ -836,7 +835,7 @@ private fun Pill(text: String, color: Color) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.SemiBold)
+        Text(text, style = AppTheme.typography.labelMedium, color = color, fontWeight = FontWeight.SemiBold)
     }
 }
 

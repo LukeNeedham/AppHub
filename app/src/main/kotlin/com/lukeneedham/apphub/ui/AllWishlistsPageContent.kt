@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -96,7 +95,7 @@ internal fun AllWishlistsPageContent(
                         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 app.repo.substringAfter('/').take(1).uppercase(),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = AppTheme.typography.titleMedium,
                                 color = AppTheme.colors.textSecondary,
                             )
                             AsyncImage(
@@ -105,7 +104,7 @@ internal fun AllWishlistsPageContent(
                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
                             )
                         }
-                        Text(app.repo.substringAfter('/'), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(app.repo.substringAfter('/'), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     app.items.forEach { item ->
                         val key = wishlistKey(app.repo, item)
@@ -123,7 +122,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     item.title,
                                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = AppTheme.typography.bodyLarge,
                                 )
                                 CircleIconButton(
                                     icon = R.drawable.ic_claude,
@@ -141,7 +140,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     state.texts[key] ?: "Loading…",
                                     modifier = Modifier.padding(start = 32.dp, top = 8.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = AppTheme.typography.bodyMedium,
                                 )
                             }
                         }

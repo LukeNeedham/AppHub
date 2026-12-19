@@ -12,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -63,7 +62,7 @@ internal fun RemoveAppPageContent(
             Text(
                 "Step 1. Delete the repo on GitHub. AppHub never deletes it: it holds no token that can, so the " +
                     "deletion is yours, behind GitHub's own confirmation.",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium,
             )
             Button(
                 onClick = { uriHandler.openUri(deleteRepoUrl(state.repo)) },
@@ -74,17 +73,17 @@ internal fun RemoveAppPageContent(
             Text(
                 "Step 2. Once it is deleted, clean up: a workflow of ci-workflows takes ${state.name} out of apps.json. It checks " +
                     "again that the repo is gone, and refuses if it is not.",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium,
             )
             if (!state.signedIn) {
                 Text(
                     "A GitHub token with the Actions permission is needed to start it. Add one in Settings.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                 )
                 OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
             }
-            Text(repoStateText(state.repoState), style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
+            Text(repoStateText(state.repoState), style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             OutlinedButton(
                 onClick = onCleanUp,
                 enabled = state.canCleanUp,
@@ -95,12 +94,12 @@ internal fun RemoveAppPageContent(
             if (state.cleanUpStarted) {
                 Text(
                     "Started. ${state.name} leaves apps.json in a minute, and the next sync stops looking for it.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.typography.bodyMedium,
                 )
                 TextButton(onClick = { uriHandler.openUri(REMOVE_APP_RUNS_URL) }) { Text("Watch the run") }
             }
             if (state.error != null) {
-                Text(state.error, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.failed)
+                Text(state.error, style = AppTheme.typography.bodySmall, color = AppTheme.colors.failed)
             }
         }
     }

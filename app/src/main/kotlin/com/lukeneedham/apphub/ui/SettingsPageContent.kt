@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -97,21 +96,21 @@ private fun GithubCard(
 ) {
     val uriHandler = LocalUriHandler.current
     Card {
-        Text("GitHub", style = MaterialTheme.typography.titleMedium)
+        Text("GitHub", style = AppTheme.typography.titleMedium)
         if (state.signedIn) {
             Text(
                 "Signed in with a GitHub token",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium,
             )
             state.rateLimit?.let {
                 Text(
                     "${it.remaining} of ${it.limit} requests left this hour",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                 )
             }
             if (state.error != null) {
-                Text(state.error, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.failed)
+                Text(state.error, style = AppTheme.typography.bodySmall, color = AppTheme.colors.failed)
             }
             OutlinedButton(onClick = onRemove, shape = CircleShape) { Text("Remove token") }
         } else {
@@ -121,7 +120,7 @@ private fun GithubCard(
                     "with its Build button, only shows when there is one, and what lets it create a new app (the plus on the " +
                     "home page). For those the token needs the Actions permission (read and write); " +
                     "for the rate limit alone it needs no permissions.",
-                style = MaterialTheme.typography.bodySmall,
+                style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary,
             )
             TokenSteps()
@@ -139,7 +138,7 @@ private fun GithubCard(
                 } else {
                     null
                 },
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTheme.shapes.medium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(
@@ -163,11 +162,11 @@ private fun RepoCreationTokenCard(
 ) {
     val uriHandler = LocalUriHandler.current
     Card {
-        Text("Create new app token", style = MaterialTheme.typography.titleMedium)
+        Text("Create new app token", style = AppTheme.typography.titleMedium)
         if (state.hasRepoCreationToken) {
             Text(
                 "Saved on this device, and only used to create the repos of new apps.",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium,
             )
             OutlinedButton(onClick = onRemove, shape = CircleShape) { Text("Remove token") }
         } else {
@@ -176,7 +175,7 @@ private fun RepoCreationTokenCard(
                     "ci-workflows can create repos. Make a fine-grained token for all repositories with the permission " +
                     "Repository creation (write), or Administration (write) if that is not offered. A classic token with the " +
                     "scope repo works too. Set the longest expiration: after it, create a new token and replace this one.",
-                style = MaterialTheme.typography.bodySmall,
+                style = AppTheme.typography.bodySmall,
                 color = AppTheme.colors.textSecondary,
             )
             OutlinedTextField(
@@ -187,7 +186,7 @@ private fun RepoCreationTokenCard(
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = MaterialTheme.shapes.medium,
+                shape = AppTheme.shapes.medium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onSave, enabled = state.repoCreationTokenInput.isNotBlank(), shape = CircleShape) { Text("Save token") }
@@ -201,7 +200,7 @@ private fun RepoCreationTokenCard(
 @Composable
 private fun TokenSteps() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("How to create a token", style = MaterialTheme.typography.labelLarge)
+        Text("How to create a token", style = AppTheme.typography.labelLarge)
         listOf(
             "Tap \"Create a token\" below. It opens GitHub: sign in if it asks.",
             "Token name: anything, for example AppHub.",
@@ -213,8 +212,8 @@ private fun TokenSteps() {
             "Come back here, paste it in the field and tap \"Save token\".",
         ).forEachIndexed { index, step ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${index + 1}.", style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.accent)
-                Text(step, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Text("${index + 1}.", style = AppTheme.typography.bodySmall, color = AppTheme.colors.accent)
+                Text(step, style = AppTheme.typography.bodySmall, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -223,7 +222,7 @@ private fun TokenSteps() {
 @Composable
 private fun Card(content: @Composable () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
         modifier = Modifier.fillMaxWidth(),
@@ -235,17 +234,17 @@ private fun Card(content: @Composable () -> Unit) {
 @Composable
 private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Show auto merge PRs", style = MaterialTheme.typography.titleMedium)
+                Text("Show auto merge PRs", style = AppTheme.typography.titleMedium)
                 Text(
                     "PRs with [auto-merge] in their title. When off, they are hidden from the home page.",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.typography.bodySmall,
                     color = AppTheme.colors.textSecondary,
                 )
             }
@@ -257,15 +256,15 @@ private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 @Composable
 private fun SettingsRow(title: String, subtitle: String, onClick: () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = AppTheme.shapes.large,
         color = AppTheme.colors.card,
         border = BorderStroke(1.dp, AppTheme.colors.border),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
+                Text(title, style = AppTheme.typography.titleMedium)
+                Text(subtitle, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             }
             Icon(
                 painterResource(R.drawable.ic_expand_more),
