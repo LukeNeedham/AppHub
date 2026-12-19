@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,10 +31,10 @@ internal fun TestStepsSection(
     if (steps.isEmpty()) return
     val colors = AppTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("How to test", style = MaterialTheme.typography.titleMedium)
+        Text("How to test", style = AppTheme.typography.titleMedium)
         Text(
             "${steps.count { it.done }} of ${steps.size} done",
-            style = MaterialTheme.typography.labelMedium,
+            style = AppTheme.typography.labelMedium,
             color = colors.textSecondary,
         )
         steps.forEach { step ->
@@ -57,7 +56,7 @@ internal fun TestStepsSection(
                 )
                 Text(
                     step.text,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.typography.bodyMedium,
                     color = if (step.done) colors.textSecondary else colors.textPrimary,
                     modifier = Modifier.padding(top = 12.dp, end = 4.dp),
                 )
@@ -68,7 +67,7 @@ internal fun TestStepsSection(
 
 @Preview
 @Composable
-private fun TestStepsSectionPreview() {
+private fun Preview() {
     AppTheme {
         TestStepsSection(
             steps = listOf(
