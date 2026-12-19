@@ -48,8 +48,9 @@
   in `LukeNeedham/ci-workflows` change, update `GeneratedDescription` and its test to match. A description without the `apphub-link`
   block is from before that: its comments are read by `CommentParser`. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
-- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job): colours, text styles and shapes come from `AppTheme.colors`, `AppTheme.typography` and `AppTheme.shapes`.
-  `AppTheme { }` in `ui/theme/AppTheme.kt` is the one place that sets Material up, for the components that read it (the line is `@Suppress("NoMaterialTheme")`).
+- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job). The theme holds colours (`AppTheme.colors`) and the typeface (`AppTheme.fontFamily`) only, as the convention says
+  (`docs/app-conventions.md` in `LukeNeedham/ci-workflows`): **no text-style scale and no shapes in the theme**. Each `Text` sets its own `TextStyle` (font family from the theme, size, line height, weight inline) and each shape is a `RoundedCornerShape(...)` where it is used.
+  `AppTheme { }` in `ui/theme/AppTheme.kt` is the one place that sets Material up, for its own components (the line is `@Suppress("NoMaterialTheme")`).
 - The colours and icons of the PR status pill follow `docs/status-colors.md`; update it with any change to
   `controlOf` in `ui/HomePage.kt`.
 - The main build is the latest build of `main`: the APK `app-debug.apk` of the rolling release `main-build`, which the CI of each

@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,8 +53,8 @@ private val AppTypography = base.copy(
     labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 )
 
-private val LocalAppTypography = staticCompositionLocalOf { AppTypography }
-private val LocalAppShapes = staticCompositionLocalOf { AppShapes }
+/** The typeface of every text. The theme holds no text styles: each composable sets its own font size, line height and weight. */
+private val LocalAppFontFamily = staticCompositionLocalOf { FontFamily.Default }
 
 object AppTheme {
     val colors: AppColors
@@ -61,24 +62,17 @@ object AppTheme {
         @ReadOnlyComposable
         get() = LocalAppColors.current
 
-    /** The text styles of the app. */
-    val typography: Typography
+    val fontFamily: FontFamily
         @Composable
         @ReadOnlyComposable
-        get() = LocalAppTypography.current
-
-    /** The corner shapes of the app. */
-    val shapes: Shapes
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalAppShapes.current
+        get() = LocalAppFontFamily.current
 }
 
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (darkTheme) DarkAppColors else LightAppColors
-    CompositionLocalProvider(LocalAppColors provides colors, LocalAppTypography provides AppTypography, LocalAppShapes provides AppShapes) {
-        // The one place Material is set up: its components (buttons, text, sheets) read this scheme. The app's own code reads AppTheme.
+    CompositionLocalProvider(LocalAppColors provides colors, LocalAppFontFamily provides FontFamily.Default) {
+        // The one place Material is set up: its components (buttons, sheets, ripples) read this scheme and these shapes and styles. The app's own code never reads them.
         @Suppress("NoMaterialTheme")
         androidx.compose.material3.MaterialTheme(
             colorScheme = colors.toMaterial(darkTheme),

@@ -32,9 +32,11 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.claudeSessionUrl
@@ -91,7 +93,7 @@ internal fun WishlistPageContent(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(repo.substringAfter('/'), style = AppTheme.typography.titleMedium)
+                Text(repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 if (state.error != null) {
                     ErrorCard(state.error, onRetry = onRefresh)
                 }
@@ -113,7 +115,7 @@ internal fun WishlistPageContent(
                             Text(
                                 item.title,
                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                style = AppTheme.typography.bodyLarge,
+                                style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
                             )
                             CircleIconButton(
                                 icon = R.drawable.ic_claude,
@@ -134,7 +136,7 @@ internal fun WishlistPageContent(
                                 when {
                                     edit != null -> EditItemForm(edit, onEditTextChange, onSaveEdit, onCancelEdit)
                                     text != null -> {
-                                        Text(text, style = AppTheme.typography.bodyMedium)
+                                        Text(text, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             OutlinedButton(onClick = { onStartEdit(item) }) {
                                                 Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -146,11 +148,11 @@ internal fun WishlistPageContent(
                                             }
                                         }
                                     }
-                                    item.fileName in state.reading -> Text("Loading…", style = AppTheme.typography.bodySmall)
+                                    item.fileName in state.reading -> Text("Loading…", style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                                     else -> Text(
                                         state.readErrors[item.fileName] ?: "Could not read the item",
                                         color = AppTheme.colors.failed,
-                                        style = AppTheme.typography.bodySmall,
+                                        style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                                     )
                                 }
                             }
@@ -180,7 +182,7 @@ private fun DeleteItemDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("This removes ${deleting.fileName} from the wishlist of the repo.")
                 if (deleting.error != null) {
-                    Text(deleting.error, color = AppTheme.colors.failed, style = AppTheme.typography.bodySmall)
+                    Text(deleting.error, color = AppTheme.colors.failed, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                 }
             }
         },
@@ -206,7 +208,7 @@ private fun EditItemForm(
             enabled = !edit.isSaving,
         )
         if (edit.error != null) {
-            Text(edit.error, color = AppTheme.colors.failed, style = AppTheme.typography.bodySmall)
+            Text(edit.error, color = AppTheme.colors.failed, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") }
@@ -234,7 +236,7 @@ private fun NewItemForm(
             enabled = !draft.isSaving,
         )
         if (draft.error != null) {
-            Text(draft.error, color = AppTheme.colors.failed, style = AppTheme.typography.bodySmall)
+            Text(draft.error, color = AppTheme.colors.failed, style = TextStyle(fontFamily = AppTheme.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Save") }
