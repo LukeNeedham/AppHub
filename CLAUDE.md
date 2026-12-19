@@ -49,7 +49,7 @@
   in `LukeNeedham/ci-workflows` change, update `GeneratedDescription` and its test to match. A description without the `apphub-link`
   block is from before that: its comments are read by `CommentParser`. A website has
   no APK and no `app-icon.png`: its pill shows the preview (`WebsitePreview`), and its card shows its initial for an icon.
-- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job). The theme is **one** class, `AppThemeValues` (`ui/theme/AppThemeValues.kt`), behind **one** composition local, `LocalAppTheme`, read as `AppTheme.current`: it holds **groups**: the colours (`AppTheme.current.colors.border`, class `AppColors` in `ui/theme/AppColors.kt`), **named for their use, never for a Material slot**, and the typefaces (`AppTheme.current.typefaces.body`, class `AppTypefaces`, named for their use), only, as the convention says
+- **Never read `MaterialTheme`** (the `no-material-theme` rule of the `conventions` job). The theme is **one** class, `AppThemeValues` (`ui/theme/AppThemeValues.kt`), behind **one** composition local, `LocalAppTheme`, read as `AppTheme.current`: it holds **groups**: the colours (`AppTheme.current.colors.border`, nested class `AppThemeValues.Colors`), **named for their use, never for a Material slot**, and the typefaces (`AppTheme.current.typefaces.body`, nested class `AppThemeValues.Typefaces`, named for their use), only, as the convention says
   (`docs/app-conventions.md` in `LukeNeedham/ci-workflows`): **no text-style scale and no shapes in the theme**. Each `Text` sets its own `TextStyle` (font family from the theme, size, line height, weight inline) and each shape is a `RoundedCornerShape(...)` where it is used.
   `AppTheme { }` in `ui/theme/AppTheme.kt` is the one place that sets Material up, for its own components (the line is `@Suppress("NoMaterialTheme")`).
 - **Test steps**: the `testing` of a PR's `pr.json` (steps for a manual tester) is shown on the PR page as a checklist (`TestStepsSection`, `GeneratedDescription.testSteps`). A tick is remembered on the device
@@ -79,4 +79,4 @@
   Tapping an item expands or collapses it to its full text (read from the repo); *Edit* there opens an editor whose *Save* commits the new text to the
   item's file (with the sha it was read at, so a change made meanwhile is refused).
 - **Style guide**: `docs/style-guide.md`. Buttons and status controls are always a border and a translucent fill in a colour of
-  `AppColors` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.
+  `AppThemeValues.Colors` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.

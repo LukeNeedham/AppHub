@@ -108,7 +108,7 @@ import com.lukeneedham.apphub.domain.formatTimestamp
 import com.lukeneedham.apphub.domain.repoIconUrl
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lukeneedham.apphub.ui.theme.AppColors
+import com.lukeneedham.apphub.ui.theme.AppThemeValues
 import com.lukeneedham.apphub.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -863,13 +863,13 @@ private val OpenPreviewAction = Trailing.Action(R.drawable.ic_open, "Open the pr
 private val OpenProductionAction = Trailing.Action(R.drawable.ic_open, "Open the production website", ActionKind.OpenPreview)
 
 /** The pill of a website's card, in the place of the main build of an app: its production deployment (docs/status-colors.md). */
-internal fun productionControl(colors: AppColors): Control = Control("Production", colors.action, OpenProductionAction)
+internal fun productionControl(colors: AppThemeValues.Colors): Control = Control("Production", colors.action, OpenProductionAction)
 
 /**
  * The pill of a website's PR, which has no APK: its preview instead (docs/status-colors.md). Null when the PR is not a website's,
  * or the CI has not commented on it yet.
  */
-private fun websiteControl(website: WebsitePreview?, colors: AppColors): Control? = when (website) {
+private fun websiteControl(website: WebsitePreview?, colors: AppThemeValues.Colors): Control? = when (website) {
     null -> null
     is WebsitePreview.Ready -> Control("Preview", colors.action, OpenPreviewAction)
     is WebsitePreview.NeedsLogin -> Control("Login needed", colors.failed, OpenPreviewAction)
@@ -940,7 +940,7 @@ private fun transferControl(
     installed: Boolean,
     hasApk: Boolean,
     isStale: Boolean,
-    colors: AppColors,
+    colors: AppThemeValues.Colors,
 ): Control =
     when (download) {
         is DownloadState.Downloading -> {
