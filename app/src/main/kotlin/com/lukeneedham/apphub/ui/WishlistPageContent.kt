@@ -85,8 +85,11 @@ internal fun WishlistPageContent(
             onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
+            // The new item form is pinned below the list, so Save and Discard stay just above the keyboard
+            // and the list shrinks and scrolls above them
+            Column(modifier = Modifier.fillMaxSize().imePadding()) {
             Column(
-                modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(repo.substringAfter('/'), style = MaterialTheme.typography.titleMedium)
@@ -155,7 +158,11 @@ internal fun WishlistPageContent(
                         }
                     }
                 }
-                NewItemForm(state.draft, onDraftTextChange, onSave, onDiscard)
+            }
+            NewItemForm(
+                state.draft, onDraftTextChange, onSave, onDiscard,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            )
             }
         }
     }
@@ -215,14 +222,16 @@ private fun NewItemForm(
     onTextChange: (String) -> Unit,
     onSave: () -> Unit,
     onDiscard: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = draft.text,
             onValueChange = onTextChange,
             label = { Text("New wishlist item") },
             modifier = Modifier.fillMaxWidth(),
-            minLines = 4,
+            minLines = 2,
+            maxLines = 5,
             enabled = !draft.isSaving,
         )
         if (draft.error != null) {
