@@ -57,4 +57,4 @@ data class AppThemeValues(
     )
 }
 
-internal val LocalAppTheme = staticCompositionLocalOf { LightAppThemeValues }
+internal val LocalAppTheme = staticCompositionLocalOf { appThemeValues(dark = false) }
