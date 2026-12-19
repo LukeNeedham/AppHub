@@ -13,7 +13,9 @@ import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.PullRequestState
 import com.lukeneedham.apphub.domain.RateLimitException
+import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.statusFor
+import com.lukeneedham.apphub.domain.testStepItems
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -33,6 +35,7 @@ class PullRequestViewModel(
     private val tracker: InstallTracker,
     private val merger: MergeSource,
     private val ciSource: CiStatusSource,
+    private val progress: TestProgress,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -151,6 +154,14 @@ class PullRequestViewModel(
         pullRequest?.let(downloads::install)
     }
 
+    /** Ticks or unticks [step], one of the testing steps of the PR: remembered by its exact text. */
+    fun setStepDone(step: String, done: Boolean) {
+        val pr = pullRequest ?: return
+        if (step !in pr.testSteps) return
+        progress.setDone(repo, number, step, done)
+        publish()
+    }
+
     fun open() {
         pullRequest?.let(downloads::open)
     }
@@ -167,6 +178,7 @@ class PullRequestViewModel(
             merged = merged || pr?.state == PullRequestState.Merged,
             closed = pr?.state == PullRequestState.Closed,
             ci = ci,
+            testSteps = pr?.let { testStepItems(it.testSteps, progress.doneSteps(repo, number)) }.orEmpty(),
         )
     }
 

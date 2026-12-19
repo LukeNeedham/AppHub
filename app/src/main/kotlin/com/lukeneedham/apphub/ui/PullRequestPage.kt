@@ -57,6 +57,7 @@ fun PullRequestPage(
         onInstall = viewModel::install,
         onOpen = viewModel::open,
         onMerge = viewModel::merge,
+        onTestStepChecked = viewModel::setStepDone,
         onBack = onBack,
     )
 }

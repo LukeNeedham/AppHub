@@ -8,6 +8,7 @@ import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RateLimitException
+import com.lukeneedham.apphub.domain.TestStepItem
 import com.lukeneedham.apphub.domain.statusFor
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
@@ -34,4 +35,6 @@ data class PullRequestUiState(
     val merged: Boolean = false,
     /** The PR was closed without being merged. */
     val closed: Boolean = false,
+    /** The testing steps of the PR, each with whether the tester ticked it. */
+    val testSteps: List<TestStepItem> = emptyList(),
 )

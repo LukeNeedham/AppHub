@@ -126,4 +126,40 @@ class GeneratedDescriptionTest {
         assertEquals(WebsitePreview.NotReady("pending"), GeneratedDescription.website(site("""{"state":"not-ready","url":null,"vercel":"pending"}""")))
         assertNull(GeneratedDescription.website(description()))
     }
+
+    private fun withTesting(data: String) = description() + """
+
+        <!-- testing -->
+        ### 🧪 How to test
+
+        1. Open the app.
+        2. Tap the circle.
+
+        <!-- testing-data: $data -->
+        <!-- /testing -->
+    """.trimIndent()
+
+    @Test
+    fun theTestStepsAreTheHiddenListOfTheTestingBlock() {
+        assertEquals(
+            listOf("Open the app.", "Tap the circle."),
+            GeneratedDescription.testSteps(withTesting("""["Open the app.","Tap the circle."]""")),
+        )
+    }
+
+    @Test
+    fun blankAndRepeatedTestStepsAreLeftOutAndTheRestIsTrimmed() {
+        assertEquals(
+            listOf("Open the app.", "Tap the circle."),
+            GeneratedDescription.testSteps(withTesting("""[" Open the app. ","","Tap the circle.","Open the app."]""")),
+        )
+    }
+
+    @Test
+    fun aDescriptionWithoutATestingBlockOrWithBadDataHasNoTestSteps() {
+        assertTrue(GeneratedDescription.testSteps(description()).isEmpty())
+        assertTrue(GeneratedDescription.testSteps(withTesting("not json")).isEmpty())
+        assertTrue(GeneratedDescription.testSteps(withTesting("""{"a":1}""")).isEmpty())
+        assertTrue(GeneratedDescription.testSteps(null).isEmpty())
+    }
 }

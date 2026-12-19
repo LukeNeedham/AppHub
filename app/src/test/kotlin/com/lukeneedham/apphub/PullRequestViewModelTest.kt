@@ -15,6 +15,8 @@ import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.PullRequestState
+import com.lukeneedham.apphub.domain.TestProgress
+import com.lukeneedham.apphub.domain.testStepKey
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -49,7 +51,7 @@ class PullRequestViewModelTest {
 
     private val repo = "LukeNeedham/FlagTutor"
 
-    private fun pr(number: Int) = PullRequest(
+    private fun pr(number: Int, testSteps: List<String> = emptyList()) = PullRequest(
         repo = repo,
         number = number,
         title = "PR $number",
@@ -59,6 +61,7 @@ class PullRequestViewModelTest {
         apk = ApkBuild.Succeeded("https://github.com/$repo/releases/download/b-$number/app-debug.apk", "abc1234"),
         webUrl = null,
         description = "About PR $number",
+        testSteps = testSteps,
     )
 
     private class FakeSource(
@@ -71,6 +74,15 @@ class PullRequestViewModelTest {
         override fun cached() = saved
         val markedMerged = mutableListOf<String>()
         override fun markMerged(repo: String, number: Int) { markedMerged += "$repo#$number" }
+    }
+
+    private class FakeProgress : TestProgress {
+        val done = mutableMapOf<String, MutableSet<String>>()
+        override fun doneSteps(repo: String, number: Int): Set<String> = done["$repo#$number"].orEmpty().toSet()
+        override fun setDone(repo: String, number: Int, step: String, done: Boolean) {
+            val keys = this.done.getOrPut("$repo#$number") { mutableSetOf() }
+            if (done) keys += testStepKey(step) else keys -= testStepKey(step)
+        }
     }
 
     private class FakeDownloader : ApkDownloader {
@@ -119,10 +131,11 @@ class PullRequestViewModelTest {
         installer: ApkInstaller = FakeInstaller(),
         merger: MergeSource = FakeMerger(),
         ci: CiStatusSource = FakeCi(CiStatus.Passed),
+        progress: TestProgress = FakeProgress(),
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress)
     }
 
     @Test
@@ -233,5 +246,47 @@ class PullRequestViewModelTest {
         advanceUntilIdle()
 
         assertEquals(CiStatus.Failed(listOf("android / build")), viewModel.uiState.value.ci)
+    }
+
+    @Test
+    fun aTickedTestStepStaysTickedWhileItsTextIsTheSame() = runTest(dispatcher) {
+        val progress = FakeProgress()
+        val source = FakeSource(listOf(pr(2, listOf("Open the app", "Tap the circle"))))
+        val viewModel = viewModel(2, source, progress = progress)
+        advanceUntilIdle()
+        assertEquals(listOf(false, false), viewModel.uiState.value.testSteps.map { it.done })
+
+        viewModel.setStepDone("Tap the circle", true)
+        assertEquals(listOf(false, true), viewModel.uiState.value.testSteps.map { it.done })
+
+        // The PR is updated: the second step is the same, the first is new, and the order changed
+        source.prs = listOf(pr(2, listOf("Tap the circle", "Open the app, then wait")))
+        viewModel.refresh()
+        advanceUntilIdle()
+        val steps = viewModel.uiState.value.testSteps
+        assertEquals(listOf("Tap the circle", "Open the app, then wait"), steps.map { it.text })
+        assertEquals(listOf(true, false), steps.map { it.done })
+    }
+
+    @Test
+    fun aTestStepThatIsNotOfThePullRequestCannotBeTicked() = runTest(dispatcher) {
+        val progress = FakeProgress()
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2, listOf("Open the app")))), progress = progress)
+        advanceUntilIdle()
+
+        viewModel.setStepDone("Something else", true)
+
+        assertTrue(progress.done.isEmpty())
+    }
+
+    @Test
+    fun aTestStepCanBeUnticked() = runTest(dispatcher) {
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2, listOf("Open the app")))))
+        advanceUntilIdle()
+
+        viewModel.setStepDone("Open the app", true)
+        viewModel.setStepDone("Open the app", false)
+
+        assertEquals(listOf(false), viewModel.uiState.value.testSteps.map { it.done })
     }
 }

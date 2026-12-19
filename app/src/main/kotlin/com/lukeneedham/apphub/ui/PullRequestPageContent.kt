@@ -78,6 +78,7 @@ internal fun PullRequestPageContent(
     onInstall: () -> Unit,
     onOpen: () -> Unit,
     onMerge: () -> Unit,
+    onTestStepChecked: (step: String, done: Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val background = AppTheme.current.background
@@ -207,6 +208,11 @@ internal fun PullRequestPageContent(
                     Text(state.mergeError, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.failed)
                 }
 
+                if (state.testSteps.isNotEmpty()) {
+                    HorizontalDivider(color = AppTheme.current.border)
+                    TestStepsSection(state.testSteps, onTestStepChecked)
+                }
+
                 if (pr.previewChanges.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.current.border)
                     PreviewChangesSection(pr.previewChanges)
@@ -245,6 +251,7 @@ private fun Preview() {
             onInstall = {},
             onOpen = {},
             onMerge = {},
+            onTestStepChecked = { _, _ -> },
             onBack = {},
         )
     }
