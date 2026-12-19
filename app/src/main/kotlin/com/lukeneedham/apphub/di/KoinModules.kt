@@ -26,6 +26,7 @@ import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.GITHUB_OWNER
 import com.lukeneedham.apphub.domain.InstallTracker
+import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.NewAppSource
