@@ -52,12 +52,6 @@ private val AppTypography = base.copy(
     labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 )
 
-/** Only the colours differ between light and dark: the typefaces are built once, here. */
-internal fun appThemeValues(dark: Boolean) = AppThemeValues(
-    colors = if (dark) DarkColors else LightColors,
-    typefaces = AppThemeValues.Typefaces(body = FontFamily.Default),
-)
-
 object AppTheme {
     val current: AppThemeValues
         @Composable
@@ -67,7 +61,11 @@ object AppTheme {
 
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val values = appThemeValues(darkTheme)
+    // Only the colours differ between light and dark: the typefaces are built once, here
+    val values = AppThemeValues(
+        colors = if (darkTheme) DarkColors else LightColors,
+        typefaces = AppThemeValues.Typefaces(body = FontFamily.Default),
+    )
     CompositionLocalProvider(LocalAppTheme provides values) {
         // The one place Material is set up: its components (buttons, sheets, ripples) read this scheme and these shapes and styles. The app's own code never reads them.
         @Suppress("NoMaterialTheme")

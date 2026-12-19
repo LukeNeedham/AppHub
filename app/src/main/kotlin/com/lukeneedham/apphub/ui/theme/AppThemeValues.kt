@@ -57,4 +57,4 @@ data class AppThemeValues(
     )
 }
 
-internal val LocalAppTheme = staticCompositionLocalOf { appThemeValues(dark = false) }
+internal val LocalAppTheme = staticCompositionLocalOf<AppThemeValues> { error("No AppTheme provided") }
