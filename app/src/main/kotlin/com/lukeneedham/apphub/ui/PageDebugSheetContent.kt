@@ -43,7 +43,7 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
         Text(
             "Copy the page name into a prompt to say which page to change.",
             style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-            color = AppTheme.current.textSecondary,
+            color = AppTheme.current.colors.textSecondary,
         )
         DebugRow("Page", info.page, onCopy)
         DebugRow("Content", info.content, onCopy)
@@ -56,7 +56,7 @@ internal fun PageDebugSheetContent(info: PageDebugInfo, onCopy: (String) -> Unit
 private fun DebugRow(label: String, value: String, onCopy: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary)
+            Text(label, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
             Text(value, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
         }
         IconButton(onClick = { onCopy(value) }) {

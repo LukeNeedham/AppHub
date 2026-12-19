@@ -67,15 +67,15 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "View ${change.title} large", onClick = { onOpen(1) }),
         shape = RoundedCornerShape(16.dp),
-        color = AppTheme.current.card,
-        border = BorderStroke(1.dp, AppTheme.current.border),
+        color = AppTheme.current.colors.card,
+        border = BorderStroke(1.dp, AppTheme.current.colors.border),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(change.title, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp), maxLines = 1)
                     change.subtitle?.let {
-                        Text(it, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary, maxLines = 1)
+                        Text(it, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary, maxLines = 1)
                     }
                 }
                 KindChip(change.kind)
@@ -91,7 +91,7 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
 @Composable
 private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.fillMaxSize(), color = AppTheme.current.background) {
+        Surface(modifier = Modifier.fillMaxSize(), color = AppTheme.current.colors.background) {
             val pagerState = rememberPagerState(initialPage = initialPage) { 2 }
             Column(
                 Modifier.fillMaxSize().systemBarsPadding().padding(vertical = 16.dp),
@@ -119,7 +119,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                             )
                         } else {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("None", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary)
+                                Text("None", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
                             }
                         }
                     }
@@ -130,7 +130,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     repeat(2) { i ->
-                        val color = if (pagerState.currentPage == i) AppTheme.current.accent else AppTheme.current.border
+                        val color = if (pagerState.currentPage == i) AppTheme.current.colors.accent else AppTheme.current.colors.border
                         Box(Modifier.padding(4.dp).size(8.dp).clip(CircleShape).background(color))
                     }
                 }
@@ -143,7 +143,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
 @Composable
 private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(caption, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary)
+        Text(caption, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
         val shape = RoundedCornerShape(8.dp)
         if (url != null) {
             AsyncImage(
@@ -153,16 +153,16 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
                     .fillMaxWidth()
                     .heightIn(min = 80.dp)
                     .clip(shape)
-                    .background(AppTheme.current.background),
+                    .background(AppTheme.current.colors.background),
                 contentScale = ContentScale.FillWidth,
             )
         } else {
             // Takes the height left by the row, which the other side's image sets, so both sides are as tall
             Box(
-                Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).clip(shape).background(AppTheme.current.background),
+                Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).clip(shape).background(AppTheme.current.colors.background),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("None", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.textSecondary)
+                Text("None", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
             }
         }
     }
@@ -171,9 +171,9 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
 @Composable
 private fun KindChip(kind: PreviewChangeKind) {
     val (text, color) = when (kind) {
-        PreviewChangeKind.New -> "New" to AppTheme.current.installed
-        PreviewChangeKind.Modified -> "Modified" to AppTheme.current.stale
-        PreviewChangeKind.Removed -> "Removed" to AppTheme.current.failed
+        PreviewChangeKind.New -> "New" to AppTheme.current.colors.installed
+        PreviewChangeKind.Modified -> "Modified" to AppTheme.current.colors.stale
+        PreviewChangeKind.Removed -> "Removed" to AppTheme.current.colors.failed
     }
     Text(
         text,

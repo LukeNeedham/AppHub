@@ -50,7 +50,7 @@ internal fun AllWishlistsPageContent(
     onOpenWishlist: (repo: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val background = AppTheme.current.background
+    val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     Scaffold(
@@ -98,7 +98,7 @@ internal fun AllWishlistsPageContent(
                             Text(
                                 app.repo.substringAfter('/').take(1).uppercase(),
                                 style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
-                                color = AppTheme.current.textSecondary,
+                                color = AppTheme.current.colors.textSecondary,
                             )
                             AsyncImage(
                                 model = freshIconRequest(app.repo),

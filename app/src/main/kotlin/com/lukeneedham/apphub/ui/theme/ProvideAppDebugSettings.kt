@@ -10,7 +10,7 @@ import com.lukeneedham.common.ui.ProvideDebugSettings
  */
 @Composable
 fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
-    val colors = AppTheme.current
+    val colors = AppTheme.current.colors
     ProvideDebugSettings(
         theme = DebugTheme(
             background = colors.background,

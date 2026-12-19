@@ -14,8 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The scheme Material components (buttons, text fields, sheets, ripples) read; the app's own code reads [AppThemeValues]. */
-private fun AppThemeValues.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+/** The scheme Material components (buttons, text fields, sheets, ripples) read; the app's own code reads [AppColors]. */
+private fun AppColors.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
     primary = accent,
     onPrimary = onAccent,
     background = background,
@@ -65,7 +65,7 @@ fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable ()
         // The one place Material is set up: its components (buttons, sheets, ripples) read this scheme and these shapes and styles. The app's own code never reads them.
         @Suppress("NoMaterialTheme")
         androidx.compose.material3.MaterialTheme(
-            colorScheme = values.toMaterial(darkTheme),
+            colorScheme = values.colors.toMaterial(darkTheme),
             shapes = AppShapes,
             typography = AppTypography,
             content = content,

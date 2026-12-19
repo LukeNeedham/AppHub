@@ -1,6 +1,6 @@
 # Style guide
 
-How controls look in AppHub. The colours are in `ui/theme/AppThemeValues.kt`; what each one means is in `docs/status-colors.md`.
+How controls look in AppHub. The colours are in `ui/theme/AppColors.kt`; what each one means is in `docs/status-colors.md`.
 
 ## Buttons and status controls: a border and a translucent fill, never a solid block
 

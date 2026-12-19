@@ -63,7 +63,7 @@ internal fun WishlistPageContent(
     onBack: () -> Unit,
 ) {
     state.deleting?.let { deleting -> DeleteItemDialog(deleting, onConfirmDelete, onCancelDelete) }
-    val background = AppTheme.current.background
+    val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     Scaffold(
@@ -151,7 +151,7 @@ internal fun WishlistPageContent(
                                     item.fileName in state.reading -> Text("Loading…", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                                     else -> Text(
                                         state.readErrors[item.fileName] ?: "Could not read the item",
-                                        color = AppTheme.current.failed,
+                                        color = AppTheme.current.colors.failed,
                                         style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                                     )
                                 }
@@ -182,7 +182,7 @@ private fun DeleteItemDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("This removes ${deleting.fileName} from the wishlist of the repo.")
                 if (deleting.error != null) {
-                    Text(deleting.error, color = AppTheme.current.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+                    Text(deleting.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                 }
             }
         },
@@ -208,7 +208,7 @@ private fun EditItemForm(
             enabled = !edit.isSaving,
         )
         if (edit.error != null) {
-            Text(edit.error, color = AppTheme.current.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+            Text(edit.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") }
@@ -236,7 +236,7 @@ private fun NewItemForm(
             enabled = !draft.isSaving,
         )
         if (draft.error != null) {
-            Text(draft.error, color = AppTheme.current.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+            Text(draft.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Save") }

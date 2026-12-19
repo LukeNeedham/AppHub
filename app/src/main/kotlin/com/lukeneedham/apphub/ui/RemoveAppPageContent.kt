@@ -41,7 +41,7 @@ internal fun RemoveAppPageContent(
     onBack: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
-    val background = AppTheme.current.background
+    val background = AppTheme.current.colors.background
     Scaffold(
         containerColor = background,
         topBar = {
@@ -81,11 +81,11 @@ internal fun RemoveAppPageContent(
                 Text(
                     "A GitHub token with the Actions permission is needed to start it. Add one in Settings.",
                     style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.textSecondary,
+                    color = AppTheme.current.colors.textSecondary,
                 )
                 OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
             }
-            Text(repoStateText(state.repoState), style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.textSecondary)
+            Text(repoStateText(state.repoState), style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
             OutlinedButton(
                 onClick = onCleanUp,
                 enabled = state.canCleanUp,
@@ -101,7 +101,7 @@ internal fun RemoveAppPageContent(
                 TextButton(onClick = { uriHandler.openUri(REMOVE_APP_RUNS_URL) }) { Text("Watch the run") }
             }
             if (state.error != null) {
-                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.failed)
+                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
             }
         }
     }
