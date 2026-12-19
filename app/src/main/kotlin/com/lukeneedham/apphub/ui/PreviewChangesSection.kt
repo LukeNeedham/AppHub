@@ -20,7 +20,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,8 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
@@ -51,7 +52,7 @@ internal fun PreviewChangesSection(changes: List<PreviewChange>, modifier: Modif
     var open by rememberSaveable { mutableStateOf<Int?>(null) }
     var openPage by rememberSaveable { mutableStateOf(1) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Preview changes", style = MaterialTheme.typography.titleMedium)
+        Text("Preview changes", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         changes.forEachIndexed { index, change ->
             PreviewChangeCard(change, onOpen = { page -> openPage = page; open = index })
         }
@@ -66,15 +67,15 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "View ${change.title} large", onClick = { onOpen(1) }),
         shape = RoundedCornerShape(16.dp),
-        color = AppTheme.colors.card,
-        border = BorderStroke(1.dp, AppTheme.colors.border),
+        color = AppTheme.current.colors.card,
+        border = BorderStroke(1.dp, AppTheme.current.colors.border),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(change.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(change.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp), maxLines = 1)
                     change.subtitle?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = AppTheme.colors.textSecondary, maxLines = 1)
+                        Text(it, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary, maxLines = 1)
                     }
                 }
                 KindChip(change.kind)
@@ -90,14 +91,14 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
 @Composable
 private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.fillMaxSize(), color = AppTheme.colors.background) {
+        Surface(modifier = Modifier.fillMaxSize(), color = AppTheme.current.colors.background) {
             val pagerState = rememberPagerState(initialPage = initialPage) { 2 }
             Column(
                 Modifier.fillMaxSize().systemBarsPadding().padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(change.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(change.name, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), modifier = Modifier.weight(1f))
                     KindChip(change.kind)
                 }
                 HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
@@ -108,7 +109,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(title, style = MaterialTheme.typography.titleLarge)
+                        Text(title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold))
                         if (url != null) {
                             AsyncImage(
                                 model = url,
@@ -118,7 +119,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                             )
                         } else {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("None", style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.textSecondary)
+                                Text("None", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
                             }
                         }
                     }
@@ -129,7 +130,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     repeat(2) { i ->
-                        val color = if (pagerState.currentPage == i) MaterialTheme.colorScheme.primary else AppTheme.colors.border
+                        val color = if (pagerState.currentPage == i) AppTheme.current.colors.accent else AppTheme.current.colors.border
                         Box(Modifier.padding(4.dp).size(8.dp).clip(CircleShape).background(color))
                     }
                 }
@@ -142,7 +143,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
 @Composable
 private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(caption, style = MaterialTheme.typography.labelSmall, color = AppTheme.colors.textSecondary)
+        Text(caption, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
         val shape = RoundedCornerShape(8.dp)
         if (url != null) {
             AsyncImage(
@@ -152,16 +153,16 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
                     .fillMaxWidth()
                     .heightIn(min = 80.dp)
                     .clip(shape)
-                    .background(AppTheme.colors.background),
+                    .background(AppTheme.current.colors.background),
                 contentScale = ContentScale.FillWidth,
             )
         } else {
             // Takes the height left by the row, which the other side's image sets, so both sides are as tall
             Box(
-                Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).clip(shape).background(AppTheme.colors.background),
+                Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).clip(shape).background(AppTheme.current.colors.background),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("None", style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.textSecondary)
+                Text("None", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
             }
         }
     }
@@ -170,9 +171,9 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
 @Composable
 private fun KindChip(kind: PreviewChangeKind) {
     val (text, color) = when (kind) {
-        PreviewChangeKind.New -> "New" to AppTheme.colors.installed
-        PreviewChangeKind.Modified -> "Modified" to AppTheme.colors.stale
-        PreviewChangeKind.Removed -> "Removed" to AppTheme.colors.failed
+        PreviewChangeKind.New -> "New" to AppTheme.current.colors.installed
+        PreviewChangeKind.Modified -> "Modified" to AppTheme.current.colors.stale
+        PreviewChangeKind.Removed -> "Removed" to AppTheme.current.colors.failed
     }
     Text(
         text,
@@ -180,7 +181,7 @@ private fun KindChip(kind: PreviewChangeKind) {
             .clip(RoundedCornerShape(8.dp))
             .background(color.copy(alpha = 0.15f))
             .padding(horizontal = 8.dp, vertical = 3.dp),
-        style = MaterialTheme.typography.labelMedium,
+        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
         color = color,
         fontWeight = FontWeight.SemiBold,
     )

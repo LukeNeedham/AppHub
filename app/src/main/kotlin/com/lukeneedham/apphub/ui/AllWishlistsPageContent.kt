@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,9 +29,11 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.WishlistItem
 import com.lukeneedham.apphub.domain.claudeSessionUrl
@@ -49,7 +50,7 @@ internal fun AllWishlistsPageContent(
     onOpenWishlist: (repo: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val background = AppTheme.colors.background
+    val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     Scaffold(
@@ -96,8 +97,8 @@ internal fun AllWishlistsPageContent(
                         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 app.repo.substringAfter('/').take(1).uppercase(),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = AppTheme.colors.textSecondary,
+                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+                                color = AppTheme.current.colors.textSecondary,
                             )
                             AsyncImage(
                                 model = freshIconRequest(app.repo),
@@ -105,7 +106,7 @@ internal fun AllWishlistsPageContent(
                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
                             )
                         }
-                        Text(app.repo.substringAfter('/'), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(app.repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), fontWeight = FontWeight.Bold)
                     }
                     app.items.forEach { item ->
                         val key = wishlistKey(app.repo, item)
@@ -123,7 +124,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     item.title,
                                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
                                 )
                                 CircleIconButton(
                                     icon = R.drawable.ic_claude,
@@ -141,7 +142,7 @@ internal fun AllWishlistsPageContent(
                                 Text(
                                     state.texts[key] ?: "Loading…",
                                     modifier = Modifier.padding(start = 32.dp, top = 8.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                                 )
                             }
                         }

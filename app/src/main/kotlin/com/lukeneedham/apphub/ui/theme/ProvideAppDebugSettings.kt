@@ -1,8 +1,6 @@
 package com.lukeneedham.apphub.ui.theme
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.font.FontFamily
 import com.lukeneedham.common.ui.DebugTheme
 import com.lukeneedham.common.ui.ProvideDebugSettings
 
@@ -12,7 +10,7 @@ import com.lukeneedham.common.ui.ProvideDebugSettings
  */
 @Composable
 fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
-    val colors = AppTheme.colors
+    val colors = AppTheme.current.colors
     ProvideDebugSettings(
         theme = DebugTheme(
             background = colors.background,
@@ -24,7 +22,7 @@ fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
             outline = colors.border,
             error = colors.failed,
             warning = colors.stale,
-            fontFamily = MaterialTheme.typography.bodyMedium.fontFamily ?: FontFamily.Default,
+            fontFamily = AppTheme.current.typefaces.body,
         ),
         content = content,
     )

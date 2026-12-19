@@ -13,8 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.TestStepItem
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
@@ -29,12 +32,13 @@ internal fun TestStepsSection(
     modifier: Modifier = Modifier,
 ) {
     if (steps.isEmpty()) return
-    val colors = AppTheme.colors
+    val colors = AppTheme.current.colors
+    val font = AppTheme.current.typefaces.body
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("How to test", style = AppTheme.typography.titleMedium)
+        Text("How to test", style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         Text(
             "${steps.count { it.done }} of ${steps.size} done",
-            style = AppTheme.typography.labelMedium,
+            style = TextStyle(fontFamily = font, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
             color = colors.textSecondary,
         )
         steps.forEach { step ->
@@ -56,7 +60,7 @@ internal fun TestStepsSection(
                 )
                 Text(
                     step.text,
-                    style = AppTheme.typography.bodyMedium,
+                    style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                     color = if (step.done) colors.textSecondary else colors.textPrimary,
                     modifier = Modifier.padding(top = 12.dp, end = 4.dp),
                 )

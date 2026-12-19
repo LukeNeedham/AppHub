@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -81,7 +81,7 @@ internal fun PullRequestPageContent(
     onTestStepChecked: (step: String, done: Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
-    val background = AppTheme.colors.background
+    val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     var confirmingMerge by remember { mutableStateOf(false) }
     if (confirmingMerge) {
@@ -129,8 +129,8 @@ internal fun PullRequestPageContent(
                             state.isLoading -> "Loading…"
                             else -> "Could not find this pull request."
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.textSecondary,
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                        color = AppTheme.current.colors.textSecondary,
                     )
                     OutlinedButton(onClick = { uriHandler.openUri("https://github.com/$repo/pull/$number") }) { Text("Open on GitHub") }
                     return@Column
@@ -138,11 +138,11 @@ internal fun PullRequestPageContent(
 
                 val pr = item.pr
 
-                Text(pr.title, style = MaterialTheme.typography.headlineSmall)
+                Text(pr.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp))
                 Text(
                     "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp),
+                    color = AppTheme.current.colors.textSecondary,
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -179,18 +179,18 @@ internal fun PullRequestPageContent(
                 (item.download as? DownloadState.Failed)?.let { failed ->
                     Text(
                         "Download failed: ${failed.message}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AppTheme.colors.failed,
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+                        color = AppTheme.current.colors.failed,
                     )
                 }
 
                 if (state.merged) {
-                    StatusBar(AppTheme.colors.installed, onClick = null) {
+                    StatusBar(AppTheme.current.colors.installed, onClick = null) {
                         Icon(painterResource(R.drawable.ic_pull_request), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
                         Text("Merged")
                     }
                 } else if (state.closed) {
-                    StatusBar(AppTheme.colors.idle, onClick = null) {
+                    StatusBar(AppTheme.current.colors.idle, onClick = null) {
                         Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
                         Text("Closed")
                     }
@@ -205,30 +205,30 @@ internal fun PullRequestPageContent(
                     )
                 }
                 if (state.mergeError != null) {
-                    Text(state.mergeError, style = MaterialTheme.typography.labelMedium, color = AppTheme.colors.failed)
+                    Text(state.mergeError, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.failed)
                 }
 
                 if (state.testSteps.isNotEmpty()) {
-                    HorizontalDivider(color = AppTheme.colors.border)
+                    HorizontalDivider(color = AppTheme.current.colors.border)
                     TestStepsSection(state.testSteps, onTestStepChecked)
                 }
 
                 if (pr.previewChanges.isNotEmpty()) {
-                    HorizontalDivider(color = AppTheme.colors.border)
+                    HorizontalDivider(color = AppTheme.current.colors.border)
                     PreviewChangesSection(pr.previewChanges)
                 }
 
-                HorizontalDivider(color = AppTheme.colors.border)
-                Text("Description", style = MaterialTheme.typography.titleMedium)
+                HorizontalDivider(color = AppTheme.current.colors.border)
+                Text("Description", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 if (pr.description != null) {
                     SelectionContainer(Modifier.fillMaxWidth()) {
-                        Text(pr.description, style = MaterialTheme.typography.bodyMedium)
+                        Text(pr.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
                     }
                 } else {
                     Text(
                         "No description",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.colors.textSecondary,
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                        color = AppTheme.current.colors.textSecondary,
                     )
                 }
             }
@@ -263,7 +263,7 @@ private fun Preview() {
  */
 @Composable
 private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -> Unit, onOpenChecks: () -> Unit, onRefresh: () -> Unit) {
-    val colors = AppTheme.colors
+    val colors = AppTheme.current.colors
     when (val ci = state.ci) {
         CiStatus.Passed -> when {
             state.isMerging -> StatusBar(colors.installed, onClick = null) {
@@ -314,7 +314,7 @@ private fun StatusBar(color: Color, onClick: (() -> Unit)?, content: @Composable
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides tone) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
+                ProvideTextStyle(TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp).copy(fontWeight = FontWeight.SemiBold)) { content(tone) }
             }
         }
     }

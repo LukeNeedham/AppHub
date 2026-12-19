@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -19,7 +20,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -36,10 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.NewAppProgress
 import com.lukeneedham.apphub.domain.NewAppStack
@@ -71,7 +73,7 @@ internal fun NewAppPageContent(
         FormCard(state, onNameChange, onStackChange, onPrivateChange, onCreate)
         state.progress?.let { ProgressCard(it, state.stack, onDismissResult) }
         if (state.error != null) {
-            Text(state.error, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.failed)
+            Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
         }
     }
 }
@@ -79,12 +81,12 @@ internal fun NewAppPageContent(
 @Composable
 private fun NeedsToken(onOpenSettings: () -> Unit) {
     NewAppCard {
-        Text("A GitHub token is needed", style = MaterialTheme.typography.titleMedium)
+        Text("A GitHub token is needed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         Text(
             "Creating a project starts a workflow of the ci-workflows repo, which needs a token with the Actions permission " +
                 "(read and write). Add one in Settings.",
-            style = MaterialTheme.typography.bodySmall,
-            color = AppTheme.colors.textSecondary,
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+            color = AppTheme.current.colors.textSecondary,
         )
         OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
     }
@@ -95,7 +97,7 @@ private fun NeedsCreationToken(onOpenSettings: () -> Unit) {
     NewAppCard {
         Text(
             "You need to set up the create new app token first.",
-            style = MaterialTheme.typography.bodyMedium,
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
         )
         OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
     }
@@ -125,15 +127,15 @@ private fun FormCard(
                 if (state.name.isNotEmpty() && hint != null) Text(hint)
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(16.dp),
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Private repository", style = MaterialTheme.typography.bodyMedium)
+                Text("Private repository", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
                 Text(
                     "AppHub lists public repos, so a private project does not show here.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    color = AppTheme.current.colors.textSecondary,
                 )
             }
             Switch(checked = state.isPrivate, onCheckedChange = onPrivateChange, enabled = !state.inProgress)
@@ -146,7 +148,7 @@ private fun FormCard(
 @Composable
 private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange: (NewAppStack) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Built with", style = MaterialTheme.typography.labelLarge, color = AppTheme.colors.textSecondary)
+        Text("Built with", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp), color = AppTheme.current.colors.textSecondary)
         NewAppStack.entries.forEach { stack ->
             Row(
                 Modifier
@@ -161,8 +163,8 @@ private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange:
             ) {
                 RadioButton(selected = stack == selected, onClick = null, enabled = enabled)
                 Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
-                    Text(stack.title, style = MaterialTheme.typography.bodyMedium)
-                    Text(stack.description, style = MaterialTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
+                    Text(stack.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+                    Text(stack.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
                 }
             }
         }
@@ -182,11 +184,11 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = { uriHandler.openUri(progress.runUrl) }) { Text("Watch the run") }
             }
             is NewAppProgress.Done -> {
-                Text("Created ${progress.repo}", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.installed)
+                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.installed)
                 Text(
                     doneText(progress.repo, stack),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    color = AppTheme.current.colors.textSecondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { uriHandler.openUri(repoUrl(progress.repo)) }, shape = CircleShape) { Text("Open repo") }
@@ -201,12 +203,12 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = onDismissResult) { Text("Create another") }
             }
             is NewAppProgress.Failed -> {
-                Text("The run failed", style = MaterialTheme.typography.titleMedium, color = AppTheme.colors.failed)
+                Text("The run failed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.failed)
                 Text(
                     "Its log says what stopped. The steps can be repeated: a repo that exists is carried on with by a new run " +
                         "of the workflow with \"resume\" on, from the Actions tab.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AppTheme.colors.textSecondary,
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    color = AppTheme.current.colors.textSecondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { uriHandler.openUri(progress.runUrl) }, shape = CircleShape) { Text("Open the run") }
@@ -231,17 +233,17 @@ private fun doneText(repo: String, stack: NewAppStack?): String {
 @Composable
 private fun Working(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppTheme.colors.building)
-        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppTheme.current.colors.building)
+        Text(text, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp), fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
 private fun NewAppCard(content: @Composable () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = AppTheme.colors.card,
-        border = BorderStroke(1.dp, AppTheme.colors.border),
+        shape = RoundedCornerShape(24.dp),
+        color = AppTheme.current.colors.card,
+        border = BorderStroke(1.dp, AppTheme.current.colors.border),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }

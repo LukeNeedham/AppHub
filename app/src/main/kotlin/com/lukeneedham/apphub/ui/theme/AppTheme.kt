@@ -2,7 +2,6 @@ package com.lukeneedham.apphub.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -11,12 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The scheme Material components (buttons, text fields, sheets, ripples) read; the app's own code reads [AppColors]. */
-private fun AppColors.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+/** The scheme Material components (buttons, text fields, sheets, ripples) read; the app's own code reads [AppThemeValues.Colors]. */
+private fun AppThemeValues.Colors.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
     primary = accent,
     onPrimary = onAccent,
     background = background,
@@ -53,26 +53,24 @@ private val AppTypography = base.copy(
 )
 
 object AppTheme {
-    val colors: AppColors
+    val current: AppThemeValues
         @Composable
         @ReadOnlyComposable
-        get() = LocalAppColors.current
-
-    /** The text styles of the app. New code reads them here, never from `MaterialTheme` (the skill, Own `AppTheme`). */
-    val typography: Typography
-        @Composable
-        @ReadOnlyComposable
-        // The one place that reads the Material typography, until the pages are moved off it
-        @Suppress("NoMaterialTheme")
-        get() = MaterialTheme.typography
+        get() = LocalAppTheme.current
 }
 
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (darkTheme) DarkAppColors else LightAppColors
-    CompositionLocalProvider(LocalAppColors provides colors) {
-        MaterialTheme(
-            colorScheme = colors.toMaterial(darkTheme),
+    // Only the colours differ between light and dark: the typefaces are built once, here
+    val values = AppThemeValues(
+        colors = if (darkTheme) DarkColors else LightColors,
+        typefaces = AppThemeValues.Typefaces(body = FontFamily.Default),
+    )
+    CompositionLocalProvider(LocalAppTheme provides values) {
+        // The one place Material is set up: its components (buttons, sheets, ripples) read this scheme and these shapes and styles. The app's own code never reads them.
+        @Suppress("NoMaterialTheme")
+        androidx.compose.material3.MaterialTheme(
+            colorScheme = values.colors.toMaterial(darkTheme),
             shapes = AppShapes,
             typography = AppTypography,
             content = content,
