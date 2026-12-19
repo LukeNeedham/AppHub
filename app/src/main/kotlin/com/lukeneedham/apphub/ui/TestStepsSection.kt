@@ -33,7 +33,7 @@ internal fun TestStepsSection(
 ) {
     if (steps.isEmpty()) return
     val colors = AppTheme.current.colors
-    val font = AppTheme.current.fontFamily
+    val font = AppTheme.current.typefaces.body
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("How to test", style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         Text(

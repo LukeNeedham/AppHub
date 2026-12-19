@@ -73,7 +73,7 @@ internal fun NewAppPageContent(
         FormCard(state, onNameChange, onStackChange, onPrivateChange, onCreate)
         state.progress?.let { ProgressCard(it, state.stack, onDismissResult) }
         if (state.error != null) {
-            Text(state.error, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
+            Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
         }
     }
 }
@@ -81,11 +81,11 @@ internal fun NewAppPageContent(
 @Composable
 private fun NeedsToken(onOpenSettings: () -> Unit) {
     NewAppCard {
-        Text("A GitHub token is needed", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+        Text("A GitHub token is needed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         Text(
             "Creating a project starts a workflow of the ci-workflows repo, which needs a token with the Actions permission " +
                 "(read and write). Add one in Settings.",
-            style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
             color = AppTheme.current.colors.textSecondary,
         )
         OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
@@ -97,7 +97,7 @@ private fun NeedsCreationToken(onOpenSettings: () -> Unit) {
     NewAppCard {
         Text(
             "You need to set up the create new app token first.",
-            style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
         )
         OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
     }
@@ -131,10 +131,10 @@ private fun FormCard(
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Private repository", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+                Text("Private repository", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
                 Text(
                     "AppHub lists public repos, so a private project does not show here.",
-                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                     color = AppTheme.current.colors.textSecondary,
                 )
             }
@@ -148,7 +148,7 @@ private fun FormCard(
 @Composable
 private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange: (NewAppStack) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Built with", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp), color = AppTheme.current.colors.textSecondary)
+        Text("Built with", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp), color = AppTheme.current.colors.textSecondary)
         NewAppStack.entries.forEach { stack ->
             Row(
                 Modifier
@@ -163,8 +163,8 @@ private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange:
             ) {
                 RadioButton(selected = stack == selected, onClick = null, enabled = enabled)
                 Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
-                    Text(stack.title, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
-                    Text(stack.description, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
+                    Text(stack.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+                    Text(stack.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
                 }
             }
         }
@@ -184,10 +184,10 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = { uriHandler.openUri(progress.runUrl) }) { Text("Watch the run") }
             }
             is NewAppProgress.Done -> {
-                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.installed)
+                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.installed)
                 Text(
                     doneText(progress.repo, stack),
-                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                     color = AppTheme.current.colors.textSecondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -203,11 +203,11 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = onDismissResult) { Text("Create another") }
             }
             is NewAppProgress.Failed -> {
-                Text("The run failed", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.failed)
+                Text("The run failed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.failed)
                 Text(
                     "Its log says what stopped. The steps can be repeated: a repo that exists is carried on with by a new run " +
                         "of the workflow with \"resume\" on, from the Actions tab.",
-                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                     color = AppTheme.current.colors.textSecondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -234,7 +234,7 @@ private fun doneText(repo: String, stack: NewAppStack?): String {
 private fun Working(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppTheme.current.colors.building)
-        Text(text, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp), fontWeight = FontWeight.Medium)
+        Text(text, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp), fontWeight = FontWeight.Medium)
     }
 }
 

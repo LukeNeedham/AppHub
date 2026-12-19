@@ -160,7 +160,7 @@ internal fun HomePageContent(
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
             Text(
                 repo.substringAfter('/'),
-                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
             Row(
@@ -343,7 +343,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                                 Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.current.colors.textSecondary)
                             } else {
                                 // The initial shows for repos without an icon, and under the icon while it loads
-                                Text(name.take(1).uppercase(), style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.textSecondary)
+                                Text(name.take(1).uppercase(), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.textSecondary)
                                 AsyncImage(
                                     model = freshIconRequest(repo),
                                     contentDescription = null,
@@ -365,7 +365,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                         ) {
                             Text(
                                 count.toString(),
-                                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
                                 color = Color.Black,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -387,7 +387,7 @@ internal fun ErrorCard(message: String, onRetry: () -> Unit) {
         color = AppTheme.current.colors.failed.copy(alpha = 0.12f),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(message, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+            Text(message, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
             TextButton(onClick = onRetry, contentPadding = PaddingValues(0.dp)) { Text("Try again") }
         }
     }
@@ -427,7 +427,7 @@ internal fun RepoCard(
                 Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                     Text(
                         section.repo.substringAfter('/').take(1).uppercase(),
-                        style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
                         color = AppTheme.current.colors.textSecondary,
                     )
                     AsyncImage(
@@ -440,7 +440,7 @@ internal fun RepoCard(
                 Column(Modifier.weight(1f)) {
                     Text(
                         section.repo.substringAfter('/'),
-                        style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -493,7 +493,7 @@ internal fun RepoCard(
                         ) {
                             Text(
                                 if (section.mainBuild != null) "Main" else "Production",
-                                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                                 fontWeight = FontWeight.Medium,
                                 color = AppTheme.current.colors.textSecondary,
                             )
@@ -535,7 +535,7 @@ internal fun RepoCard(
             if (section.pullRequests.isEmpty()) {
                 Text(
                     "No open pull requests",
-                    style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                     color = AppTheme.current.colors.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -574,10 +574,10 @@ private fun PullRequestRow(
                 .padding(top = 14.dp, bottom = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(pr.title, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(pr.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
-                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
                 color = AppTheme.current.colors.textSecondary,
             )
         }
@@ -614,7 +614,7 @@ private fun PullRequestRow(
         (item.download as? DownloadState.Failed)?.let { failed ->
             Text(
                 "Download failed: ${failed.message}",
-                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
                 color = AppTheme.current.colors.failed,
             )
         }
@@ -631,7 +631,7 @@ private fun MainBuildErrors(item: MainBuildItem) {
     ) {
         Text(
             "Download failed: ${downloadFailed.message}",
-            style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
             color = AppTheme.current.colors.failed,
         )
     }
@@ -692,7 +692,7 @@ private fun PillLines(
     val descriptionSize = 11.sp
     val description = progressText ?: apk?.builtAtMillis?.let { ageText(it, rememberNowMillis(it)) }
     val statusSize = 13.sp
-    val statusStyle = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp).copy(fontSize = statusSize, lineHeight = statusSize * 1.25f)
+    val statusStyle = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp).copy(fontSize = statusSize, lineHeight = statusSize * 1.25f)
     val statusText = @Composable { text: String ->
         Text(text, style = statusStyle, color = statusColor, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -703,7 +703,7 @@ private fun PillLines(
             statusText(if (alone) Blank else status)
             Text(
                 description ?: Blank,
-                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp).copy(fontSize = descriptionSize, lineHeight = descriptionSize * 1.25f),
+                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp).copy(fontSize = descriptionSize, lineHeight = descriptionSize * 1.25f),
                 color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -734,8 +734,8 @@ private fun PillSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(status, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
-            description?.let { Text(it, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)) }
+            Text(status, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+            description?.let { Text(it, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)) }
             apk?.builtAtMillis?.let { millis ->
                 SheetRow("Built", ageText(millis, rememberNowMillis(millis)))
             }
@@ -755,7 +755,7 @@ private fun PillSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(painterResource(action.icon), contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(action.description, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
+                    Text(action.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
                 }
             }
         }
@@ -765,8 +765,8 @@ private fun PillSheet(
 @Composable
 private fun SheetRow(label: String, value: String) {
     Column {
-        Text(label, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
-        Text(value, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
+        Text(label, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
+        Text(value, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
     }
 }
 
@@ -836,7 +836,7 @@ private fun Pill(text: String, color: Color) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(text, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = color, fontWeight = FontWeight.SemiBold)
+        Text(text, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = color, fontWeight = FontWeight.SemiBold)
     }
 }
 

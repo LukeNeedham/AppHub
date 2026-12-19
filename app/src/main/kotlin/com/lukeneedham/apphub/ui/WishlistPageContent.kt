@@ -93,7 +93,7 @@ internal fun WishlistPageContent(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+                Text(repo.substringAfter('/'), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 if (state.error != null) {
                     ErrorCard(state.error, onRetry = onRefresh)
                 }
@@ -115,7 +115,7 @@ internal fun WishlistPageContent(
                             Text(
                                 item.title,
                                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
+                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
                             )
                             CircleIconButton(
                                 icon = R.drawable.ic_claude,
@@ -136,7 +136,7 @@ internal fun WishlistPageContent(
                                 when {
                                     edit != null -> EditItemForm(edit, onEditTextChange, onSaveEdit, onCancelEdit)
                                     text != null -> {
-                                        Text(text, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+                                        Text(text, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             OutlinedButton(onClick = { onStartEdit(item) }) {
                                                 Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -148,11 +148,11 @@ internal fun WishlistPageContent(
                                             }
                                         }
                                     }
-                                    item.fileName in state.reading -> Text("Loading…", style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+                                    item.fileName in state.reading -> Text("Loading…", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                                     else -> Text(
                                         state.readErrors[item.fileName] ?: "Could not read the item",
                                         color = AppTheme.current.colors.failed,
-                                        style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+                                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                                     )
                                 }
                             }
@@ -182,7 +182,7 @@ private fun DeleteItemDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("This removes ${deleting.fileName} from the wishlist of the repo.")
                 if (deleting.error != null) {
-                    Text(deleting.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+                    Text(deleting.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
                 }
             }
         },
@@ -208,7 +208,7 @@ private fun EditItemForm(
             enabled = !edit.isSaving,
         )
         if (edit.error != null) {
-            Text(edit.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+            Text(edit.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = edit.canSave) { Text(if (edit.isSaving) "Saving" else "Save") }
@@ -236,7 +236,7 @@ private fun NewItemForm(
             enabled = !draft.isSaving,
         )
         if (draft.error != null) {
-            Text(draft.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.fontFamily, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
+            Text(draft.error, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSave, enabled = draft.canSave) { Text(if (draft.isSaving) "Saving" else "Save") }
