@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.CiStatus
 import androidx.compose.material3.ExperimentalMaterial3Api
