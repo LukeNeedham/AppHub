@@ -73,7 +73,7 @@ internal fun NewAppPageContent(
         FormCard(state, onNameChange, onStackChange, onPrivateChange, onCreate)
         state.progress?.let { ProgressCard(it, state.stack, onDismissResult) }
         if (state.error != null) {
-            Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
+            Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.status.failed)
         }
     }
 }
@@ -86,7 +86,7 @@ private fun NeedsToken(onOpenSettings: () -> Unit) {
             "Creating a project starts a workflow of the ci-workflows repo, which needs a token with the Actions permission " +
                 "(read and write). Add one in Settings.",
             style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-            color = AppTheme.current.colors.textSecondary,
+            color = AppTheme.current.colors.text.secondary,
         )
         OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
     }
@@ -135,7 +135,7 @@ private fun FormCard(
                 Text(
                     "AppHub lists public repos, so a private project does not show here.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
             }
             Switch(checked = state.isPrivate, onCheckedChange = onPrivateChange, enabled = !state.inProgress)
@@ -148,7 +148,7 @@ private fun FormCard(
 @Composable
 private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange: (NewAppStack) -> Unit) {
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Built with", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp), color = AppTheme.current.colors.textSecondary)
+        Text("Built with", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp), color = AppTheme.current.colors.text.secondary)
         NewAppStack.entries.forEach { stack ->
             Row(
                 Modifier
@@ -164,7 +164,7 @@ private fun StackPicker(selected: NewAppStack?, enabled: Boolean, onStackChange:
                 RadioButton(selected = stack == selected, onClick = null, enabled = enabled)
                 Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
                     Text(stack.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
-                    Text(stack.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
+                    Text(stack.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.text.secondary)
                 }
             }
         }
@@ -184,11 +184,11 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = { uriHandler.openUri(progress.runUrl) }) { Text("Watch the run") }
             }
             is NewAppProgress.Done -> {
-                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.installed)
+                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.status.installed)
                 Text(
                     doneText(progress.repo, stack),
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { uriHandler.openUri(repoUrl(progress.repo)) }, shape = CircleShape) { Text("Open repo") }
@@ -203,12 +203,12 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                 TextButton(onClick = onDismissResult) { Text("Create another") }
             }
             is NewAppProgress.Failed -> {
-                Text("The run failed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.failed)
+                Text("The run failed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.status.failed)
                 Text(
                     "Its log says what stopped. The steps can be repeated: a repo that exists is carried on with by a new run " +
                         "of the workflow with \"resume\" on, from the Actions tab.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { uriHandler.openUri(progress.runUrl) }, shape = CircleShape) { Text("Open the run") }
@@ -233,7 +233,7 @@ private fun doneText(repo: String, stack: NewAppStack?): String {
 @Composable
 private fun Working(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppTheme.current.colors.building)
+        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AppTheme.current.colors.status.building)
         Text(text, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp), fontWeight = FontWeight.Medium)
     }
 }

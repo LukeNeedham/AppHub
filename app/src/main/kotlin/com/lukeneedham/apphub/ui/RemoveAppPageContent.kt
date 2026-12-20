@@ -81,11 +81,11 @@ internal fun RemoveAppPageContent(
                 Text(
                     "A GitHub token with the Actions permission is needed to start it. Add one in Settings.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
                 OutlinedButton(onClick = onOpenSettings, shape = CircleShape) { Text("Open Settings") }
             }
-            Text(repoStateText(state.repoState), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
+            Text(repoStateText(state.repoState), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.text.secondary)
             OutlinedButton(
                 onClick = onCleanUp,
                 enabled = state.canCleanUp,
@@ -101,7 +101,7 @@ internal fun RemoveAppPageContent(
                 TextButton(onClick = { uriHandler.openUri(REMOVE_APP_RUNS_URL) }) { Text("Watch the run") }
             }
             if (state.error != null) {
-                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
+                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.status.failed)
             }
         }
     }

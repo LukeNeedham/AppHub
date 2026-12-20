@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj234TYYkr7pnEE7WPzK",
+  "description": "Groups the colours of the app theme that belong together, as the Theme convention of ci-workflows asks (`docs/app-conventions.md`, *Theme*, see ci-workflows PR #118): as soon as two colours share a name prefix or are used for the same component, they are a nested group. Only names and nesting change, no value does.\n\n- `textPrimary` and `textSecondary` are `text.primary` and `text.secondary`; `accent` and `onAccent` are `accent.background` and `accent.text`; `building`, `installed`, `stale`, `failed` and `idle` are `status.building`, `status.installed`, `status.stale`, `status.failed` and `status.idle`. `background`, `card`, `border` and `action` stay flat.\n- The groups are nested classes of `AppThemeValues.Colors` (`Text`, `Accent`, `Status`), built in `LightColors.kt` and `DarkColors.kt`. `ProvideAppDebugSettings` and every page read the new names.\n\nThe look should not change. The Kotlin was not compiled here, so the build on CI is the test.",
+  "testing": [
+    "Open the home page and a pull request page and check that the background, cards, text and borders look as before, in light and in dark.",
+    "Check the status colours of a build in progress, an installed app, a stale build and a failed build.",
+    "Check the accent colour of the main buttons and their text.",
+    "Open the debug pages and check that their colours still match the app."
+  ]
+}

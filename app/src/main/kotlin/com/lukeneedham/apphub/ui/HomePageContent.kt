@@ -174,8 +174,8 @@ internal fun HomePageContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = AppTheme.current.colors.failed)
-                Text("Delete repo", color = AppTheme.current.colors.failed)
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = AppTheme.current.colors.status.failed)
+                Text("Delete repo", color = AppTheme.current.colors.status.failed)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -340,10 +340,10 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             if (isNew) {
-                                Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.current.colors.textSecondary)
+                                Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = AppTheme.current.colors.text.secondary)
                             } else {
                                 // The initial shows for repos without an icon, and under the icon while it loads
-                                Text(name.take(1).uppercase(), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.textSecondary)
+                                Text(name.take(1).uppercase(), style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.text.secondary)
                                 AsyncImage(
                                     model = freshIconRequest(repo),
                                     contentDescription = null,
@@ -384,10 +384,10 @@ private const val NewAppKey = "+new"
 internal fun ErrorCard(message: String, onRetry: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = AppTheme.current.colors.failed.copy(alpha = 0.12f),
+        color = AppTheme.current.colors.status.failed.copy(alpha = 0.12f),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(message, color = AppTheme.current.colors.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+            Text(message, color = AppTheme.current.colors.status.failed, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
             TextButton(onClick = onRetry, contentPadding = PaddingValues(0.dp)) { Text("Try again") }
         }
     }
@@ -428,7 +428,7 @@ internal fun RepoCard(
                     Text(
                         section.repo.substringAfter('/').take(1).uppercase(),
                         style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
-                        color = AppTheme.current.colors.textSecondary,
+                        color = AppTheme.current.colors.text.secondary,
                     )
                     AsyncImage(
                         model = freshIconRequest(section.repo),
@@ -448,9 +448,9 @@ internal fun RepoCard(
                 Pill(
                     text = section.pullRequests.size.toString(),
                     color = if (section.pullRequests.isEmpty()) {
-                        AppTheme.current.colors.textSecondary
+                        AppTheme.current.colors.text.secondary
                     } else {
-                        AppTheme.current.colors.accent
+                        AppTheme.current.colors.accent.background
                     },
                 )
                 Spacer(Modifier.width(4.dp))
@@ -495,7 +495,7 @@ internal fun RepoCard(
                                 if (section.mainBuild != null) "Main" else "Production",
                                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                                 fontWeight = FontWeight.Medium,
-                                color = AppTheme.current.colors.textSecondary,
+                                color = AppTheme.current.colors.text.secondary,
                             )
                             Spacer(Modifier.weight(1f))
                             section.mainBuild?.let { item ->
@@ -536,7 +536,7 @@ internal fun RepoCard(
                 Text(
                     "No open pull requests",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
                 )
@@ -578,7 +578,7 @@ private fun PullRequestRow(
             Text(
                 "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-                color = AppTheme.current.colors.textSecondary,
+                color = AppTheme.current.colors.text.secondary,
             )
         }
 
@@ -615,7 +615,7 @@ private fun PullRequestRow(
             Text(
                 "Download failed: ${failed.message}",
                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-                color = AppTheme.current.colors.failed,
+                color = AppTheme.current.colors.status.failed,
             )
         }
     }
@@ -632,7 +632,7 @@ private fun MainBuildErrors(item: MainBuildItem) {
         Text(
             "Download failed: ${downloadFailed.message}",
             style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-            color = AppTheme.current.colors.failed,
+            color = AppTheme.current.colors.status.failed,
         )
     }
 }
@@ -765,7 +765,7 @@ private fun PillSheet(
 @Composable
 private fun SheetRow(label: String, value: String) {
     Column {
-        Text(label, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.textSecondary)
+        Text(label, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.text.secondary)
         Text(value, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium))
     }
 }
@@ -819,7 +819,7 @@ internal fun CircleIconButton(icon: Int, description: String, onClick: () -> Uni
                 painterResource(icon),
                 contentDescription = description,
                 modifier = Modifier.size(20.dp),
-                tint = AppTheme.current.colors.textPrimary,
+                tint = AppTheme.current.colors.text.primary,
             )
         }
     }
@@ -872,8 +872,8 @@ internal fun productionControl(colors: AppThemeValues.Colors): Control = Control
 private fun websiteControl(website: WebsitePreview?, colors: AppThemeValues.Colors): Control? = when (website) {
     null -> null
     is WebsitePreview.Ready -> Control("Preview", colors.action, OpenPreviewAction)
-    is WebsitePreview.NeedsLogin -> Control("Login needed", colors.failed, OpenPreviewAction)
-    is WebsitePreview.NotReady -> Control("Building", colors.building)
+    is WebsitePreview.NeedsLogin -> Control("Login needed", colors.status.failed, OpenPreviewAction)
+    is WebsitePreview.NotReady -> Control("Building", colors.status.building)
 }
 
 internal sealed interface Trailing {
@@ -889,12 +889,12 @@ internal fun controlOf(item: PullRequestItem): Control {
     val colors = AppTheme.current.colors
     val installed = item.install == InstallStatus.Installed
     val build = when (item.pr.apk) {
-        null -> websiteControl(item.pr.website, colors) ?: Control("No build", colors.idle)
-        is ApkBuild.InProgress -> Control("Building", colors.building, if (item.pr.buildingRunUrl != null) OpenRunAction else null)
-        is ApkBuild.Failed -> Control("Build failed", colors.failed)
-        is ApkBuild.Cancelled -> Control("Cancelled", colors.idle)
+        null -> websiteControl(item.pr.website, colors) ?: Control("No build", colors.status.idle)
+        is ApkBuild.InProgress -> Control("Building", colors.status.building, if (item.pr.buildingRunUrl != null) OpenRunAction else null)
+        is ApkBuild.Failed -> Control("Build failed", colors.status.failed)
+        is ApkBuild.Cancelled -> Control("Cancelled", colors.status.idle)
         is ApkBuild.Succeeded -> when (item.install) {
-            InstallStatus.Installed -> Control("Installed", colors.installed)
+            InstallStatus.Installed -> Control("Installed", colors.status.installed)
             InstallStatus.DifferentBuild -> Control("Update ready", colors.action)
             InstallStatus.NotInstalled, InstallStatus.Unknown -> Control("Ready", colors.action)
         }
@@ -902,7 +902,7 @@ internal fun controlOf(item: PullRequestItem): Control {
     val target = item.pr.downloadableApk
     // The APK on offer lacks the latest commits, so what is on offer is the stale build, whatever the build says
     val isStale = target?.isStale == true
-    val offered = if (isStale) Control(STALE_BUILD, colors.stale) else build
+    val offered = if (isStale) Control(STALE_BUILD, colors.status.stale) else build
     val pr = item.pr
     val millis = pr.apkBuiltAtMillis
     val text = (pr.apk as? ApkBuild.Succeeded)?.builtAt
@@ -923,7 +923,7 @@ internal fun controlOf(item: MainBuildItem): Control {
     val colors = AppTheme.current.colors
     val installed = item.install == InstallStatus.Installed
     val build = when {
-        installed -> Control("Installed", colors.installed)
+        installed -> Control("Installed", colors.status.installed)
         item.install == InstallStatus.DifferentBuild -> Control("Update ready", colors.action)
         else -> Control("Ready", colors.action)
     }
@@ -946,7 +946,7 @@ private fun transferControl(
         is DownloadState.Downloading -> {
             val total = download.total
             val done = if (total != null) "${(download.bytes * 100 / total).toInt()}%" else "${megabytes(download.bytes)} MB"
-            Control("Downloading…", colors.building, Trailing.Progress(total?.let { download.bytes.toFloat() / it }), progressText = done)
+            Control("Downloading…", colors.status.building, Trailing.Progress(total?.let { download.bytes.toFloat() / it }), progressText = done)
         }
         is DownloadState.Downloaded -> when {
             installed -> build.copy(trailing = Trailing.Action(R.drawable.ic_open, "Open the app", ActionKind.Open))
@@ -957,7 +957,7 @@ private fun transferControl(
         }
         is DownloadState.Failed -> Control(
             "Download failed",
-            colors.failed,
+            colors.status.failed,
             if (hasApk) Trailing.Action(R.drawable.ic_refresh, "Download the APK again", ActionKind.Download) else null,
         )
         DownloadState.Idle -> when {

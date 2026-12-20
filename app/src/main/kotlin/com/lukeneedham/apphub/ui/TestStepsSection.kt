@@ -39,7 +39,7 @@ internal fun TestStepsSection(
         Text(
             "${steps.count { it.done }} of ${steps.size} done",
             style = TextStyle(fontFamily = font, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-            color = colors.textSecondary,
+            color = colors.text.secondary,
         )
         steps.forEach { step ->
             Row(
@@ -53,15 +53,15 @@ internal fun TestStepsSection(
                     checked = step.done,
                     onCheckedChange = null,
                     colors = CheckboxDefaults.colors(
-                        checkedColor = colors.installed,
-                        uncheckedColor = colors.textSecondary,
-                        checkmarkColor = colors.onAccent,
+                        checkedColor = colors.status.installed,
+                        uncheckedColor = colors.text.secondary,
+                        checkmarkColor = colors.accent.text,
                     ),
                 )
                 Text(
                     step.text,
                     style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                    color = if (step.done) colors.textSecondary else colors.textPrimary,
+                    color = if (step.done) colors.text.secondary else colors.text.primary,
                     modifier = Modifier.padding(top = 12.dp, end = 4.dp),
                 )
             }

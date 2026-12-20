@@ -110,11 +110,11 @@ private fun GithubCard(
                 Text(
                     "${it.remaining} of ${it.limit} requests left this hour",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
             }
             if (state.error != null) {
-                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.failed)
+                Text(state.error, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.status.failed)
             }
             OutlinedButton(onClick = onRemove, shape = CircleShape) { Text("Remove token") }
         } else {
@@ -125,7 +125,7 @@ private fun GithubCard(
                     "home page). For those the token needs the Actions permission (read and write); " +
                     "for the rate limit alone it needs no permissions.",
                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                color = AppTheme.current.colors.textSecondary,
+                color = AppTheme.current.colors.text.secondary,
             )
             TokenSteps()
             OutlinedTextField(
@@ -180,7 +180,7 @@ private fun RepoCreationTokenCard(
                     "Repository creation (write), or Administration (write) if that is not offered. A classic token with the " +
                     "scope repo works too. Set the longest expiration: after it, create a new token and replace this one.",
                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                color = AppTheme.current.colors.textSecondary,
+                color = AppTheme.current.colors.text.secondary,
             )
             OutlinedTextField(
                 value = state.repoCreationTokenInput,
@@ -216,7 +216,7 @@ private fun TokenSteps() {
             "Come back here, paste it in the field and tap \"Save token\".",
         ).forEachIndexed { index, step ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${index + 1}.", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.accent)
+                Text("${index + 1}.", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.accent.background)
                 Text(step, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), modifier = Modifier.weight(1f))
             }
         }
@@ -249,7 +249,7 @@ private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
                 Text(
                     "PRs with [auto-merge] in their title. When off, they are hidden from the home page.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
             }
             Switch(checked = checked, onCheckedChange = onCheckedChange)
@@ -268,13 +268,13 @@ private fun SettingsRow(title: String, subtitle: String, onClick: () -> Unit) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
-                Text(subtitle, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.textSecondary)
+                Text(subtitle, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp), color = AppTheme.current.colors.text.secondary)
             }
             Icon(
                 painterResource(R.drawable.ic_expand_more),
                 contentDescription = null,
                 modifier = Modifier.rotate(-90f),
-                tint = AppTheme.current.colors.textSecondary,
+                tint = AppTheme.current.colors.text.secondary,
             )
         }
     }

@@ -98,7 +98,7 @@ internal fun AllWishlistsPageContent(
                             Text(
                                 app.repo.substringAfter('/').take(1).uppercase(),
                                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp),
-                                color = AppTheme.current.colors.textSecondary,
+                                color = AppTheme.current.colors.text.secondary,
                             )
                             AsyncImage(
                                 model = freshIconRequest(app.repo),
