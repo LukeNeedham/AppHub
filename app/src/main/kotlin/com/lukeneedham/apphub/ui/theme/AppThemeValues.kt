@@ -26,25 +26,40 @@ data class AppThemeValues(
         val card: Color,
         /** Outlines of cards and buttons, and dividers. */
         val border: Color,
-        val textPrimary: Color,
-        val textSecondary: Color,
-        /** The brand colour (cardboard brown): highlights that are not an action, and filled buttons. */
-        val accent: Color,
-        /** Text and icons on the [accent]. */
-        val onAccent: Color,
+        val text: Text,
+        val accent: Accent,
         /** An APK is ready and you can act on it (Ready, Update ready). Purple. See docs/status-colors.md. */
         val action: Color,
-        /** Something is running. */
-        val building: Color,
-        /** Done. */
-        val installed: Color,
-        /** What is on offer is out of date. */
-        val stale: Color,
-        /** Broken, and error text. */
-        val failed: Color,
-        /** Nothing to do. */
-        val idle: Color,
-    )
+        val status: Status,
+    ) {
+        @Immutable
+        data class Text(
+            val primary: Color,
+            val secondary: Color,
+        )
+
+        @Immutable
+        data class Accent(
+            /** The brand colour (cardboard brown): highlights that are not an action, and filled buttons. */
+            val background: Color,
+            /** Text and icons on the [accent]. */
+            val text: Color,
+        )
+
+        @Immutable
+        data class Status(
+            /** Something is running. */
+            val building: Color,
+            /** Done. */
+            val installed: Color,
+            /** What is on offer is out of date. */
+            val stale: Color,
+            /** Broken, and error text. */
+            val failed: Color,
+            /** Nothing to do. */
+            val idle: Color,
+        )
+    }
 
     /**
      * Every typeface the app uses, read as `AppTheme.current.typefaces`. A typeface is named for what it is used for, without `font` or `family`

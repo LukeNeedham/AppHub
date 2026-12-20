@@ -17,13 +17,13 @@ import androidx.compose.ui.unit.sp
 
 /** The scheme Material components (buttons, text fields, sheets, ripples) read; the app's own code reads [AppThemeValues.Colors]. */
 private fun AppThemeValues.Colors.toMaterial(dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-    primary = accent,
-    onPrimary = onAccent,
+    primary = accent.background,
+    onPrimary = accent.text,
     background = background,
-    onBackground = textPrimary,
+    onBackground = text.primary,
     surface = background,
-    onSurface = textPrimary,
-    onSurfaceVariant = textSecondary,
+    onSurface = text.primary,
+    onSurfaceVariant = text.secondary,
     surfaceContainerLowest = card,
     surfaceContainerLow = card,
     surfaceContainer = card,
@@ -31,7 +31,7 @@ private fun AppThemeValues.Colors.toMaterial(dark: Boolean) = (if (dark) darkCol
     surfaceContainerHighest = card,
     outline = border,
     outlineVariant = border,
-    error = failed,
+    error = status.failed,
 )
 
 private val AppShapes = Shapes(

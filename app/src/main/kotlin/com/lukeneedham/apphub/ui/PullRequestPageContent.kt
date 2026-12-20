@@ -130,7 +130,7 @@ internal fun PullRequestPageContent(
                             else -> "Could not find this pull request."
                         },
                         style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                        color = AppTheme.current.colors.textSecondary,
+                        color = AppTheme.current.colors.text.secondary,
                     )
                     OutlinedButton(onClick = { uriHandler.openUri("https://github.com/$repo/pull/$number") }) { Text("Open on GitHub") }
                     return@Column
@@ -142,7 +142,7 @@ internal fun PullRequestPageContent(
                 Text(
                     "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp),
-                    color = AppTheme.current.colors.textSecondary,
+                    color = AppTheme.current.colors.text.secondary,
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,17 +180,17 @@ internal fun PullRequestPageContent(
                     Text(
                         "Download failed: ${failed.message}",
                         style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-                        color = AppTheme.current.colors.failed,
+                        color = AppTheme.current.colors.status.failed,
                     )
                 }
 
                 if (state.merged) {
-                    StatusBar(AppTheme.current.colors.installed, onClick = null) {
+                    StatusBar(AppTheme.current.colors.status.installed, onClick = null) {
                         Icon(painterResource(R.drawable.ic_pull_request), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
                         Text("Merged")
                     }
                 } else if (state.closed) {
-                    StatusBar(AppTheme.current.colors.idle, onClick = null) {
+                    StatusBar(AppTheme.current.colors.status.idle, onClick = null) {
                         Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
                         Text("Closed")
                     }
@@ -205,7 +205,7 @@ internal fun PullRequestPageContent(
                     )
                 }
                 if (state.mergeError != null) {
-                    Text(state.mergeError, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.failed)
+                    Text(state.mergeError, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.status.failed)
                 }
 
                 if (state.testSteps.isNotEmpty()) {
@@ -228,7 +228,7 @@ internal fun PullRequestPageContent(
                     Text(
                         "No description",
                         style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                        color = AppTheme.current.colors.textSecondary,
+                        color = AppTheme.current.colors.text.secondary,
                     )
                 }
             }
@@ -266,18 +266,18 @@ private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -
     val colors = AppTheme.current.colors
     when (val ci = state.ci) {
         CiStatus.Passed -> when {
-            state.isMerging -> StatusBar(colors.installed, onClick = null) {
+            state.isMerging -> StatusBar(colors.status.installed, onClick = null) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
                 Text("Merging")
             }
-            isDraft -> StatusBar(colors.idle, onClick = null) { Text("Draft") }
-            else -> StatusBar(colors.installed, onClick = onMerge) { Text("Merge") }
+            isDraft -> StatusBar(colors.status.idle, onClick = null) { Text("Draft") }
+            else -> StatusBar(colors.status.installed, onClick = onMerge) { Text("Merge") }
         }
-        CiStatus.Checking -> StatusBar(colors.building, onClick = onOpenChecks) {
+        CiStatus.Checking -> StatusBar(colors.status.building, onClick = onOpenChecks) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.5.dp, color = it)
             Text("CI")
         }
-        is CiStatus.Running -> StatusBar(colors.building, onClick = onOpenChecks) {
+        is CiStatus.Running -> StatusBar(colors.status.building, onClick = onOpenChecks) {
             CircularProgressIndicator(
                 progress = { if (ci.total == 0) 0f else ci.done.toFloat() / ci.total },
                 modifier = Modifier.size(16.dp),
@@ -286,11 +286,11 @@ private fun CiOrMerge(state: PullRequestUiState, isDraft: Boolean, onMerge: () -
             )
             Text("CI  ${ci.done}/${ci.total}")
         }
-        is CiStatus.Failed -> StatusBar(colors.failed, onClick = onOpenChecks) {
+        is CiStatus.Failed -> StatusBar(colors.status.failed, onClick = onOpenChecks) {
             Icon(painterResource(R.drawable.ic_close), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
             Text("CI  ${ci.names.size} failed")
         }
-        is CiStatus.Unknown -> StatusBar(colors.idle, onClick = onRefresh) {
+        is CiStatus.Unknown -> StatusBar(colors.status.idle, onClick = onRefresh) {
             Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, modifier = Modifier.size(18.dp), tint = it)
             Text("CI")
         }
