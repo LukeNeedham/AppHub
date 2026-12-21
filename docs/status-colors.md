@@ -34,7 +34,7 @@ Notes:
 
 ## A website's pill
 
-A website (the stack `next-js` of ci-workflows) has **no APK**, so its PR has no APK comment. Its pill shows the preview instead, from the
+A website (the stack `next-js` or `web-toy` of ci-workflows) has **no APK**, so its PR has no APK comment. Its pill shows the preview instead, from the
 comment of the CI with the header `web-preview-link` (`web_pr.yml` there; `CommentParser.parseWebsitePreview`, `WebsitePreview`). A PR with no APK comment
 and no such comment still reads "No build". An app's PR never takes these states: its APK comment decides.
 

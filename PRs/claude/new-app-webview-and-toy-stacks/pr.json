@@ -1,0 +1,12 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj22tbTgYqto7iWPnGNG",
+  "description": "New project now offers the two new stacks of ci-workflows (LukeNeedham/ci-workflows#123): **WebView wrapper** (`webview`, an Android app around one web page) and **Web toy** (`web-toy`, a disposable web app with only a Vercel preview).\n\n- `NewAppStack` has `Webview` and `WebToy`, with the ids of the `stack` options of `new_app.yml`, their repo descriptions as `new_app.py` words them, `hasAndroidPackage` true for a wrapper, and a new `isOnVercel` (website and toy).\n- The done card of a wrapper shows the package; a toy shows the Vercel hint and button like a website.\n- Tests for the ids, the dispatch inputs, the package and the descriptions.\n\nMerge this together with (or after) the ci-workflows PR: until its `new_app.yml` has the new options, a dispatch with the new ids is refused. The Kotlin was not compiled here, so the build on CI is the test.",
+  "testing": [
+    "Open New project: four stacks are listed (Kotlin Multiplatform, WebView wrapper, Next.js, Web toy), and none is chosen at first.",
+    "Choose WebView wrapper and type a name: the hint under the name shows the package com.lukeneedham.<name>.",
+    "Choose Web toy and type a name: no package hint is shown.",
+    "Create a throwaway Web toy: when the run is done the card mentions Vercel and has a Vercel button.",
+    "Create a throwaway WebView wrapper: when the run is done the card shows the package and has no Vercel button."
+  ]
+}
