@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj254iTss4CKxNc5UZJY",
+  "description": "The PR page now draws the description as Markdown, and the test checklist is tidied.\n\n- **Description:** headings, bold, italic, `code`, links, bullet and numbered lists, quotes, code blocks and rules are rendered (`MarkdownText`, parsed by the pure `Markdown` in `domain/`, unit-tested). Text is still selectable, and links open.\n- **Checklist:** the Material checkbox (48dp touch area, text pushed down by a fixed padding) is replaced by a 20dp box drawn in the status colours of the app, level with the first line of its step; the text wraps beside it instead of under it.",
+  "testing": [
+    "Open a PR whose description has a list, bold text and code: they are drawn as formatted text, with no asterisks or backticks showing.",
+    "Tap a link in a description: it opens in the browser.",
+    "Open a PR with test steps: each box sits level with the first line of its step, and a long step wraps beside the box, not under it.",
+    "Tap a step: its box is ticked, the count of steps done goes up, and the text turns grey."
+  ]
+}
