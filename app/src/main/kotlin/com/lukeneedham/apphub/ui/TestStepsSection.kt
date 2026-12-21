@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,24 +43,17 @@ internal fun TestStepsSection(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .toggleable(value = step.done, role = Role.Checkbox, onValueChange = { onStepChecked(step.text, it) }),
+                    .toggleable(value = step.done, role = Role.Checkbox, onValueChange = { onStepChecked(step.text, it) })
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                // The row is the control: the checkbox only draws the state
-                Checkbox(
-                    checked = step.done,
-                    onCheckedChange = null,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = colors.status.installed,
-                        uncheckedColor = colors.text.secondary,
-                        checkmarkColor = colors.accent.text,
-                    ),
-                )
+                // The row is the control: the box only draws the state, level with the first line of text
+                AppCheckbox(step.done, Modifier.padding(top = 1.dp, end = 12.dp))
                 Text(
                     step.text,
                     style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                     color = if (step.done) colors.text.secondary else colors.text.primary,
-                    modifier = Modifier.padding(top = 12.dp, end = 4.dp),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

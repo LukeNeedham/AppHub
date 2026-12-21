@@ -222,7 +222,7 @@ internal fun PullRequestPageContent(
                 Text("Description", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 if (pr.description != null) {
                     SelectionContainer(Modifier.fillMaxWidth()) {
-                        Text(pr.description, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+                        MarkdownText(pr.description, Modifier.fillMaxWidth())
                     }
                 } else {
                     Text(

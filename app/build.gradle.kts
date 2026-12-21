@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.okhttp)
     implementation(libs.coil.compose)
+    implementation(libs.markdown.renderer)
     implementation(libs.coil.network.okhttp)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
