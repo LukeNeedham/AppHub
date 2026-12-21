@@ -70,6 +70,6 @@ internal fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
 @Composable
 private fun Preview() {
     AppTheme {
-        MarkdownText(MarkdownMock.description.markdown)
+        MarkdownText(MarkdownMockData.description.markdown)
     }
 }

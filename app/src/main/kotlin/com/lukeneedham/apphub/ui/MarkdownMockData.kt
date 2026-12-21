@@ -1,10 +1,10 @@
 package com.lukeneedham.apphub.ui
 
 /** Mock Markdown for the previews of the composables that draw Markdown. */
-internal data class MarkdownMock(val markdown: String) {
+internal data class MarkdownMockData(val markdown: String) {
     companion object {
         /** A PR description with the common elements: a paragraph, bullets with bold, code and a link, numbers, a quote and a code block. */
-        val description = MarkdownMock(
+        val description = MarkdownMockData(
             """
             Search now notices when an app is installed, updated or removed.
 
