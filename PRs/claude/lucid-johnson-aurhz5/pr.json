@@ -1,0 +1,6 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23indtjh5QvjNYHNtL",
+  "description": "Removes the wishlist item about giving the old `PRs/claude/hopeful-noether-vfov3r/pr.json` a `type`. It is no longer needed: the PR it belongs to is merged, nothing reads the file, and the repo's own PR check now refuses any PR that changes another PR's `pr.json`, so the file cannot be fixed or deleted without breaking the rule the item was meant to satisfy.",
+  "testing": ["No app change: nothing to check in the app."]
+}
