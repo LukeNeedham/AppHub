@@ -197,7 +197,7 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
                     }
                 }
                 TextButton(onClick = { uriHandler.openUri(CLAUDE_APP_ACCESS_URL) }) { Text("Claude app access") }
-                if (stack == NewAppStack.NextJs) {
+                if (stack?.isOnVercel == true) {
                     TextButton(onClick = { uriHandler.openUri(VERCEL_NEW_PROJECT_URL) }) { Text("Vercel") }
                 }
                 TextButton(onClick = onDismissResult) { Text("Create another") }
@@ -223,10 +223,10 @@ private fun ProgressCard(progress: NewAppProgress, stack: NewAppStack?, onDismis
 private fun doneText(repo: String, stack: NewAppStack?): String {
     val claudeAccess = "Give the Claude GitHub App access to the repo, unless its installation covers all repositories, then start a session on it."
     return when (stack) {
-        NewAppStack.NextJs ->
+        NewAppStack.NextJs, NewAppStack.WebToy ->
             "The run's summary says whether the site was set up on Vercel. If it says that was skipped, connect the repo on Vercel " +
                 "and turn Deployment Protection off for previews. $claudeAccess"
-        NewAppStack.Kmp, null -> "The package is ${newAppPackage(repo.substringAfter('/'))}. $claudeAccess"
+        NewAppStack.Kmp, NewAppStack.Webview, null -> "The package is ${newAppPackage(repo.substringAfter('/'))}. $claudeAccess"
     }
 }
 
