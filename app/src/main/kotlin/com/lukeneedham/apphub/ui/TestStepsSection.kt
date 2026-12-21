@@ -1,30 +1,21 @@
 package com.lukeneedham.apphub.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.TestStepItem
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
@@ -57,19 +48,7 @@ internal fun TestStepsSection(
                 verticalAlignment = Alignment.Top,
             ) {
                 // The row is the control: the box only draws the state, level with the first line of text
-                val boxColor = if (step.done) colors.status.installed else colors.text.secondary
-                Box(
-                    Modifier
-                        .padding(top = 1.dp, end = 12.dp)
-                        .size(20.dp)
-                        .background(if (step.done) boxColor.copy(alpha = 0.2f) else Color.Transparent, RoundedCornerShape(4.dp))
-                        .border(2.dp, boxColor, RoundedCornerShape(4.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (step.done) {
-                        Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(14.dp), tint = boxColor)
-                    }
-                }
+                AppCheckbox(step.done, Modifier.padding(top = 1.dp, end = 12.dp))
                 Text(
                     step.text,
                     style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),

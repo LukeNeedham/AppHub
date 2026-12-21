@@ -70,22 +70,6 @@ internal fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
 @Composable
 private fun Preview() {
     AppTheme {
-        MarkdownText(
-            """
-            Search now notices when an app is installed, updated or removed.
-
-            - **The bug:** the list was loaded once, in `Bar`.
-            - The fix: see [the PR](https://github.com/LukeNeedham/Bar/pull/63).
-
-            1. First
-            2. Second *step*
-
-            > A quote
-
-            ```
-            val x = 1
-            ```
-            """.trimIndent(),
-        )
+        MarkdownText(MarkdownMock.description.markdown)
     }
 }
