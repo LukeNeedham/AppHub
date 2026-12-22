@@ -37,19 +37,8 @@ class InstallResultReceiver : BroadcastReceiver() {
                 Logger.i("Install finished", tag = "Install")
                 // The install finishes after AppHub may already be back on screen, so tell it now
                 GlobalContext.getOrNull()?.get<ApkDownloads>()?.onInstallFinished()
-                // An update of AppHub itself kills the app, and this broadcast reaches the new process: bring it back
-                if (intent.getStringExtra(PackageInstaller.EXTRA_PACKAGE_NAME) == context.packageName) restart(context)
             }
             else -> Logger.w("Install failed, status $status: $message", tag = "Install")
-        }
-    }
-
-    private fun restart(context: Context) {
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
-        try {
-            context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: Exception) {
-            Logger.e("Could not restart after updating itself", e, tag = "Install")
         }
     }
 }

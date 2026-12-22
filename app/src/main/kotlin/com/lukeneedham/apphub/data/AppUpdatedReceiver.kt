@@ -1,0 +1,30 @@
+package com.lukeneedham.apphub.data
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.lukeneedham.common.logger.Logger
+
+/**
+ * Called when this app has been replaced by an update (of itself, installed through AppHub), which killed it. The system does not deliver
+ * the result of that install to the app: the pending intent for it is cancelled with the old version. So the new version starts itself here, and
+ * posts [AppUpdatedNotification] in case the system does not let it start from the background.
+ */
+class AppUpdatedReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
+        Logger.i("AppHub was updated, starting it again", tag = "Install")
+        try {
+            context.startActivity(launch)
+        } catch (e: Exception) {
+            Logger.w("Could not start AppHub after its update", e, tag = "Install")
+        }
+        try {
+            AppUpdatedNotification.post(context, launch)
+        } catch (e: Exception) {
+            Logger.w("Could not post the update notification", e, tag = "Install")
+        }
+    }
+}
