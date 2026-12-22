@@ -299,6 +299,33 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun aProjectThatIsCreatedIsAnAppLikeAnyOtherEvenBeforeTheListHasIt() = runTest(dispatcher) {
+        val creations = NewAppCreations(
+            object : NewAppSource {
+                override fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean): Flow<NewAppProgress> =
+                    flowOf(NewAppProgress.Waiting, NewAppProgress.Done("LukeNeedham/LyricTutor", "run-url"))
+            },
+            CoroutineScope(dispatcher),
+        )
+        val source = FakeSource(emptyList(), repos = listOf("LukeNeedham/Other"))
+        val tracker = FakeTracker()
+        val downloader = FakeDownloader()
+        val viewModel = HomeViewModel(
+            source, downloader, ApkDownloads(downloader, FakeInstaller(), tracker, CoroutineScope(dispatcher)), tracker,
+            FakeTokenStore(), FakeMainBuilds(listOf(apk("abc1234"))), FakeDisplaySettings(), creations,
+        )
+        advanceUntilIdle()
+
+        creations.start("LyricTutor", NewAppStack.Kmp, false)
+        advanceUntilIdle()
+
+        val section = viewModel.uiState.value.repos.single { it.repo == "LukeNeedham/LyricTutor" }
+        assertNull(section.creation)
+        assertTrue(section.pullRequests.isEmpty())
+        assertEquals("abc1234", section.mainBuild!!.apk.commit)
+    }
+
+    @Test
     fun reposWithoutPullRequestsComeAfterThoseWithSome() = runTest(dispatcher) {
         val source = FakeSource(
             listOf(pr(1, repo = "LukeNeedham/Other")),

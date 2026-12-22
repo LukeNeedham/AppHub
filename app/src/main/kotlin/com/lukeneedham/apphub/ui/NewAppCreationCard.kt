@@ -27,17 +27,12 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.NewAppCreation
 import com.lukeneedham.apphub.domain.NewAppProgress
 import com.lukeneedham.apphub.domain.NewAppStack
-import com.lukeneedham.apphub.domain.newAppPackage
-import com.lukeneedham.apphub.domain.newClaudeSessionUrl
-import com.lukeneedham.apphub.domain.repoUrl
 import com.lukeneedham.apphub.ui.theme.AppTheme
-
-private const val CLAUDE_APP_ACCESS_URL = "https://github.com/apps/claude/installations/select_target"
-private const val VERCEL_NEW_PROJECT_URL = "https://vercel.com/new"
 
 /**
  * What the page of a project on Home shows while the project is being created, or when that failed: its steps, where it has got to,
- * the error with a button to try again, and, at the end, what is left to do. The repo may not exist yet.
+ * and the error with a button to try again. The repo may not exist yet. Once the project is created it is an app like any other, and
+ * this is no longer shown.
  */
 @Composable
 internal fun NewAppCreationCard(creation: NewAppCreation, onRetry: () -> Unit) {
@@ -101,24 +96,6 @@ private fun ProgressCard(creation: NewAppCreation, onRetry: () -> Unit) {
                     OutlinedButton(onClick = { uriHandler.openUri(progress.runUrl) }, shape = CircleShape) { Text("Open the run") }
                 }
             }
-            progress is NewAppProgress.Done -> {
-                Text("Created ${progress.repo}", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), color = AppTheme.current.colors.status.installed)
-                Text(
-                    doneText(progress.repo, creation.stack),
-                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-                    color = AppTheme.current.colors.text.secondary,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = { uriHandler.openUri(repoUrl(progress.repo)) }, shape = CircleShape) { Text("Open repo") }
-                    OutlinedButton(onClick = { uriHandler.openUri(newClaudeSessionUrl(progress.repo)) }, shape = CircleShape) {
-                        Text("Claude")
-                    }
-                }
-                TextButton(onClick = { uriHandler.openUri(CLAUDE_APP_ACCESS_URL) }) { Text("Claude app access") }
-                if (creation.stack.isOnVercel) {
-                    TextButton(onClick = { uriHandler.openUri(VERCEL_NEW_PROJECT_URL) }) { Text("Vercel") }
-                }
-            }
             else -> {
                 Working(
                     when (progress) {
@@ -133,17 +110,6 @@ private fun ProgressCard(creation: NewAppCreation, onRetry: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** What is left to do once [repo] is created, which depends on its [stack]. */
-private fun doneText(repo: String, stack: NewAppStack): String {
-    val claudeAccess = "Give the Claude GitHub App access to the repo, unless its installation covers all repositories, then start a session on it."
-    return when (stack) {
-        NewAppStack.NextJs, NewAppStack.WebToy ->
-            "The run's summary says whether the site was set up on Vercel. If it says that was skipped, connect the repo on Vercel " +
-                "and turn Deployment Protection off for previews. $claudeAccess"
-        NewAppStack.Kmp, NewAppStack.Webview -> "The package is ${newAppPackage(repo.substringAfter('/'))}. $claudeAccess"
     }
 }
 

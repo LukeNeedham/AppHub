@@ -225,7 +225,7 @@ class HomeViewModel(
         downloader.prune(files.toSet())
     }
 
-    private fun allRepos() = (pullRequests.map { it.repo } + repositories).distinct()
+    private fun allRepos() = (pullRequests.map { it.repo } + repositories + creations.all.value.filter { it.isDone }.map { it.repo }).distinct()
 
     private fun mainItem(repo: String): MainBuildItem? {
         val apk = mainApks[repo] ?: return null
@@ -273,12 +273,15 @@ class HomeViewModel(
         // Repos with no open pull requests come after the ones that have some
         val withNone = (repositories - withPullRequests.map { it.repo }.toSet())
             .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it]) }
-        // A project being created is shown until its repo is in the list: it may not exist yet
+        // A project being created, or that failed, has a page of its own until it is created: its repo may not exist yet. A created one is
+        // an app like any other, even before the list of apps has it
         val listed = (withPullRequests + withNone).map { it.repo.lowercase() }.toSet()
-        val creating = creations.all.value
-            .filter { it.repo.lowercase() !in listed }
+        val notListed = creations.all.value.filter { it.repo.lowercase() !in listed }
+        val creating = notListed.filterNot { it.isDone }
             .map { RepoSection(repo = it.repo, pullRequests = emptyList(), creation = it) }
-        val sections = withPullRequests + withNone + creating
+        val created = notListed.filter { it.isDone }
+            .map { RepoSection(repo = it.repo, pullRequests = emptyList(), mainBuild = mainItem(it.repo), productionUrl = productionUrls[it.repo]) }
+        val sections = withPullRequests + withNone + created + creating
         _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }
 
