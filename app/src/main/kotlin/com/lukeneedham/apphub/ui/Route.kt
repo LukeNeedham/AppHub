@@ -21,6 +21,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class PullRequest(val repo: String, val number: Int, val openedAt: Long = 0) : Route
 
+    /** The progress of the creation of the new project [name], which carries on whichever page is open. */
+    @Serializable
+    data class NewAppProgress(val name: String) : Route
+
     /** The wishlist of one app, by its repo `owner/name`: the Markdown files of its `wishlist/` directory. */
     @Serializable
     data class Wishlist(val repo: String) : Route

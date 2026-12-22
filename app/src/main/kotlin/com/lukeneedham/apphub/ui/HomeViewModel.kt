@@ -11,6 +11,8 @@ import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainBuildSource
+import com.lukeneedham.apphub.domain.NewAppCreation
+import com.lukeneedham.apphub.domain.NewAppCreations
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
@@ -52,6 +54,8 @@ data class RepoSection(
     val mainBuild: MainBuildItem? = null,
     /** The production deployment of a website; null for an app, or a website with no URL set. */
     val productionUrl: String? = null,
+    /** Set for a project that is being created (or failed to be): there may be no such repo yet, so it has nothing else. */
+    val creation: NewAppCreation? = null,
 ) {
     val url: String get() = repoUrl(repo)
     val claudeUrl: String get() = newClaudeSessionUrl(repo)
@@ -65,6 +69,7 @@ class HomeViewModel(
     private val tokenStore: TokenStore,
     private val mainBuilds: MainBuildSource,
     private val displaySettings: DisplaySettings,
+    private val creations: NewAppCreations,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -94,6 +99,18 @@ class HomeViewModel(
                 pullRequests = pullRequests.filter { it.key != key }
                 publish()
                 forgetClosedPullRequests()
+            }
+        }
+        // The projects being created are in the list from the start, and a created one makes the list load again, to find its repo
+        viewModelScope.launch {
+            val done = mutableSetOf<String>()
+            creations.all.collect { list ->
+                publish()
+                val finished = list.filter { it.isDone && it.name !in done }
+                if (finished.isNotEmpty()) {
+                    done += finished.map { it.name }
+                    refresh()
+                }
             }
         }
         // Showing or hiding auto merge PRs only changes the list, so there is nothing to load
@@ -168,6 +185,8 @@ class HomeViewModel(
         val item = mainItem(repo) ?: return
         downloads.download(item.offer) { item.apk.downloadUrl }
     }
+
+    fun retryCreation(name: String) = creations.retry(name)
 
     fun cancelMain(repo: String) = downloads.cancel(mainKey(repo))
 
@@ -254,7 +273,12 @@ class HomeViewModel(
         // Repos with no open pull requests come after the ones that have some
         val withNone = (repositories - withPullRequests.map { it.repo }.toSet())
             .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it]) }
-        val sections = withPullRequests + withNone
+        // A project being created is shown until its repo is in the list: it may not exist yet
+        val listed = (withPullRequests + withNone).map { it.repo.lowercase() }.toSet()
+        val creating = creations.all.value
+            .filter { it.repo.lowercase() !in listed }
+            .map { RepoSection(repo = it.repo, pullRequests = emptyList(), creation = it) }
+        val sections = withPullRequests + withNone + creating
         _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }
 

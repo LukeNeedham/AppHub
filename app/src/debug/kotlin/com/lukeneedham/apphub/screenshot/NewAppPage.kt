@@ -2,7 +2,6 @@ package com.lukeneedham.apphub.screenshot
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.lukeneedham.apphub.domain.NewAppProgress
 import com.lukeneedham.apphub.domain.NewAppStack
 import com.lukeneedham.apphub.ui.NewAppPageContent
 import com.lukeneedham.apphub.ui.NewAppUiState
@@ -17,7 +16,6 @@ private fun NewAppPageScreenshot() {
         hasCreationToken = true,
         name = "LyricTutor",
         stack = NewAppStack.Kmp,
-        progress = NewAppProgress.Running("https://github.com/LukeNeedham/ci-workflows/actions/runs/1"),
     )
     AppTheme {
         NewAppPageContent(
@@ -26,7 +24,6 @@ private fun NewAppPageScreenshot() {
             onStackChange = {},
             onPrivateChange = {},
             onCreate = {},
-            onDismissResult = {},
             onOpenSettings = {},
         )
     }

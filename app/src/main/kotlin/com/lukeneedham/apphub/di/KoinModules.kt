@@ -29,6 +29,7 @@ import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
+import com.lukeneedham.apphub.domain.NewAppCreations
 import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RemoveAppSource
@@ -37,6 +38,7 @@ import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.HomeViewModel
+import com.lukeneedham.apphub.ui.NewAppProgressViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import com.lukeneedham.apphub.ui.RemoveAppViewModel
@@ -76,12 +78,14 @@ object KoinModules {
         single<TestProgress> { PrefsTestProgress(androidContext()) }
         single(named(KoinQualifier.APPLICATION_SCOPE)) { ApplicationScope.create() }
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
+        single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
+        viewModel { (name: String) -> NewAppProgressViewModel(name, get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }
 

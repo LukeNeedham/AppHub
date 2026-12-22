@@ -27,13 +27,15 @@ class NewAppRepository(
     private val runAttempts: Int = RUN_ATTEMPTS,
 ) : NewAppSource {
 
-    override fun create(name: String, stack: NewAppStack, isPrivate: Boolean): Flow<NewAppProgress> = flow {
-        emit(NewAppProgress.CreatingRepo)
+    override fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean): Flow<NewAppProgress> = flow {
+        if (!repoExists) emit(NewAppProgress.CreatingRepo)
         val title = newAppRunTitle(name)
         // First, so that a token that cannot see the workflow is found out before a repo is made that nothing can set up
         val before = runs().filter { it.displayTitle == title }.map { it.id }.toSet()
-        val branch = api.createRepo(name, stack, isPrivate)
-        if (branch != MAIN) api.renameBranch(name, branch, MAIN)
+        if (!repoExists) {
+            val branch = api.createRepo(name, stack, isPrivate)
+            if (branch != MAIN) api.renameBranch(name, branch, MAIN)
+        }
 
         emit(NewAppProgress.Starting)
         try {
