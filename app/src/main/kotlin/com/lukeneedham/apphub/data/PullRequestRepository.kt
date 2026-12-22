@@ -54,8 +54,10 @@ class PullRequestRepository(
 
     override suspend fun repositories(): List<String> {
         val apps = shownRepos()
-        return api.repositories().filter { it.lowercase() in apps }
+        return api.repositories().filter { it.lowercase() in apps }.also(cache::saveRepositories)
     }
+
+    override fun cachedRepositories(): List<String> = cache.loadRepositories()
 
     override suspend fun find(repo: String, number: Int): PullRequest? {
         val issue = api.issue(repo, number)?.toOpenIssue() ?: return null

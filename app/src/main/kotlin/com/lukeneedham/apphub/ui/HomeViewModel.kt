@@ -80,6 +80,9 @@ class HomeViewModel(
 
     init {
         pullRequests = source.cached()
+        // The apps are listed at once, as the pull requests are, and the load only brings what changed
+        repositories = source.cachedRepositories()
+        publish()
         refresh()
         // Downloads and installs started here or on a PR's own page
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
@@ -111,17 +114,28 @@ class HomeViewModel(
             publish()
         }
         var listed = false
+        // Asked at the same time as the pull requests, not after them, so the apps show as soon as GitHub answers
+        val repositoriesJob = if (quiet) null else viewModelScope.launch {
+            try {
+                repositories = source.repositories()
+                publish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("Could not load the list of apps", e)
+            }
+        }
         try {
             pullRequests = source.openPullRequests()
             error = null
             listed = true
-            if (!quiet) repositories = source.repositories()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.e("Could not load pull requests", e)
             if (!quiet) error = describe(e)
         }
+        repositoriesJob?.join()
         refreshMainBuilds(allRepos())
         // After the main builds, whose downloads must be kept as well
         if (listed) forgetClosedPullRequests()

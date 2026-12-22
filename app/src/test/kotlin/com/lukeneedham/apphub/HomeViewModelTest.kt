@@ -97,6 +97,8 @@ class HomeViewModelTest {
 
     private class FakeSource(var prs: List<PullRequest>, var repos: List<String> = emptyList()) : PullRequestSource {
         var failure: Exception? = null
+        var cachedRepos: List<String> = emptyList()
+        override fun cachedRepositories() = cachedRepos
         override suspend fun openPullRequests(): List<PullRequest> {
             failure?.let { throw it }
             return prs
@@ -239,6 +241,16 @@ class HomeViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(listOf("LukeNeedham/FlagTutor", "LukeNeedham/Other"), state.repos.map { it.repo })
         assertEquals(listOf(1, 2), state.repos[0].pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun cachedReposShowBeforeTheLoadFinishes() = runTest(dispatcher) {
+        val source = FakeSource(emptyList(), repos = listOf("LukeNeedham/Empty"))
+        source.cachedRepos = listOf("LukeNeedham/Empty")
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+
+        // Nothing has run yet: the apps are there from the cache
+        assertEquals(listOf("LukeNeedham/Empty"), viewModel.uiState.value.repos.map { it.repo })
     }
 
     @Test
