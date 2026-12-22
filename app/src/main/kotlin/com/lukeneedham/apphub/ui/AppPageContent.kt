@@ -32,7 +32,6 @@ internal fun AppPageContent(
     onOpenWishlist: () -> Unit,
     onOpenMore: () -> Unit,
     onRetryCreation: (String) -> Unit,
-    onOpenNewAppProgress: (String) -> Unit,
 ) {
     PullToRefreshBox(
         isRefreshing = isLoading,
@@ -47,7 +46,7 @@ internal fun AppPageContent(
             }
             val creation = section?.creation
             if (creation != null) {
-                NewAppCreationCard(creation, onRetry = { onRetryCreation(creation.name) }, onOpenProgress = { onOpenNewAppProgress(creation.name) })
+                NewAppCreationCard(creation, onRetry = { onRetryCreation(creation.name) })
             } else section?.let { section ->
                 RepoCard(
                     section = section,
@@ -83,7 +82,6 @@ private fun Preview() {
             onOpenWishlist = {},
             onOpenMore = {},
             onRetryCreation = {},
-            onOpenNewAppProgress = {},
         )
     }
 }

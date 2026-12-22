@@ -20,7 +20,6 @@ fun HomePage(
     onOpenAllWishlists: () -> Unit,
     onDeleteRepo: (String) -> Unit,
     onNewAppCreated: (String) -> Unit,
-    onOpenNewAppProgress: (String) -> Unit,
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -46,7 +45,6 @@ fun HomePage(
                 onOpenPullRequest = onOpenPullRequest,
                 onOpenWishlist = { onOpenWishlist(repo) },
                 onOpenMore = onOpenMore,
-                onOpenNewAppProgress = onOpenNewAppProgress,
             )
         },
     )

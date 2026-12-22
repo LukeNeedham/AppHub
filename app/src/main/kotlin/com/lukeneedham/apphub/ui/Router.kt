@@ -28,17 +28,13 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenAllWishlists = { navigateTo(Route.AllWishlists) },
                 onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
                 onNewAppCreated = { name ->
-                    // Home goes back to be on the new app, which is in its row at once, then the page of its progress opens over it
+                    // Home is shown again on the new app, which is in its row at once, with its progress as its page
                     @Suppress("ClockInComposable") // Only an identity for the entry, it is not shown
                     val openedAt = System.currentTimeMillis()
                     backStack.removeLastOrNull()
                     backStack.add(Route.Home("$GITHUB_OWNER/$name", openedAt))
-                    navigateTo(Route.NewAppProgress(name))
                 },
-                onOpenNewAppProgress = { navigateTo(Route.NewAppProgress(it)) },
             )
-
-            is Route.NewAppProgress -> NewAppProgressPage(name = route.name, onBack = ::onBack)
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)
 

@@ -144,7 +144,6 @@ private fun HomePageScreenshot() {
                         onOpenWishlist = {},
                         onOpenMore = {},
                         onRetryCreation = {},
-                        onOpenNewAppProgress = {},
                     )
                 },
             )

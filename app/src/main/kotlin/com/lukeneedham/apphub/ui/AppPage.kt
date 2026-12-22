@@ -15,7 +15,6 @@ fun AppPage(
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenWishlist: () -> Unit,
     onOpenMore: () -> Unit,
-    onOpenNewAppProgress: (String) -> Unit,
 ) {
     AppPageContent(
         section = homeState.repos.firstOrNull { it.repo == repo },
@@ -36,6 +35,5 @@ fun AppPage(
         onOpenWishlist = onOpenWishlist,
         onOpenMore = onOpenMore,
         onRetryCreation = home::retryCreation,
-        onOpenNewAppProgress = onOpenNewAppProgress,
     )
 }
