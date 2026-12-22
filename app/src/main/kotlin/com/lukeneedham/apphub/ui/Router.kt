@@ -29,8 +29,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
                 onNewAppCreated = { name ->
                     // Home is shown again on the new app, which is in its row at once, with its progress as its page
-                    @Suppress("ClockInComposable") // Only an identity for the entry, it is not shown
-                    val openedAt = System.currentTimeMillis()
+                    val openedAt = EntryIdentity.create()
                     backStack.removeLastOrNull()
                     backStack.add(Route.Home("$GITHUB_OWNER/$name", openedAt))
                 },

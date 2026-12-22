@@ -886,10 +886,10 @@ private const val Blank = "\u00A0"
 @Composable
 @Suppress("ClockInComposable") // The clock is the point of this one: it keeps counting
 private fun rememberNowMillis(sinceMillis: Long?): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) } // lint:ignore clock-in-composable: the clock is the point of this one, it keeps counting
     LaunchedEffect(sinceMillis) {
         while (true) {
-            now = System.currentTimeMillis()
+            now = System.currentTimeMillis() // lint:ignore clock-in-composable: the clock is the point of this one, it keeps counting
             delay(if (sinceMillis != null && now - sinceMillis < 60_000) 1_000 else 30_000)
         }
     }
@@ -906,7 +906,7 @@ internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
     return remember(repo) {
         ImageRequest.Builder(context)
-            .data(repoIconUrl(repo) + "?t=" + System.currentTimeMillis() / 60_000)
+            .data(repoIconUrl(repo) + "?t=" + System.currentTimeMillis() / 60_000) // lint:ignore clock-in-composable: only makes the URL change every minute, it is not shown
             .memoryCachePolicy(CachePolicy.DISABLED)
             .diskCachePolicy(CachePolicy.DISABLED)
             .build()
