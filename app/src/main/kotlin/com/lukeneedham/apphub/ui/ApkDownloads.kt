@@ -29,6 +29,9 @@ class ApkDownloads(
     private val states = mutableMapOf<String, DownloadState>()
     private val jobs = mutableMapOf<String, Job>()
 
+    /** The repo whose install was started last: its app is opened once the system reports the install succeeded. */
+    private var installingRepo: String? = null
+
     private val _changes = MutableStateFlow(0)
 
     /** Ticks whenever a download state or an install status may have changed: read the states again. */
@@ -99,6 +102,7 @@ class ApkDownloads(
         val file = (stateOf(offer) as? DownloadState.Downloaded)?.file ?: return
         tracker.onDownloaded(offer.repo, file)
         tracker.onInstallStarted(offer.repo, offer.buildId)
+        installingRepo = offer.repo
         installer.install(file)
         notifyChanged()
     }
@@ -107,6 +111,11 @@ class ApkDownloads(
     fun onInstallFinished() {
         tracker.confirmPending()
         notifyChanged()
+        // Only a success reaches here, so a cancelled or failed install never opens the app
+        installingRepo?.let { repo ->
+            installingRepo = null
+            open(repo)
+        }
     }
 
     /** Starts the installed app of a PR whose build is installed. */

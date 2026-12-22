@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23d6pT8Rg3gEKBwp8K",
+  "description": "An app opens by itself once its update is installed, and Home gets a search for apps.\n\n- **Open after install:** `ApkDownloads` remembers the repo whose install it started last; when the system reports the install succeeded (`InstallResultReceiver`), it opens that app. A cancelled or failed install opens nothing.\n- **Search:** a magnifier icon in the top bar of Home turns on search mode. A search box appears under the row of app icons (and takes the keyboard), the row shows only the apps whose name contains the text (`matchingRepos`, case-insensitive), and everything under the row is hidden. Tapping an app ends search mode, closes the keyboard and shows that app; the close icon and the system back also end it.\n\nThe Kotlin was not compiled here, so the build on CI is the test.",
+  "testing": [
+    "Install an update of another app from its page: as soon as the install succeeds, that app opens.",
+    "Start an install and cancel it at the system prompt: no app opens.",
+    "On Home, tap the search icon: a search box appears under the app icons, the keyboard opens, and the page under the icons is hidden.",
+    "Type part of an app's name: the icon row shows only the matching apps, whatever the letter case.",
+    "Tap an app in the filtered row: search ends, the keyboard closes, and Home shows that app with the full row back.",
+    "In search mode, press the system back: search ends and the full row and the app page come back."
+  ]
+}
