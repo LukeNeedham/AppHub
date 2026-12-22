@@ -69,7 +69,7 @@ fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable ()
     CompositionLocalProvider(LocalAppTheme provides values) {
         // The one place Material is set up: its components (buttons, sheets, ripples) read this scheme and these shapes and styles. The app's own code never reads them.
         @Suppress("NoMaterialTheme")
-        androidx.compose.material3.MaterialTheme(
+        androidx.compose.material3.MaterialTheme( // lint:ignore no-material-theme: the one place that sets Material up for its own components
             colorScheme = values.colors.toMaterial(darkTheme),
             shapes = AppShapes,
             typography = AppTypography,
