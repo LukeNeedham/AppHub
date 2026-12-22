@@ -65,4 +65,24 @@ class DeepLinkTest {
         assertNull(DeepLink.parseAppId("https://www.lukeneedham.com/apphub/app"))
         assertNull(DeepLink.parse("https://www.lukeneedham.com/apphub/app/flagtutor"))
     }
+
+    @Test
+    fun readsTheLinksUnderApplink() {
+        assertEquals(PullRequestLink("flagtutor", 12), DeepLink.parse("https://www.lukeneedham.com/applink/apphub/pr/flagtutor/12"))
+        assertEquals(PullRequestLink("android-dock", 3), DeepLink.parse("https://www.LukeNeedham.com/applink/apphub/pr/android-dock/3/?utm=x#top"))
+        assertEquals("android-dock", DeepLink.parseAppId("https://www.lukeneedham.com/applink/apphub/app/android-dock"))
+        assertEquals("https://www.lukeneedham.com/applink/apphub/app/flagtutor", appDeepLink("flagtutor"))
+    }
+
+    @Test
+    fun linksOfOtherAppsUnderApplinkAreIgnored() {
+        assertNull(DeepLink.parse("https://www.lukeneedham.com/applink/wallet/pr/flagtutor/12"))
+        assertNull(DeepLink.parse("https://www.lukeneedham.com/applink/wallet/ticket/42"))
+        assertNull(DeepLink.parse("https://www.lukeneedham.com/applink/pr/flagtutor/12"))
+        assertNull(DeepLink.parse("https://www.lukeneedham.com/applink/applink/apphub/pr/flagtutor/12"))
+        assertNull(DeepLink.parse("https://www.lukeneedham.com/applink/apphub/pr/flagtutor/12/extra"))
+        assertNull(DeepLink.parseAppId("https://www.lukeneedham.com/applink/wallet/app/flagtutor"))
+        assertNull(DeepLink.parseAppId("https://www.lukeneedham.com/applink/apphub/app/Flag_Tutor"))
+        assertNull(DeepLink.parseAppId("https://www.lukeneedham.com/applink/apphub/app"))
+    }
 }
