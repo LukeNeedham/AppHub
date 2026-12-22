@@ -30,16 +30,16 @@ fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
         // Always a fresh stack with Home at the bottom, so back goes Home; the new openedAt makes the page a new
         // entry even when the same pull request is already showing, so its ViewModel reloads
         backStack.clear()
+        @Suppress("ClockInComposable") // Only an identity for the entries, it is not shown
+        val openedAt = System.currentTimeMillis()
         when (link) {
             is LinkTarget.PullRequest -> {
                 // Home starts on the app of the pull request, so back always returns to that app
-                backStack.add(Route.Home(link.ref.repo))
-                @Suppress("ClockInComposable") // Only an identity for the entry, it is not shown
-                val openedAt = System.currentTimeMillis()
+                backStack.add(Route.Home(link.ref.repo, openedAt))
                 backStack.add(Route.PullRequest(link.ref.repo, link.ref.number, openedAt = openedAt))
             }
             // An app is a page of Home
-            is LinkTarget.App -> backStack.add(Route.Home(link.repo))
+            is LinkTarget.App -> backStack.add(Route.Home(link.repo, openedAt))
         }
     }
 

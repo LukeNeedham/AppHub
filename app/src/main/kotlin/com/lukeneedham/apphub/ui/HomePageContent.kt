@@ -157,6 +157,8 @@ internal fun HomePageContent(
     var jumpId by remember { mutableIntStateOf(0) }
     // The projects may load after the page opens: go to the linked one once it is there, once only
     var linkShown by rememberSaveable(initialRepo) { mutableStateOf(false) }
+    // Until the linked project is shown, the row and the pager wait (empty), so they never flash the first project on the way
+    val ready = initialRepo == null || linkShown || !state.isLoading
     LaunchedEffect(initialRepo, repos) {
         val index = repos.indexOf(initialRepo)
         if (!linkShown && index >= 0) {
@@ -230,7 +232,7 @@ internal fun HomePageContent(
                         scrolledContainerColor = background,
                     ),
                 )
-                RepoNavigation(
+                if (!ready) Spacer(Modifier.height(80.dp)) else RepoNavigation(
                     repos = shownRepos,
                     prCounts = shownRepos.map { repo -> state.repos.firstOrNull { it.repo == repo }?.pullRequests?.size ?: 0 },
                     searching = searching,
@@ -268,7 +270,7 @@ internal fun HomePageContent(
             if (repos.isEmpty() && state.error != null) {
                 Box(Modifier.padding(16.dp)) { ErrorCard(state.error, onRetry = onRefresh) }
             }
-            if (!searching) HorizontalPager(
+            if (!searching && ready) HorizontalPager(
                 state = pagerState,
                 // The page count can shrink before this composition has the shorter list: never index past it
                 key = { repos.getOrNull(it) ?: if (it == repos.size) NewAppKey else "extra-$it" },
@@ -336,8 +338,13 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
         }
     }
     // The list scrolling to another project moves the row to its icon
+    var placed by remember { mutableStateOf(false) }
     LaunchedEffect(selectedIndex, repos.size, searching) {
-        if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) rowState.animateScrollToItem(selectedIndex)
+        if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) {
+            // The first placement is a jump, not a scroll through the apps in between
+            if (placed) rowState.animateScrollToItem(selectedIndex) else rowState.scrollToItem(selectedIndex)
+            placed = true
+        }
     }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
