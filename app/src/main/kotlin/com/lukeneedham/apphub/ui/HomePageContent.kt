@@ -17,6 +17,9 @@ import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -62,6 +65,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -137,7 +141,7 @@ data class MainBuildActions(
  *
  * @param initialRepo the project to show first (from a link), or null for the first.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun HomePageContent(
     state: HomeUiState,
@@ -181,6 +185,18 @@ internal fun HomePageContent(
         keyboard?.hide()
     }
     BackHandler(enabled = searching) { endSearch() }
+    // Closing the keyboard by hand leaves search mode too; only once it has been shown, as it takes a moment to open
+    val imeVisible = WindowInsets.isImeVisible
+    var imeWasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(searching, imeVisible) {
+        if (!searching) {
+            imeWasShown = false
+        } else if (imeVisible) {
+            imeWasShown = true
+        } else if (imeWasShown) {
+            endSearch()
+        }
+    }
     val shownRepos = if (searching) matchingRepos(repos, query) else repos
     optionsRepo?.let { repo ->
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
@@ -213,11 +229,10 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
-                        IconButton(onClick = { if (searching) endSearch() else searching = true }) {
-                            Icon(
-                                painterResource(if (searching) R.drawable.ic_close else R.drawable.ic_search),
-                                contentDescription = if (searching) "Close search" else "Search apps",
-                            )
+                        if (!searching) {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(painterResource(R.drawable.ic_search), contentDescription = "Search apps")
+                            }
                         }
                         IconButton(onClick = onOpenAllWishlists) {
                             Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "All wishlists")
@@ -260,7 +275,7 @@ internal fun HomePageContent(
                     },
                 )
                 if (searching) {
-                    SearchField(query = query, onQueryChange = { query = it }, onDone = { keyboard?.hide() })
+                    SearchField(query = query, onQueryChange = { query = it }, onClose = ::endSearch)
                 }
             }
         },
@@ -429,7 +444,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
 
 /** The box that filters the icon row while searching; it takes the focus (and so the keyboard) as it appears. */
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: () -> Unit) {
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val colors = AppTheme.current.colors
@@ -441,7 +456,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
         textStyle = textStyle,
         cursorBrush = SolidColor(colors.text.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onDone() }),
+        keyboardActions = KeyboardActions(onSearch = { onClose() }),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus),
         decorationBox = { field ->
             Row(
@@ -450,7 +465,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
                     .clip(RoundedCornerShape(24.dp))
                     .background(colors.card)
                     .border(1.dp, colors.border, RoundedCornerShape(24.dp))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -459,6 +474,13 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onDone: 
                     if (query.isEmpty()) Text("Search apps", style = textStyle.copy(color = colors.text.secondary))
                     field()
                 }
+                // Leaves search mode, like the system back
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    contentDescription = "Close search",
+                    tint = colors.text.secondary,
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize(),
+                )
             }
         },
     )
