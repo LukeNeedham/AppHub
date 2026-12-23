@@ -97,7 +97,7 @@ class CommentParserTest {
                 "preview: https://new.pages.dev",
             ),
         )
-        assertEquals(ApkBuild.Succeeded(apk, "be7d718"), build)
+        assertEquals(ApkBuild.Succeeded(apk, "be7d718", "09/10/2026 12:56:20"), build)
         assertEquals("https://new.pages.dev", web)
     }
 

@@ -218,9 +218,9 @@ class WishlistTest {
             override suspend fun add(repo: String, title: String, description: String) = WishlistItem("b.md")
             override suspend fun read(repo: String, item: WishlistItem) = "# A\n\nFull text"
             override suspend fun update(repo: String, item: WishlistItem, text: String) {
-            override suspend fun delete(repo: String, item: WishlistItem) {}
                 saved += text
             }
+            override suspend fun delete(repo: String, item: WishlistItem) {}
         }
         val viewModel = WishlistViewModel("o/r", source)
         advanceUntilIdle()

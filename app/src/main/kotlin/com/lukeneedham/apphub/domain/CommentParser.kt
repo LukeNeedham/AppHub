@@ -106,6 +106,8 @@ object CommentParser {
         for (raw in body.lineSequence()) {
             val line = raw.trim()
             when {
+                // A row of the table layout has its images too, and is read by parsePreviewTable
+                line.startsWith("|") -> Unit
                 line.startsWith("####") -> { page = line.trimStart('#').trim(); title = null }
                 line.startsWith("###") -> {
                     val heading = line.trimStart('#').trim().lowercase()

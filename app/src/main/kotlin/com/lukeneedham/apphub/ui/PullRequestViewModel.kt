@@ -53,6 +53,8 @@ class PullRequestViewModel(
     private var ciJob: Job? = null
 
     init {
+        // The saved pull request is on the page from the first frame, while the list loads
+        publish()
         refresh()
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
     }
