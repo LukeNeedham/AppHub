@@ -19,7 +19,7 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -186,7 +186,8 @@ internal fun HomePageContent(
     }
     BackHandler(enabled = searching) { endSearch() }
     // Closing the keyboard by hand leaves search mode too; only once it has been shown, as it takes a moment to open
-    val imeVisible = WindowInsets.isImeVisible
+    // The animation target, not the current height: it is empty as soon as the keyboard starts to close, not when it has finished
+    val imeVisible = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     var imeWasShown by remember { mutableStateOf(false) }
     LaunchedEffect(searching, imeVisible) {
         if (!searching) {
@@ -324,6 +325,8 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
     var userScroll by remember { mutableStateOf(false) }
+    // The icon picked in a search and where it was in the row: once the whole row is back it stays there and the others fill in around it
+    var anchor by remember { mutableStateOf<Pair<String, Int>?>(null) }
 
     LaunchedEffect(rowState) {
         rowState.interactionSource.interactions.collect {
@@ -339,6 +342,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     LaunchedEffect(rowState) {
         snapshotFlow { rowState.isScrollInProgress }.collect { scrolling ->
             if (scrolling) {
+                if (touched) anchor = null
                 userScroll = touched
                 touched = false
             } else if (userScroll) {
@@ -355,6 +359,17 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     // The list scrolling to another project moves the row to its icon
     var placed by remember { mutableStateOf(false) }
     LaunchedEffect(selectedIndex, repos.size, searching) {
+        val picked = anchor
+        if (picked != null && !searching) {
+            val target = repos.indexOf(picked.first)
+            if (target >= 0) {
+                // No scroll and no snap: the picked icon keeps its place on screen
+                rowState.scrollToItem(target, -picked.second)
+                placed = true
+                if (selectedIndex == target) anchor = null
+                return@LaunchedEffect
+            }
+        }
         if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) {
             // The first placement is a jump, not a scroll through the apps in between
             if (placed) rowState.animateScrollToItem(selectedIndex) else rowState.scrollToItem(selectedIndex)
@@ -393,7 +408,13 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                 ) {
                     Surface(
                         onClick = {
-                            scope.launch { rowState.animateScrollToItem(index) }
+                            if (searching) {
+                                val offset = rowState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset ?: 0
+                                anchor = repo to offset
+                            } else {
+                                anchor = null
+                                scope.launch { rowState.animateScrollToItem(index) }
+                            }
                             onSelect(index)
                         },
                         modifier = Modifier
