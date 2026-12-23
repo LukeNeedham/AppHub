@@ -110,7 +110,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lukeneedham.apphub.R
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.request.CachePolicy
 import androidx.compose.ui.platform.LocalContext
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.DownloadState
@@ -121,7 +120,7 @@ import com.lukeneedham.apphub.domain.PullRequestRef
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
 import com.lukeneedham.apphub.domain.formatTimestamp
-import com.lukeneedham.apphub.domain.repoIconUrl
+import com.lukeneedham.apphub.data.AppIconRequest
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.ui.theme.AppThemeValues
@@ -913,37 +912,11 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
     return now
 }
 
-/**
- * The icon of [repo] as it is on its default branch now. An icon that has been shown before may be up to a minute old: its URL changes
- * every minute, so neither Coil's memory cache (read, so the icon is there on the first frame and does not pop in) nor GitHub's own CDN
- * cache (five minutes, keyed by URL) can serve an old one for long. A repo with no icon yet is asked again every time its icon is
- * composed, with no cache, so a newly pushed icon shows at once. The disk cache is never read.
- */
-// lint:ignore clock-in-composable: the time only makes the URL change, it is not shown
+/** The icon of [repo], from the memory cache that [com.lukeneedham.apphub.data.AppIconPreloader] filled when the app started. */
 @Composable
 internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
-    return remember(repo) {
-        val known = IconsShown.has(repo)
-        val stamp = if (known) System.currentTimeMillis() / 60_000 else System.currentTimeMillis()
-        ImageRequest.Builder(context)
-            .data(repoIconUrl(repo) + "?t=" + stamp)
-            .memoryCachePolicy(if (known) CachePolicy.ENABLED else CachePolicy.DISABLED)
-            .diskCachePolicy(CachePolicy.DISABLED)
-            .listener(onSuccess = { _, _ -> IconsShown.add(repo) })
-            .build()
-    }
-}
-
-/** The repos whose icon has loaded in this run of the app: only those are worth keeping for a minute. */
-private object IconsShown {
-    private val repos = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-
-    fun has(repo: String) = repos.contains(repo)
-
-    fun add(repo: String) {
-        repos.add(repo)
-    }
+    return remember(repo) { AppIconRequest.show(context, repo) }
 }
 
 /** A round outlined button holding just an icon. */
