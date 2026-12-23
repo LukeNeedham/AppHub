@@ -83,6 +83,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -331,6 +332,8 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
     var userScroll by remember { mutableStateOf(false) }
+    // This effect outlives the compositions that start it: it must call the latest handler, which maps an index of the row as it is now
+    val currentOnSelect by rememberUpdatedState(onSelect)
 
     LaunchedEffect(rowState) {
         rowState.interactionSource.interactions.collect {
@@ -350,12 +353,11 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                 touched = false
             } else if (userScroll) {
                 userScroll = false
-                // While searching, scrolling only browses the matches: a tap picks one
-                if (searching) return@collect
                 val centred = rowState.centredIndex()
                 // Even when it is the selected one already: at the top of the list the first project counts as selected
-                // while the summary above it is still showing, and selecting it scrolls the project itself to the top
-                if (centred != null) onSelect(centred)
+                // while the summary above it is still showing, and selecting it scrolls the project itself to the top.
+                // While searching, the centred match is picked the same way, and that ends the search
+                if (centred != null) currentOnSelect(centred)
             }
         }
     }
