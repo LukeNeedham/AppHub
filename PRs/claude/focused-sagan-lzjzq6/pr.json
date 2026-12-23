@@ -1,0 +1,16 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24nEXfyT9Sjg489SUB",
+  "description": "Smoother installs and search on Home.\n\n- **Install:** the install session asks to be the update owner of the app on Android 14+ (`setRequestUpdateOwnership`), next to the existing no-prompt request. Android only skips the confirmation for an update of an app that AppHub itself installed; the first install of an app, or one installed another way, still asks once, as the system does not allow an ordinary app to install silently.\n- **Install notification:** the \"Ready to install\" notification is only posted when AppHub is not on screen (when it is, the confirmation opens at once and the notification was just noise).\n- **Closing the keyboard in search:** search mode now ends as soon as the keyboard starts to close (the animation target of the keyboard insets), not when its closing animation has finished.\n- **Picking an app in search:** the picked icon is first centred in the matches, then the whole row comes back around it in the same place, so nothing scrolls or snaps and the picked app is the selected (centred) one. Scrolling the row and letting go picks the centred match the same way; the handler was a stale copy from before the search began, which selected the wrong app.\n- **App icons:** every icon is fetched into Coil's memory cache when AppHub starts (`AppIconPreloader`: the apps of the last run at once, then the list from GitHub) and fetched anew every 5 minutes. Every place that draws an icon asks for it the same way (`AppIconRequest`: one 256 px size and one cache key per repo), so each finds it ready on its first frame instead of popping in. An app with no icon yet is asked for again when its icon is shown.",
+  "testing": [
+    "Open Home, tap the search icon, then close the keyboard with the system back gesture or the keyboard's hide button: search mode ends right as the keyboard starts to close.",
+    "Tap the search icon, type a query that matches several apps, then tap a small (not selected) icon: the icon centres, the search ends, the row fills in around it without scrolling, and that app is the big centred one with its page shown below.",
+    "Start a download of a new build of an app that was installed through AppHub: when it finishes, the app is updated without the install pop-up (the first install of an app may still ask once).",
+    "With AppHub open on screen, download a new build of an app: when it finishes there is no \"Ready to install\" notification (the system's confirmation may still open if Android needs it).",
+    "Tap the search icon, scroll the row of matches with your finger and let go: the app that settles in the centre is selected, the search ends, and the selection does not change afterwards.",
+    "Close AppHub completely and open it again: the icons of the apps in the row are there as soon as the row is, without popping in one by one.",
+    "Search and pick an app: when the row comes back, all the app icons are there at once.",
+    "Open a PR, then go back, and open the wishlist pages: the app icons are there at once on each page.",
+    "Push an icon to an app that has none, then switch to another app and back: the new icon shows."
+  ]
+}

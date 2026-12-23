@@ -19,7 +19,7 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -83,6 +83,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,7 +110,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lukeneedham.apphub.R
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.request.CachePolicy
 import androidx.compose.ui.platform.LocalContext
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.DownloadState
@@ -120,7 +120,7 @@ import com.lukeneedham.apphub.domain.PullRequestRef
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
 import com.lukeneedham.apphub.domain.formatTimestamp
-import com.lukeneedham.apphub.domain.repoIconUrl
+import com.lukeneedham.apphub.data.AppIconRequest
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.ui.theme.AppThemeValues
@@ -186,7 +186,8 @@ internal fun HomePageContent(
     }
     BackHandler(enabled = searching) { endSearch() }
     // Closing the keyboard by hand leaves search mode too; only once it has been shown, as it takes a moment to open
-    val imeVisible = WindowInsets.isImeVisible
+    // The animation target, not the current height: it is empty as soon as the keyboard starts to close, not when it has finished
+    val imeVisible = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     var imeWasShown by remember { mutableStateOf(false) }
     LaunchedEffect(searching, imeVisible) {
         if (!searching) {
@@ -196,6 +197,11 @@ internal fun HomePageContent(
         } else if (imeWasShown) {
             endSearch()
         }
+    }
+    // The project picked in a search, until the list has moved to it: the row is already centred on it and must not follow the old selection meanwhile
+    var pendingPick by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(selectedIndex, pendingPick) {
+        if (pendingPick == selectedIndex) pendingPick = null
     }
     val shownRepos = if (searching) matchingRepos(repos, query) else repos
     optionsRepo?.let { repo ->
@@ -251,13 +257,14 @@ internal fun HomePageContent(
                     repos = shownRepos,
                     prCounts = shownRepos.map { repo -> state.repos.firstOrNull { it.repo == repo }?.pullRequests?.size ?: 0 },
                     searching = searching,
-                    selectedIndex = if (searching) -1 else selectedIndex,
+                    selectedIndex = if (searching) -1 else pendingPick ?: selectedIndex,
                     // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
                     followList = !jumping,
                     onSelect = { index ->
                         if (searching) {
                             // Picking a match ends the search, closes the keyboard and shows that app
                             val target = repos.indexOf(shownRepos.getOrNull(index))
+                            if (target >= 0) pendingPick = target
                             endSearch()
                             if (target >= 0) scope.launch { pagerState.scrollToPage(target) }
                         } else {
@@ -324,6 +331,8 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
     var userScroll by remember { mutableStateOf(false) }
+    // This effect outlives the compositions that start it: it must call the latest handler, which maps an index of the row as it is now
+    val currentOnSelect by rememberUpdatedState(onSelect)
 
     LaunchedEffect(rowState) {
         rowState.interactionSource.interactions.collect {
@@ -343,12 +352,11 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                 touched = false
             } else if (userScroll) {
                 userScroll = false
-                // While searching, scrolling only browses the matches: a tap picks one
-                if (searching) return@collect
                 val centred = rowState.centredIndex()
                 // Even when it is the selected one already: at the top of the list the first project counts as selected
-                // while the summary above it is still showing, and selecting it scrolls the project itself to the top
-                if (centred != null) onSelect(centred)
+                // while the summary above it is still showing, and selecting it scrolls the project itself to the top.
+                // While searching, the centred match is picked the same way, and that ends the search
+                if (centred != null) currentOnSelect(centred)
             }
         }
     }
@@ -393,8 +401,16 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                 ) {
                     Surface(
                         onClick = {
-                            scope.launch { rowState.animateScrollToItem(index) }
-                            onSelect(index)
+                            if (searching) {
+                                // The picked icon is first centred in the matches: the whole row then comes back around it in the same place, so nothing moves
+                                scope.launch {
+                                    rowState.animateScrollToItem(index)
+                                    onSelect(index)
+                                }
+                            } else {
+                                scope.launch { rowState.animateScrollToItem(index) }
+                                onSelect(index)
+                            }
                         },
                         modifier = Modifier
                             .fillMaxSize()
@@ -896,21 +912,11 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
     return now
 }
 
-/**
- * The icon of [repo] as it is on its default branch now. Neither Coil cache is read, and the URL changes every minute,
- * so GitHub's own CDN cache (five minutes, keyed by URL) cannot serve an old icon for long either.
- */
-// lint:ignore clock-in-composable: the time only makes the URL change every minute, it is not shown
+/** The icon of [repo], from the memory cache that [com.lukeneedham.apphub.data.AppIconPreloader] filled when the app started. */
 @Composable
 internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
-    return remember(repo) {
-        ImageRequest.Builder(context)
-            .data(repoIconUrl(repo) + "?t=" + System.currentTimeMillis() / 60_000)
-            .memoryCachePolicy(CachePolicy.DISABLED)
-            .diskCachePolicy(CachePolicy.DISABLED)
-            .build()
-    }
+    return remember(repo) { AppIconRequest.show(context, repo) }
 }
 
 /** A round outlined button holding just an icon. */

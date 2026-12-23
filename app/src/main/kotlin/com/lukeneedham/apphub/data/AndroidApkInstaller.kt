@@ -48,6 +48,10 @@ class AndroidApkInstaller(private val context: Context) : ApkInstaller {
                 // An update by the installer that installed the app can go through without a prompt; otherwise the user is asked as usual
                 setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                // Makes AppHub the update owner of what it installs, so later updates are not held up by another store's claim on them
+                setRequestUpdateOwnership(true)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
             }

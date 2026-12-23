@@ -1,5 +1,6 @@
 package com.lukeneedham.apphub.data
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -32,11 +33,13 @@ class InstallResultReceiver : BroadcastReceiver() {
                 } catch (e: Exception) {
                     Logger.e("Could not open the install confirmation", e, tag = "Install")
                 }
-                // The system may not have let it open from the background: the notification does, when it is tapped
-                try {
-                    InstallReadyNotification.post(context, confirm)
-                } catch (e: Exception) {
-                    Logger.w("Could not post the install notification", e, tag = "Install")
+                // The system lets the confirmation open at once only while AppHub is on screen: otherwise the notification does, when it is tapped
+                if (!isOnScreen()) {
+                    try {
+                        InstallReadyNotification.post(context, confirm)
+                    } catch (e: Exception) {
+                        Logger.w("Could not post the install notification", e, tag = "Install")
+                    }
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> {
@@ -50,5 +53,11 @@ class InstallResultReceiver : BroadcastReceiver() {
                 Logger.w("Install failed, status $status: $message", tag = "Install")
             }
         }
+    }
+
+    private fun isOnScreen(): Boolean {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
     }
 }
