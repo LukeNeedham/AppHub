@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24H5apNy4frCivBuuk",
+  "description": "A new app now shows up on Home without a restart or a pull to refresh.\n\n- The background poll (`HomeViewModel.watch`) used to keep the list of apps it loaded at the start. A quiet load now fetches the list of apps again once it is older than 10 minutes, together with the pull requests it loads anyway.\n- The poll already runs only while Home is on screen (it stops when the app or the page goes away), so nothing is polled in the background.",
+  "testing": [
+    "Add a new app to `apps.json` of ci-workflows (or create one from AppHub), keep Home open for about ten minutes: the app appears in the row of icons without a pull to refresh.",
+    "Leave the app, come back to Home after more than ten minutes: the new app is in the list after the next poll."
+  ]
+}

@@ -80,6 +80,7 @@ class HomeViewModel(
     private var isLoading = true
     private var error: String? = null
     private var repositories = emptyList<String>()
+    private var repositoriesLoadedAt = 0L
     private var mainApks = emptyMap<String, MainApk>()
     private var productionUrls = emptyMap<String, String>()
 
@@ -122,7 +123,7 @@ class HomeViewModel(
     }
 
     /**
-     * Loads everything. A [quiet] load is one of [watch]: it shows no spinner, keeps the list of repos, and leaves the
+     * Loads everything. A [quiet] load is one of [watch]: it shows no spinner, keeps the list of repos until it is [REPOSITORIES_MAX_AGE_MS] old, and leaves the
      * error alone when it fails, as the next one may well work. Returns whether the pull requests were listed.
      */
     private suspend fun load(quiet: Boolean): Boolean {
@@ -132,9 +133,12 @@ class HomeViewModel(
         }
         var listed = false
         // Asked at the same time as the pull requests, not after them, so the apps show as soon as GitHub answers
-        val repositoriesJob = if (quiet) null else viewModelScope.launch {
+        // A quiet load asks for them too once the list is old, so a new app shows up without a restart or a pull to refresh
+        val listIsOld = System.currentTimeMillis() - repositoriesLoadedAt > REPOSITORIES_MAX_AGE_MS
+        val repositoriesJob = if (quiet && !listIsOld) null else viewModelScope.launch {
             try {
                 repositories = source.repositories()
+                repositoriesLoadedAt = System.currentTimeMillis()
                 publish()
             } catch (e: CancellationException) {
                 throw e
@@ -298,6 +302,9 @@ class HomeViewModel(
 
     private companion object {
         const val POLL_INTERVAL_MS = 30_000L
+
+        /** How old the list of apps may get before a quiet load fetches it anew. */
+        const val REPOSITORIES_MAX_AGE_MS = 10 * 60_000L
 
         /** While a build is on its way: a poll of the unchanged repos costs a `304`, which is free. */
         const val FAST_POLL_INTERVAL_MS = 5_000L
