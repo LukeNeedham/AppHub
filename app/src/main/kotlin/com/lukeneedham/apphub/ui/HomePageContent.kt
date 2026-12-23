@@ -198,6 +198,11 @@ internal fun HomePageContent(
             endSearch()
         }
     }
+    // The project picked in a search, until the list has moved to it: the row is already centred on it and must not follow the old selection meanwhile
+    var pendingPick by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(selectedIndex, pendingPick) {
+        if (pendingPick == selectedIndex) pendingPick = null
+    }
     val shownRepos = if (searching) matchingRepos(repos, query) else repos
     optionsRepo?.let { repo ->
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
@@ -252,13 +257,14 @@ internal fun HomePageContent(
                     repos = shownRepos,
                     prCounts = shownRepos.map { repo -> state.repos.firstOrNull { it.repo == repo }?.pullRequests?.size ?: 0 },
                     searching = searching,
-                    selectedIndex = if (searching) -1 else selectedIndex,
+                    selectedIndex = if (searching) -1 else pendingPick ?: selectedIndex,
                     // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
                     followList = !jumping,
                     onSelect = { index ->
                         if (searching) {
                             // Picking a match ends the search, closes the keyboard and shows that app
                             val target = repos.indexOf(shownRepos.getOrNull(index))
+                            if (target >= 0) pendingPick = target
                             endSearch()
                             if (target >= 0) scope.launch { pagerState.scrollToPage(target) }
                         } else {
@@ -325,10 +331,6 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
     var userScroll by remember { mutableStateOf(false) }
-    // The icon picked in a search and where it was in the row: once the whole row is back it stays there and the others fill in around it
-    var anchor by remember { mutableStateOf<Pair<String, Int>?>(null) }
-    // Whether the list has shown the picked project yet (it follows the pick a moment later)
-    var anchorSelected by remember { mutableStateOf(false) }
 
     LaunchedEffect(rowState) {
         rowState.interactionSource.interactions.collect {
@@ -344,7 +346,6 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     LaunchedEffect(rowState) {
         snapshotFlow { rowState.isScrollInProgress }.collect { scrolling ->
             if (scrolling) {
-                if (touched) anchor = null
                 userScroll = touched
                 touched = false
             } else if (userScroll) {
@@ -361,21 +362,6 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     // The list scrolling to another project moves the row to its icon
     var placed by remember { mutableStateOf(false) }
     LaunchedEffect(selectedIndex, repos.size, searching) {
-        val picked = anchor
-        if (picked != null && !searching) {
-            val target = repos.indexOf(picked.first)
-            if (target >= 0) {
-                if (selectedIndex == target || !anchorSelected) {
-                    // No scroll and no snap: the picked icon keeps its place on screen, and is drawn as the selected one there
-                    rowState.scrollToItem(target, -picked.second)
-                    placed = true
-                    if (selectedIndex == target) anchorSelected = true
-                    return@LaunchedEffect
-                }
-                // The list has moved on to another project since: the row follows it again
-                anchor = null
-            }
-        }
         if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) {
             // The first placement is a jump, not a scroll through the apps in between
             if (placed) rowState.animateScrollToItem(selectedIndex) else rowState.scrollToItem(selectedIndex)
@@ -407,13 +393,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                             val item = info.visibleItemsInfo.firstOrNull { it.index == index }
                             val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2f
                             val distance = if (item == null) 1f else kotlin.math.abs(item.offset + item.size / 2f - middle) / (item.size + gapPx)
-                            // The icon picked in a search is the selected one, wherever it sits in the row
-                            val pinned = anchor?.first
-                            val scale = if (pinned != null && !searching) {
-                                if (pinned == repo) 1.3f else 0.85f
-                            } else {
-                                1.3f - 0.45f * distance.coerceIn(0f, 1f)
-                            }
+                            val scale = 1.3f - 0.45f * distance.coerceIn(0f, 1f)
                             scaleX = scale
                             scaleY = scale
                         },
@@ -421,14 +401,15 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                     Surface(
                         onClick = {
                             if (searching) {
-                                val offset = rowState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset ?: 0
-                                anchor = repo to offset
-                                anchorSelected = false
+                                // The picked icon is first centred in the matches: the whole row then comes back around it in the same place, so nothing moves
+                                scope.launch {
+                                    rowState.animateScrollToItem(index)
+                                    onSelect(index)
+                                }
                             } else {
-                                anchor = null
                                 scope.launch { rowState.animateScrollToItem(index) }
+                                onSelect(index)
                             }
-                            onSelect(index)
                         },
                         modifier = Modifier
                             .fillMaxSize()
