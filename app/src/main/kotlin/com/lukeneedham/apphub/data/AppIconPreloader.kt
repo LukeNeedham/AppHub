@@ -11,8 +11,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 
 /**
- * Fetches the icon of every app into the memory cache when the app starts, so no page has to wait for one, and fetches them anew every
- * few minutes so a changed icon shows up without a restart. The apps of the last run are used at once, the list from GitHub when it arrives.
+ * Fetches the icon of every app into the memory and disk caches when the app starts, so no page has to wait for one, and fetches them anew every
+ * few minutes so a changed icon shows up without a restart. A failed fetch (offline) keeps the icons of the last fetch on disk. The apps of the last run are used at once, the list from GitHub when it arrives.
  */
 class AppIconPreloader(private val context: Context, private val apps: PullRequestSource) {
 

@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24H5apNy4frCivBuuk",
+  "description": "App icons are now kept on local disk, so the icons of the last fetch show even when the app is opened offline.\n\n- Each icon is stored in Coil's disk cache under a stable key per repo (`app-icon:<repo>`), no longer under the per-minute URL, so it can be found again later.\n- Every fresh start (and every 5 minutes after) refetches all icons, bypassing the caches, and overwrites the stored copy. A failed fetch, as when offline, leaves the old icon in place.\n- Drawing an icon reads the memory cache, then the disk cache however old (`Cache-Control: max-stale`), and only goes to the network when there is no copy yet.",
+  "testing": [
+    "Open the app online and wait for the app icons to show on Home.",
+    "Switch on airplane mode, close the app completely and open it again: the app icons still show.",
+    "Switch the network back on and restart the app: the icons are still shown, and an app whose icon changed on GitHub shows the new one."
+  ]
+}

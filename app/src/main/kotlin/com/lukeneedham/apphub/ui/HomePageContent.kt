@@ -912,7 +912,7 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
     return now
 }
 
-/** The icon of [repo], from the memory cache that [com.lukeneedham.apphub.data.AppIconPreloader] filled when the app started. */
+/** The icon of [repo], from the memory or disk cache that [com.lukeneedham.apphub.data.AppIconPreloader] filled on the last fetch. */
 @Composable
 internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
