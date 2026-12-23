@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241s3hViwgr9HGvyZE",
+  "description": "- **New link scheme**: every app link of Luke's apps now lives under `https://www.lukeneedham.com/applink/<app>/...`. AppHub's links become `https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>` and `https://www.lukeneedham.com/applink/apphub/app/<id>`.\n- **Old links still open**: the manifest keeps a filter for `/apphub/`, and `DeepLink` still reads the old form, so links that were already pasted into PRs and chats keep working.\n- `appDeepLink` builds the new form, and the README text names it.\n- Needs `www.lukeneedham.com/.well-known/assetlinks.json` to list this app, which it already does.",
+  "testing": [
+    "Open `https://www.lukeneedham.com/applink/apphub/pr/apphub/1` in a browser or from a chat: AppHub opens on that pull request's page.",
+    "Open `https://www.lukeneedham.com/applink/apphub/app/wallet`: AppHub opens on the Wallet page.",
+    "Open the old link `https://www.lukeneedham.com/apphub/pr/apphub/1`: AppHub still opens on that pull request's page.",
+    "Open `https://www.lukeneedham.com/applink/wallet/ticket/1`: AppHub does not open it."
+  ]
+}
