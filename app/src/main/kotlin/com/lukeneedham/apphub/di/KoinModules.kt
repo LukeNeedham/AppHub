@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.di
 
 import com.lukeneedham.apphub.data.AndroidApkInstaller
+import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
@@ -22,6 +23,7 @@ import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.data.githubHttpClient
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
+import com.lukeneedham.apphub.domain.DownloadNotifier
 import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.GITHUB_OWNER
@@ -76,7 +78,8 @@ object KoinModules {
         single<InstallTracker> { PrefsInstallTracker(androidContext()) }
         single<TestProgress> { PrefsTestProgress(androidContext()) }
         single(named(KoinQualifier.APPLICATION_SCOPE)) { ApplicationScope.create() }
-        single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
+        single<DownloadNotifier> { AndroidDownloadNotifier(androidContext()) }
+        single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE)), get()) }
         single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }

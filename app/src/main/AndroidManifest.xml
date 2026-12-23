@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Compare the installed version of any app with the PR's build; the app is not on Play -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Keeps the downloads running when the app is closed (DownloadService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- The notification that opens AppHub after it updated itself -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -62,6 +65,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".data.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
