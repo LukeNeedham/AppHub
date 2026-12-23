@@ -33,7 +33,7 @@ fun AppNavigation(pendingLink: LinkTarget?, onLinkShown: () -> Unit) {
         when (link) {
             is LinkTarget.PullRequest -> {
                 backStack.add(Route.Home())
-                @Suppress("ClockInComposable") // Only an identity for the entry, it is not shown
+                // lint:ignore clock-in-composable: only an identity for the entry, it is not shown
                 val openedAt = System.currentTimeMillis()
                 backStack.add(Route.PullRequest(link.ref.repo, link.ref.number, openedAt = openedAt))
             }
