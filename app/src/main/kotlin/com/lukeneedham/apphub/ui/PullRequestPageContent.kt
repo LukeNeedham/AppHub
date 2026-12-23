@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
@@ -97,7 +98,17 @@ internal fun PullRequestPageContent(
         containerColor = background,
         topBar = {
             TopAppBar(
-                title = { Text("${repo.substringAfter('/')} #$number", fontWeight = FontWeight.Bold) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // The app's icon, just left of its name
+                        AsyncImage(
+                            model = freshIconRequest(repo),
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp).clip(CircleShape),
+                        )
+                        Text("${repo.substringAfter('/')} #$number", fontWeight = FontWeight.Bold)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")

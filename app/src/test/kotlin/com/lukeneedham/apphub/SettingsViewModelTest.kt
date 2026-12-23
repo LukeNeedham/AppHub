@@ -6,6 +6,7 @@ import com.lukeneedham.apphub.data.IssueDto
 import com.lukeneedham.apphub.data.ReleaseDto
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.InvalidTokenException
+import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.ui.SettingsViewModel
@@ -20,6 +21,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -53,6 +56,11 @@ class SettingsViewModelTest {
         override fun setShowAutoMergePrs(show: Boolean) { state.value = show }
     }
 
+    private class FakeOverlay(override var isGranted: Boolean = false) : OverlayPermission {
+        var requested = 0
+        override fun request() { requested++ }
+    }
+
     private class MemoryTokens(initial: String? = null) : TokenStore {
         private val state = MutableStateFlow(initial)
         override val token: StateFlow<String?> = state
@@ -60,9 +68,23 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun theBackgroundPermissionIsReadAgainWhenThePageIsShownAgain() = runTest(dispatcher) {
+        val overlay = FakeOverlay()
+        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), MemoryTokens(), MemoryDisplay(), overlay)
+        assertFalse(viewModel.uiState.value.canOpenFromBackground)
+
+        viewModel.requestBackgroundOpening()
+        overlay.isGranted = true
+        viewModel.onResume()
+
+        assertEquals(1, overlay.requested)
+        assertTrue(viewModel.uiState.value.canOpenFromBackground)
+    }
+
+    @Test
     fun aValidTokenIsKeptAndItsAllowanceShown() = runTest(dispatcher) {
         val tokens = MemoryTokens()
-        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, MemoryTokens(), MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, MemoryTokens(), MemoryDisplay(), FakeOverlay())
 
         viewModel.onInputChange("  github_pat_abcd ")
         viewModel.save()
@@ -78,7 +100,7 @@ class SettingsViewModelTest {
     @Test
     fun aRejectedTokenIsNotKept() = runTest(dispatcher) {
         val tokens = MemoryTokens()
-        val viewModel = SettingsViewModel(FakeApi(emptySet()), tokens, MemoryTokens(), MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(emptySet()), tokens, MemoryTokens(), MemoryDisplay(), FakeOverlay())
 
         viewModel.onInputChange("wrong")
         viewModel.save()
@@ -92,7 +114,7 @@ class SettingsViewModelTest {
     @Test
     fun removingTheTokenSignsOut() = runTest(dispatcher) {
         val tokens = MemoryTokens("github_pat_abcd")
-        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, MemoryTokens(), MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, MemoryTokens(), MemoryDisplay(), FakeOverlay())
         advanceUntilIdle()
         assertEquals(true, viewModel.uiState.value.signedIn)
 
@@ -104,7 +126,7 @@ class SettingsViewModelTest {
 
     @Test
     fun aSavedRepoCreationTokenIsShownAsSavedFromTheStart() = runTest(dispatcher) {
-        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), MemoryTokens("github_pat_create"), MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), MemoryTokens("github_pat_create"), MemoryDisplay(), FakeOverlay())
         advanceUntilIdle()
 
         assertEquals(true, viewModel.uiState.value.hasRepoCreationToken)
@@ -113,7 +135,7 @@ class SettingsViewModelTest {
     @Test
     fun aRepoCreationTokenThatIsTypedAndSavedIsKeptTrimmedAndForgottenFromTheField() = runTest(dispatcher) {
         val creationTokens = MemoryTokens()
-        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), creationTokens, MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), creationTokens, MemoryDisplay(), FakeOverlay())
 
         viewModel.onRepoCreationTokenInputChange("  github_pat_new ")
         viewModel.saveRepoCreationToken()
@@ -127,7 +149,7 @@ class SettingsViewModelTest {
     @Test
     fun anEmptyRepoCreationTokenIsNotSaved() = runTest(dispatcher) {
         val creationTokens = MemoryTokens()
-        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), creationTokens, MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(emptySet()), MemoryTokens(), creationTokens, MemoryDisplay(), FakeOverlay())
 
         viewModel.onRepoCreationTokenInputChange("   ")
         viewModel.saveRepoCreationToken()
@@ -140,7 +162,7 @@ class SettingsViewModelTest {
     fun removingTheRepoCreationTokenForgetsItAndLeavesTheGithubTokenAlone() = runTest(dispatcher) {
         val tokens = MemoryTokens("github_pat_abcd")
         val creationTokens = MemoryTokens("github_pat_create")
-        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, creationTokens, MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, creationTokens, MemoryDisplay(), FakeOverlay())
         advanceUntilIdle()
 
         viewModel.removeRepoCreationToken()
@@ -155,7 +177,7 @@ class SettingsViewModelTest {
     fun theGithubTokenAndTheRepoCreationTokenDoNotTouchEachOther() = runTest(dispatcher) {
         val tokens = MemoryTokens()
         val creationTokens = MemoryTokens("github_pat_create")
-        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, creationTokens, MemoryDisplay())
+        val viewModel = SettingsViewModel(FakeApi(setOf("github_pat_abcd")), tokens, creationTokens, MemoryDisplay(), FakeOverlay())
         viewModel.onRepoCreationTokenInputChange("half typed")
 
         viewModel.onInputChange("github_pat_abcd")

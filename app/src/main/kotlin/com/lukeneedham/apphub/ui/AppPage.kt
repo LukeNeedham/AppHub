@@ -34,5 +34,6 @@ fun AppPage(
         onOpenPullRequest = onOpenPullRequest,
         onOpenWishlist = onOpenWishlist,
         onOpenMore = onOpenMore,
+        onRetryCreation = home::retryCreation,
     )
 }

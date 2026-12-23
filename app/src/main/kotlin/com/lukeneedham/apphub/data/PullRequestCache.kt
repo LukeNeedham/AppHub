@@ -15,6 +15,10 @@ data class CachedPullRequest(val updatedAt: String, val pr: PullRequest)
 interface PullRequestCache {
     fun load(): Map<String, CachedPullRequest>
     fun save(entries: Map<String, CachedPullRequest>)
+
+    /** The `owner/name` of the apps listed at the last load, in order, so Home can list them before it has asked GitHub. */
+    fun loadRepositories(): List<String> = emptyList()
+    fun saveRepositories(repos: List<String>) = Unit
 }
 
 class PrefsPullRequestCache(context: Context) : PullRequestCache {
@@ -37,7 +41,15 @@ class PrefsPullRequestCache(context: Context) : PullRequestCache {
         prefs.edit().putString(KEY, json.encodeToString(serializer, entries)).apply()
     }
 
+    override fun loadRepositories(): List<String> =
+        prefs.getString(REPOS_KEY, null)?.lines()?.filter { it.isNotBlank() } ?: emptyList()
+
+    override fun saveRepositories(repos: List<String>) {
+        prefs.edit().putString(REPOS_KEY, repos.joinToString("\n")).apply()
+    }
+
     private companion object {
         const val KEY = "entries"
+        const val REPOS_KEY = "repositories"
     }
 }

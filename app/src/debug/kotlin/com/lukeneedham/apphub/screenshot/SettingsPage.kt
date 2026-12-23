@@ -22,6 +22,7 @@ private fun SettingsPageScreenshot() {
             onSaveRepoCreationToken = {},
             onRemoveRepoCreationToken = {},
             onShowAutoMergePrsChange = {},
+            onAllowBackgroundOpening = {},
             onBack = {},
             onOpenDebug = {},
         )

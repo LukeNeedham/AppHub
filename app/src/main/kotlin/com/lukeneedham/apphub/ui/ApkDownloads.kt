@@ -1,9 +1,11 @@
 package com.lukeneedham.apphub.ui
 
+import com.lukeneedham.apphub.domain.ActiveDownload
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
 import com.lukeneedham.apphub.domain.ApkOffer
 import com.lukeneedham.apphub.domain.DownloadEvent
+import com.lukeneedham.apphub.domain.DownloadNotifier
 import com.lukeneedham.apphub.domain.DownloadState
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.PullRequest
@@ -25,9 +27,16 @@ class ApkDownloads(
     private val installer: ApkInstaller,
     private val tracker: InstallTracker,
     private val scope: CoroutineScope,
+    private val notifier: DownloadNotifier = DownloadNotifier { },
 ) {
     private val states = mutableMapOf<String, DownloadState>()
     private val jobs = mutableMapOf<String, Job>()
+
+    /** What each build that was downloaded is called in the notification. */
+    private val names = mutableMapOf<String, String>()
+
+    /** The repo whose install was started last: its app is opened once the system reports the install succeeded. */
+    private var installingRepo: String? = null
 
     private val _changes = MutableStateFlow(0)
 
@@ -61,6 +70,7 @@ class ApkDownloads(
     fun download(offer: ApkOffer, fromZip: Boolean = false, url: suspend () -> String) {
         val key = offer.key
         if (jobs[key]?.isActive == true) return
+        names[key] = offer.repo.substringAfter('/')
         jobs[key] = scope.launch {
             try {
                 set(key, DownloadState.Downloading(0, null))
@@ -99,6 +109,7 @@ class ApkDownloads(
         val file = (stateOf(offer) as? DownloadState.Downloaded)?.file ?: return
         tracker.onDownloaded(offer.repo, file)
         tracker.onInstallStarted(offer.repo, offer.buildId)
+        installingRepo = offer.repo
         installer.install(file)
         notifyChanged()
     }
@@ -107,6 +118,11 @@ class ApkDownloads(
     fun onInstallFinished() {
         tracker.confirmPending()
         notifyChanged()
+        // Only a success reaches here, so a cancelled or failed install never opens the app
+        installingRepo?.let { repo ->
+            installingRepo = null
+            open(repo)
+        }
     }
 
     /** Starts the installed app of a PR whose build is installed. */
@@ -133,5 +149,11 @@ class ApkDownloads(
 
     private fun notifyChanged() {
         _changes.value++
+        // The downloads that run are shown outside the app too, which also keeps them alive when the app is closed
+        notifier.show(
+            states.mapNotNull { (key, state) ->
+                (state as? DownloadState.Downloading)?.let { ActiveDownload(names[key] ?: key, it.bytes, it.total) }
+            },
+        )
     }
 }

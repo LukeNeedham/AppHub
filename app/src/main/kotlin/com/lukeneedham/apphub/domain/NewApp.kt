@@ -66,8 +66,10 @@ interface NewAppSource {
      * until it ends. Throws [NewAppException] with a message to show when the repo could not be made or its setup not
      * started, [InvalidTokenException] or [MissingPermissionException] when the token of the workflow calls does not allow
      * them, and an `IOException` for any other failure to reach GitHub.
+     *
+     * With [repoExists] the repo was made by an earlier try, so only its setup is started again.
      */
-    fun create(name: String, stack: NewAppStack, isPrivate: Boolean): Flow<NewAppProgress>
+    fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean = false): Flow<NewAppProgress>
 }
 
 /** GitHub answered 403 or 404: the token may not start the workflow, or cannot see its repo. */

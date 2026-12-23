@@ -12,6 +12,10 @@ import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequest
+import com.lukeneedham.apphub.domain.NewAppCreations
+import com.lukeneedham.apphub.domain.NewAppProgress
+import com.lukeneedham.apphub.domain.NewAppSource
+import com.lukeneedham.apphub.domain.NewAppStack
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.TokenStore
@@ -23,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -33,6 +38,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -82,7 +88,12 @@ class HomeViewModelTest {
             tokens,
             mainBuilds,
             display,
+            NewAppCreations(FakeNewAppSource, CoroutineScope(dispatcher)),
         )
+    }
+
+    private object FakeNewAppSource : NewAppSource {
+        override fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean): Flow<NewAppProgress> = emptyFlow()
     }
 
     private val repo = "LukeNeedham/FlagTutor"
@@ -97,6 +108,8 @@ class HomeViewModelTest {
 
     private class FakeSource(var prs: List<PullRequest>, var repos: List<String> = emptyList()) : PullRequestSource {
         var failure: Exception? = null
+        var cachedRepos: List<String> = emptyList()
+        override fun cachedRepositories() = cachedRepos
         override suspend fun openPullRequests(): List<PullRequest> {
             failure?.let { throw it }
             return prs
@@ -239,6 +252,77 @@ class HomeViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(listOf("LukeNeedham/FlagTutor", "LukeNeedham/Other"), state.repos.map { it.repo })
         assertEquals(listOf(1, 2), state.repos[0].pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun cachedReposShowBeforeTheLoadFinishes() = runTest(dispatcher) {
+        val source = FakeSource(emptyList(), repos = listOf("LukeNeedham/Empty"))
+        source.cachedRepos = listOf("LukeNeedham/Empty")
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore())
+
+        // Nothing has run yet: the apps are there from the cache
+        assertEquals(listOf("LukeNeedham/Empty"), viewModel.uiState.value.repos.map { it.repo })
+    }
+
+    @Test
+    fun aProjectBeingCreatedShowsInTheListWhileItsRepoDoesNotExist() = runTest(dispatcher) {
+        val creations = NewAppCreations(
+            object : NewAppSource {
+                override fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean): Flow<NewAppProgress> =
+                    kotlinx.coroutines.flow.flow { emit(NewAppProgress.Waiting); kotlinx.coroutines.awaitCancellation() }
+            },
+            CoroutineScope(dispatcher),
+        )
+        val source = FakeSource(listOf(pr(1, repo = "LukeNeedham/Other")), repos = listOf("LukeNeedham/Other"))
+        val tracker = FakeTracker()
+        val downloader = FakeDownloader()
+        val viewModel = HomeViewModel(
+            source, downloader, ApkDownloads(downloader, FakeInstaller(), tracker, CoroutineScope(dispatcher)), tracker,
+            FakeTokenStore(), FakeMainBuilds(), FakeDisplaySettings(), creations,
+        )
+        advanceUntilIdle()
+        assertEquals(listOf("LukeNeedham/Other"), viewModel.uiState.value.repos.map { it.repo })
+
+        creations.start("LyricTutor", NewAppStack.Kmp, false)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("LukeNeedham/Other", "LukeNeedham/LyricTutor"), state.repos.map { it.repo })
+        assertEquals("LyricTutor", state.repos.last().creation?.name)
+
+        // Once the repo is listed, the real one replaces it
+        source.repos = listOf("LukeNeedham/Other", "LukeNeedham/LyricTutor")
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertEquals(listOf("LukeNeedham/Other", "LukeNeedham/LyricTutor"), viewModel.uiState.value.repos.map { it.repo })
+        assertNull(viewModel.uiState.value.repos.last().creation)
+    }
+
+    @Test
+    fun aProjectThatIsCreatedIsAnAppLikeAnyOtherEvenBeforeTheListHasIt() = runTest(dispatcher) {
+        val creations = NewAppCreations(
+            object : NewAppSource {
+                override fun create(name: String, stack: NewAppStack, isPrivate: Boolean, repoExists: Boolean): Flow<NewAppProgress> =
+                    flowOf(NewAppProgress.Waiting, NewAppProgress.Done("LukeNeedham/LyricTutor", "run-url"))
+            },
+            CoroutineScope(dispatcher),
+        )
+        val source = FakeSource(emptyList(), repos = listOf("LukeNeedham/Other"))
+        val tracker = FakeTracker()
+        val downloader = FakeDownloader()
+        val viewModel = HomeViewModel(
+            source, downloader, ApkDownloads(downloader, FakeInstaller(), tracker, CoroutineScope(dispatcher)), tracker,
+            FakeTokenStore(), FakeMainBuilds(listOf(apk("abc1234"))), FakeDisplaySettings(), creations,
+        )
+        advanceUntilIdle()
+
+        creations.start("LyricTutor", NewAppStack.Kmp, false)
+        advanceUntilIdle()
+
+        val section = viewModel.uiState.value.repos.single { it.repo == "LukeNeedham/LyricTutor" }
+        assertNull(section.creation)
+        assertTrue(section.pullRequests.isEmpty())
+        assertEquals("abc1234", section.mainBuild!!.apk.commit)
     }
 
     @Test

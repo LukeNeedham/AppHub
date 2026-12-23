@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import com.lukeneedham.apphub.domain.DeepLink
 import com.lukeneedham.common.logger.Logger
+import com.lukeneedham.apphub.data.AppUpdatedNotification
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.domain.LinkTarget
 import com.lukeneedham.apphub.domain.PullRequestRef
@@ -36,6 +37,12 @@ class MainActivity : ComponentActivity() {
         // After a rotation or process restart the saved back stack already has the page
         if (savedInstanceState == null) open(intent)
         setContent { Root(pendingLink = pendingLink, onLinkShown = { pendingLink = null }) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // AppHub is open: the notice that it was updated is no use any more
+        AppUpdatedNotification.cancel(this)
     }
 
     /** Without this the notification that keeps the sessions alive in the background is never shown (Android 13 and later). */

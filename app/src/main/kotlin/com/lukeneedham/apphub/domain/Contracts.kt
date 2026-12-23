@@ -15,6 +15,9 @@ interface PullRequestSource {
     /** The `owner/name` of every repo to list, with or without open pull requests. */
     suspend fun repositories(): List<String> = emptyList()
 
+    /** The repos [repositories] found last time, to show before the next load finishes. */
+    fun cachedRepositories(): List<String> = emptyList()
+
     /** What the last successful (or partly successful) load found, to show before the next one finishes. */
     fun cached(): List<PullRequest> = emptyList()
 

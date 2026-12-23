@@ -16,7 +16,21 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import com.lukeneedham.apphub.domain.matchingRepos
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,6 +65,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -126,7 +141,7 @@ data class MainBuildActions(
  *
  * @param initialRepo the project to show first (from a link), or null for the first.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun HomePageContent(
     state: HomeUiState,
@@ -146,6 +161,8 @@ internal fun HomePageContent(
     var jumpId by remember { mutableIntStateOf(0) }
     // The projects may load after the page opens: go to the linked one once it is there, once only
     var linkShown by rememberSaveable(initialRepo) { mutableStateOf(false) }
+    // Until the linked project is shown, the row and the pager wait (empty), so they never flash the first project on the way
+    val ready = initialRepo == null || linkShown || !state.isLoading
     LaunchedEffect(initialRepo, repos) {
         val index = repos.indexOf(initialRepo)
         if (!linkShown && index >= 0) {
@@ -156,6 +173,31 @@ internal fun HomePageContent(
     val selectedIndex = pagerState.currentPage.coerceIn(0, repos.size)
     // The app whose options sheet is open
     var optionsRepo by rememberSaveable { mutableStateOf<String?>(null) }
+    // Search mode: the row shows only the apps matching the query, and everything under it is hidden
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    fun endSearch() {
+        searching = false
+        query = ""
+        focusManager.clearFocus()
+        keyboard?.hide()
+    }
+    BackHandler(enabled = searching) { endSearch() }
+    // Closing the keyboard by hand leaves search mode too; only once it has been shown, as it takes a moment to open
+    val imeVisible = WindowInsets.isImeVisible
+    var imeWasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(searching, imeVisible) {
+        if (!searching) {
+            imeWasShown = false
+        } else if (imeVisible) {
+            imeWasShown = true
+        } else if (imeWasShown) {
+            endSearch()
+        }
+    }
+    val shownRepos = if (searching) matchingRepos(repos, query) else repos
     optionsRepo?.let { repo ->
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
             Text(
@@ -187,6 +229,11 @@ internal fun HomePageContent(
                 TopAppBar(
                     title = { Text("AppHub", fontWeight = FontWeight.Bold) },
                     actions = {
+                        if (!searching) {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(painterResource(R.drawable.ic_search), contentDescription = "Search apps")
+                            }
+                        }
                         IconButton(onClick = onOpenAllWishlists) {
                             Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "All wishlists")
                         }
@@ -200,25 +247,36 @@ internal fun HomePageContent(
                         scrolledContainerColor = background,
                     ),
                 )
-                RepoNavigation(
-                    repos = repos,
-                    prCounts = state.repos.map { it.pullRequests.size },
-                    selectedIndex = selectedIndex,
+                if (!ready) Spacer(Modifier.height(80.dp)) else RepoNavigation(
+                    repos = shownRepos,
+                    prCounts = shownRepos.map { repo -> state.repos.firstOrNull { it.repo == repo }?.pullRequests?.size ?: 0 },
+                    searching = searching,
+                    selectedIndex = if (searching) -1 else selectedIndex,
                     // The row has already settled on the project it jumps to, so it ignores the pager passing the ones between
                     followList = !jumping,
                     onSelect = { index ->
-                        val id = ++jumpId
-                        scope.launch {
-                            jumping = true
-                            try {
-                                pagerState.animateScrollToPage(index)
-                            } finally {
-                                // A later jump has taken over if the id moved on
-                                if (id == jumpId) jumping = false
+                        if (searching) {
+                            // Picking a match ends the search, closes the keyboard and shows that app
+                            val target = repos.indexOf(shownRepos.getOrNull(index))
+                            endSearch()
+                            if (target >= 0) scope.launch { pagerState.scrollToPage(target) }
+                        } else {
+                            val id = ++jumpId
+                            scope.launch {
+                                jumping = true
+                                try {
+                                    pagerState.animateScrollToPage(index)
+                                } finally {
+                                    // A later jump has taken over if the id moved on
+                                    if (id == jumpId) jumping = false
+                                }
                             }
                         }
                     },
                 )
+                if (searching) {
+                    SearchField(query = query, onQueryChange = { query = it }, onClose = ::endSearch)
+                }
             }
         },
     ) { padding ->
@@ -227,7 +285,7 @@ internal fun HomePageContent(
             if (repos.isEmpty() && state.error != null) {
                 Box(Modifier.padding(16.dp)) { ErrorCard(state.error, onRetry = onRefresh) }
             }
-            HorizontalPager(
+            if (!searching && ready) HorizontalPager(
                 state = pagerState,
                 // The page count can shrink before this composition has the shorter list: never index past it
                 key = { repos.getOrNull(it) ?: if (it == repos.size) NewAppKey else "extra-$it" },
@@ -258,7 +316,7 @@ private fun LazyListState.centredIndex(): Int? {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedIndex: Int, followList: Boolean, onSelect: (Int) -> Unit) {
+private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: Boolean, selectedIndex: Int, followList: Boolean, onSelect: (Int) -> Unit) {
     val rowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val itemSize = 44.dp
@@ -285,6 +343,8 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
                 touched = false
             } else if (userScroll) {
                 userScroll = false
+                // While searching, scrolling only browses the matches: a tap picks one
+                if (searching) return@collect
                 val centred = rowState.centredIndex()
                 // Even when it is the selected one already: at the top of the list the first project counts as selected
                 // while the summary above it is still showing, and selecting it scrolls the project itself to the top
@@ -293,8 +353,13 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
         }
     }
     // The list scrolling to another project moves the row to its icon
-    LaunchedEffect(selectedIndex, repos.size) {
-        if (followList && !userScroll && !rowState.isScrollInProgress) rowState.animateScrollToItem(selectedIndex)
+    var placed by remember { mutableStateOf(false) }
+    LaunchedEffect(selectedIndex, repos.size, searching) {
+        if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) {
+            // The first placement is a jump, not a scroll through the apps in between
+            if (placed) rowState.animateScrollToItem(selectedIndex) else rowState.scrollToItem(selectedIndex)
+            placed = true
+        }
     }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -308,7 +373,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            itemsIndexed(repos + NewAppKey, key = { _, repo -> repo }) { index, repo ->
+            itemsIndexed(if (searching) repos else repos + NewAppKey, key = { _, repo -> repo }) { index, repo ->
                 val isNew = repo == NewAppKey
                 val name = if (isNew) "New project" else repo.substringAfter('/')
                 val count = prCounts.getOrElse(index) { 0 }
@@ -375,6 +440,50 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, selectedInd
             }
         }
     }
+}
+
+/** The box that filters the icon row while searching; it takes the focus (and so the keyboard) as it appears. */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val colors = AppTheme.current.colors
+    val textStyle = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, color = colors.text.primary)
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = textStyle,
+        cursorBrush = SolidColor(colors.text.primary),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onClose() }),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus),
+        decorationBox = { field ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colors.card)
+                    .border(1.dp, colors.border, RoundedCornerShape(24.dp))
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = colors.text.secondary)
+                Box(Modifier.weight(1f)) {
+                    if (query.isEmpty()) Text("Search apps", style = textStyle.copy(color = colors.text.secondary))
+                    field()
+                }
+                // Leaves search mode, like the system back
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    contentDescription = "Close search",
+                    tint = colors.text.secondary,
+                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize(),
+                )
+            }
+        },
+    )
 }
 
 /** The key of the last item of the icon row, which is the page that creates a project; no repo is named so. */

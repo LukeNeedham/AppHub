@@ -143,6 +143,7 @@ private fun HomePageScreenshot() {
                         onOpenPullRequest = {},
                         onOpenWishlist = {},
                         onOpenMore = {},
+                        onRetryCreation = {},
                     )
                 },
             )

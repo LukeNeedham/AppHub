@@ -8,10 +8,11 @@ import kotlinx.serialization.Serializable
 sealed interface Route : NavKey {
     /**
      * The one page of the apps: a pager with one page per app, under the row of their icons. [repo] is the app to
-     * show first (`owner/name`), set when opened from a link.
+     * show first (`owner/name`), set when opened from a link. [openedAt] is set with it, so every link is a new entry
+     * with a fresh state, even when the same app was opened by a link before.
      */
     @Serializable
-    data class Home(val repo: String? = null) : Route
+    data class Home(val repo: String? = null, val openedAt: Long = 0) : Route
 
     /**
      * The page of one pull request. [repo] is `owner/name`. [openedAt] is set when opened from a deep link, so opening

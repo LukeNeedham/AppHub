@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.apphub.R
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -48,6 +50,7 @@ fun SettingsPage(
 ) {
     val viewModel = koinViewModel<SettingsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
     SettingsPageContent(
         state = state,
         onInputChange = viewModel::onInputChange,
@@ -57,6 +60,7 @@ fun SettingsPage(
         onSaveRepoCreationToken = viewModel::saveRepoCreationToken,
         onRemoveRepoCreationToken = viewModel::removeRepoCreationToken,
         onShowAutoMergePrsChange = viewModel::setShowAutoMergePrs,
+        onAllowBackgroundOpening = viewModel::requestBackgroundOpening,
         onBack = onBack,
         onOpenDebug = onOpenDebug,
     )

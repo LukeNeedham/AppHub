@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.lukeneedham.apphub.domain.GITHUB_OWNER
 import com.lukeneedham.common.DebugKit
 import com.lukeneedham.common.ui.CrashesPage
 import com.lukeneedham.common.ui.DebugPage
@@ -26,6 +27,12 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenWishlist = { navigateTo(Route.Wishlist(it)) },
                 onOpenAllWishlists = { navigateTo(Route.AllWishlists) },
                 onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
+                onNewAppCreated = { name ->
+                    // Home is shown again on the new app, which is in its row at once, with its progress as its page
+                    val openedAt = EntryIdentity.create()
+                    backStack.removeLastOrNull()
+                    backStack.add(Route.Home("$GITHUB_OWNER/$name", openedAt))
+                },
             )
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)
