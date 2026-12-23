@@ -327,6 +327,8 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     var userScroll by remember { mutableStateOf(false) }
     // The icon picked in a search and where it was in the row: once the whole row is back it stays there and the others fill in around it
     var anchor by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    // Whether the list has shown the picked project yet (it follows the pick a moment later)
+    var anchorSelected by remember { mutableStateOf(false) }
 
     LaunchedEffect(rowState) {
         rowState.interactionSource.interactions.collect {
@@ -363,11 +365,15 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
         if (picked != null && !searching) {
             val target = repos.indexOf(picked.first)
             if (target >= 0) {
-                // No scroll and no snap: the picked icon keeps its place on screen
-                rowState.scrollToItem(target, -picked.second)
-                placed = true
-                if (selectedIndex == target) anchor = null
-                return@LaunchedEffect
+                if (selectedIndex == target || !anchorSelected) {
+                    // No scroll and no snap: the picked icon keeps its place on screen, and is drawn as the selected one there
+                    rowState.scrollToItem(target, -picked.second)
+                    placed = true
+                    if (selectedIndex == target) anchorSelected = true
+                    return@LaunchedEffect
+                }
+                // The list has moved on to another project since: the row follows it again
+                anchor = null
             }
         }
         if (selectedIndex >= 0 && followList && !userScroll && !rowState.isScrollInProgress) {
@@ -401,7 +407,13 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                             val item = info.visibleItemsInfo.firstOrNull { it.index == index }
                             val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2f
                             val distance = if (item == null) 1f else kotlin.math.abs(item.offset + item.size / 2f - middle) / (item.size + gapPx)
-                            val scale = 1.3f - 0.45f * distance.coerceIn(0f, 1f)
+                            // The icon picked in a search is the selected one, wherever it sits in the row
+                            val pinned = anchor?.first
+                            val scale = if (pinned != null && !searching) {
+                                if (pinned == repo) 1.3f else 0.85f
+                            } else {
+                                1.3f - 0.45f * distance.coerceIn(0f, 1f)
+                            }
                             scaleX = scale
                             scaleY = scale
                         },
@@ -411,6 +423,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                             if (searching) {
                                 val offset = rowState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset ?: 0
                                 anchor = repo to offset
+                                anchorSelected = false
                             } else {
                                 anchor = null
                                 scope.launch { rowState.animateScrollToItem(index) }
