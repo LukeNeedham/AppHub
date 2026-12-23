@@ -914,8 +914,9 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
 }
 
 /**
- * The icon of [repo] as it is on its default branch now. Neither Coil cache is read, and the URL changes every minute,
- * so GitHub's own CDN cache (five minutes, keyed by URL) cannot serve an old icon for long either.
+ * The icon of [repo] as it is on its default branch now. The URL changes every minute, so neither Coil's memory cache nor GitHub's own
+ * CDN cache (five minutes, keyed by URL) can serve an old icon for long. The memory cache is read, so an icon that was shown a moment ago
+ * (the row coming back after a search) is there on the first frame and does not pop in; the disk cache is not, so a new start fetches it again.
  */
 // lint:ignore clock-in-composable: the time only makes the URL change every minute, it is not shown
 @Composable
@@ -924,7 +925,6 @@ internal fun freshIconRequest(repo: String): ImageRequest {
     return remember(repo) {
         ImageRequest.Builder(context)
             .data(repoIconUrl(repo) + "?t=" + System.currentTimeMillis() / 60_000)
-            .memoryCachePolicy(CachePolicy.DISABLED)
             .diskCachePolicy(CachePolicy.DISABLED)
             .build()
     }
