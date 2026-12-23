@@ -235,7 +235,8 @@ class NewAppRepositoryTest {
     fun `the stack that was chosen goes to the repo and to the workflow`() = runTest {
         val api = FakeApi(happyAnswers)
 
-        repository(api).create("MySite", NewAppStack.NextJs, isPrivate = false).toList()
+        // The run of the fake is the one titled "New App LyricTutor"
+        repository(api).create("LyricTutor", NewAppStack.NextJs, isPrivate = false).toList()
 
         assertEquals(listOf(NewAppStack.NextJs, NewAppStack.NextJs), api.stacks)
     }

@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241zUgyjweL5WnH9Zo",
+  "description": "The unit tests of AppHub had never run in CI. Run for the first time (`./gradlew testDebugUnitTest`), they did not compile and, once they did, 5 of 204 failed. All 204 pass now. No test was skipped, disabled or deleted.\n\n**Two bugs in the app, found by the tests:**\n- **Preview changes were doubled**: for a comment in the table layout, `CommentParser.parsePreviewSections` also read the images inside the table rows, so every change was listed again under the name of its image's alt text (`x`). It now skips table rows. (`CommentParserTest.previewChangesAreReadFromTheTable` and `theNewestPreviewCommentWins`)\n- **The saved pull request was not shown on the first frame**: `PullRequestViewModel` published its state only from the first coroutine, so the page of a saved PR was empty until it ran. It publishes in `init` now. (`PullRequestViewModelTest.theSavedPullRequestShowsWhileTheListLoads`)\n\n**Three mistakes in the tests:**\n- `WishlistTest`: the `delete` of the fake source was written inside the body of `update`, so the test did not compile.\n- `CommentParserTest.newestApkCommentAndWebLinkWin` expected no build time, which the parser reads (as `succeededComment` already says).\n- `NewAppRepositoryTest`: it created `MySite` but the fake lists the run `New App LyricTutor`, so the run was never found.\n\nThis PR does not have the `test` job yet: it comes with the sync of `ci-workflows` #141.",
+  "testing": [
+    "Open a pull request in AppHub whose PR comment lists changed previews as a table: each preview is listed once, with its own name.",
+    "Open a pull request page you opened before, with the network off: the saved pull request shows at once, then the error.",
+    "Create a new app of the Next.js stack from New project: the progress follows the run to the end."
+  ]
+}
