@@ -914,19 +914,35 @@ private fun rememberNowMillis(sinceMillis: Long?): Long {
 }
 
 /**
- * The icon of [repo] as it is on its default branch now. The URL changes every minute, so neither Coil's memory cache nor GitHub's own
- * CDN cache (five minutes, keyed by URL) can serve an old icon for long. The memory cache is read, so an icon that was shown a moment ago
- * (the row coming back after a search) is there on the first frame and does not pop in; the disk cache is not, so a new start fetches it again.
+ * The icon of [repo] as it is on its default branch now. An icon that has been shown before may be up to a minute old: its URL changes
+ * every minute, so neither Coil's memory cache (read, so the icon is there on the first frame and does not pop in) nor GitHub's own CDN
+ * cache (five minutes, keyed by URL) can serve an old one for long. A repo with no icon yet is asked again every time its icon is
+ * composed, with no cache, so a newly pushed icon shows at once. The disk cache is never read.
  */
-// lint:ignore clock-in-composable: the time only makes the URL change every minute, it is not shown
+// lint:ignore clock-in-composable: the time only makes the URL change, it is not shown
 @Composable
 internal fun freshIconRequest(repo: String): ImageRequest {
     val context = LocalContext.current
     return remember(repo) {
+        val known = IconsShown.has(repo)
+        val stamp = if (known) System.currentTimeMillis() / 60_000 else System.currentTimeMillis()
         ImageRequest.Builder(context)
-            .data(repoIconUrl(repo) + "?t=" + System.currentTimeMillis() / 60_000)
+            .data(repoIconUrl(repo) + "?t=" + stamp)
+            .memoryCachePolicy(if (known) CachePolicy.ENABLED else CachePolicy.DISABLED)
             .diskCachePolicy(CachePolicy.DISABLED)
+            .listener(onSuccess = { _, _ -> IconsShown.add(repo) })
             .build()
+    }
+}
+
+/** The repos whose icon has loaded in this run of the app: only those are worth keeping for a minute. */
+private object IconsShown {
+    private val repos = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    fun has(repo: String) = repos.contains(repo)
+
+    fun add(repo: String) {
+        repos.add(repo)
     }
 }
 
