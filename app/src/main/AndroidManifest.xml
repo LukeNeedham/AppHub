@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Compare the installed version of any app with the PR's build; the app is not on Play -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Lets AppHub open its screens from the background: the install prompt of a finished download, and AppHub itself after an update. Allowed in Settings -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Keeps the downloads running when the app is closed (DownloadService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />

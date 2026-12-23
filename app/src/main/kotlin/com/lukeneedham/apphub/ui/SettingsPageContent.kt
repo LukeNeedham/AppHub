@@ -58,6 +58,7 @@ internal fun SettingsPageContent(
     onSaveRepoCreationToken: () -> Unit,
     onRemoveRepoCreationToken: () -> Unit,
     onShowAutoMergePrsChange: (Boolean) -> Unit,
+    onAllowBackgroundOpening: () -> Unit,
     onBack: () -> Unit,
     onOpenDebug: (() -> Unit)?,
 ) {
@@ -84,6 +85,7 @@ internal fun SettingsPageContent(
             GithubCard(state, onInputChange, onSave, onRemove)
             RepoCreationTokenCard(state, onRepoCreationTokenInputChange, onSaveRepoCreationToken, onRemoveRepoCreationToken)
             AutoMergeRow(state.showAutoMergePrs, onShowAutoMergePrsChange)
+            BackgroundOpeningCard(state.canOpenFromBackground, onAllowBackgroundOpening)
             if (onOpenDebug != null) {
                 SettingsRow(title = "Debug", subtitle = "Logs, crashes, network and animation speed", onClick = onOpenDebug)
             }
@@ -236,6 +238,24 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
+private fun BackgroundOpeningCard(allowed: Boolean, onAllow: () -> Unit) {
+    Card {
+        Text("Open from the background", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
+        Text(
+            "Android only lets an app open its own screens while it is closed if it may draw over other apps. With it, the install prompt " +
+                "appears when a download finishes in the background, and AppHub starts again by itself after it updated itself.",
+            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
+            color = AppTheme.current.colors.text.secondary,
+        )
+        if (allowed) {
+            Text("Allowed", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp), color = AppTheme.current.colors.status.installed)
+        } else {
+            OutlinedButton(onClick = onAllow, shape = CircleShape) { Text("Allow") }
+        }
+    }
+}
+
+@Composable
 private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -294,6 +314,7 @@ private fun Preview() {
             onSaveRepoCreationToken = {},
             onRemoveRepoCreationToken = {},
             onShowAutoMergePrsChange = {},
+            onAllowBackgroundOpening = {},
             onBack = {},
             onOpenDebug = {},
         )

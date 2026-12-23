@@ -32,13 +32,23 @@ class InstallResultReceiver : BroadcastReceiver() {
                 } catch (e: Exception) {
                     Logger.e("Could not open the install confirmation", e, tag = "Install")
                 }
+                // The system may not have let it open from the background: the notification does, when it is tapped
+                try {
+                    InstallReadyNotification.post(context, confirm)
+                } catch (e: Exception) {
+                    Logger.w("Could not post the install notification", e, tag = "Install")
+                }
             }
             PackageInstaller.STATUS_SUCCESS -> {
+                InstallReadyNotification.cancel(context)
                 Logger.i("Install finished", tag = "Install")
                 // The install finishes after AppHub may already be back on screen, so tell it now
                 GlobalContext.getOrNull()?.get<ApkDownloads>()?.onInstallFinished()
             }
-            else -> Logger.w("Install failed, status $status: $message", tag = "Install")
+            else -> {
+                InstallReadyNotification.cancel(context)
+                Logger.w("Install failed, status $status: $message", tag = "Install")
+            }
         }
     }
 }

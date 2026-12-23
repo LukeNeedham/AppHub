@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.di
 
 import com.lukeneedham.apphub.data.AndroidApkInstaller
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
+import com.lukeneedham.apphub.data.AndroidOverlayPermission
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
@@ -32,6 +33,7 @@ import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.NewAppCreations
+import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RemoveAppSource
@@ -78,12 +80,13 @@ object KoinModules {
         single<InstallTracker> { PrefsInstallTracker(androidContext()) }
         single<TestProgress> { PrefsTestProgress(androidContext()) }
         single(named(KoinQualifier.APPLICATION_SCOPE)) { ApplicationScope.create() }
+        single<OverlayPermission> { AndroidOverlayPermission(androidContext()) }
         single<DownloadNotifier> { AndroidDownloadNotifier(androidContext()) }
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE)), get()) }
         single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
         viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }
-        viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get()) }
+        viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get(), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }

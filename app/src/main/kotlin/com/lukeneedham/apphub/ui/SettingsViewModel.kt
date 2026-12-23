@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.InvalidTokenException
+import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.common.logger.Logger
@@ -24,6 +25,7 @@ class SettingsViewModel(
     private val tokenStore: TokenStore,
     private val repoCreationTokenStore: TokenStore,
     private val displaySettings: DisplaySettings,
+    private val overlayPermission: OverlayPermission,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(stateFor(tokenStore.token.value))
@@ -37,6 +39,11 @@ class SettingsViewModel(
         displaySettings.setShowAutoMergePrs(show)
         _uiState.update { it.copy(showAutoMergePrs = show) }
     }
+
+    /** Call when the page is shown again: the permission is given on a screen of the system. */
+    fun onResume() = _uiState.update { it.copy(canOpenFromBackground = overlayPermission.isGranted) }
+
+    fun requestBackgroundOpening() = overlayPermission.request()
 
     fun onInputChange(input: String) = _uiState.update { it.copy(input = input, error = null) }
 
@@ -102,5 +109,6 @@ class SettingsViewModel(
         hasRepoCreationToken = repoCreationTokenStore.token.value != null,
         repoCreationTokenInput = repoCreationInput,
         showAutoMergePrs = displaySettings.showAutoMergePrs.value,
+        canOpenFromBackground = overlayPermission.isGranted,
     )
 }
