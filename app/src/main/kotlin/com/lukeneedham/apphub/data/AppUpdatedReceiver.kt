@@ -3,6 +3,7 @@ package com.lukeneedham.apphub.data
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import com.lukeneedham.common.logger.Logger
 
 /**
@@ -15,7 +16,7 @@ class AppUpdatedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
-        Logger.i("AppHub was updated, starting it again", tag = "Install")
+        Logger.i("AppHub was updated, starting it again (may draw over other apps: ${Settings.canDrawOverlays(context)})", tag = "Install")
         try {
             context.startActivity(launch)
         } catch (e: Exception) {
