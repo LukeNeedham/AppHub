@@ -30,7 +30,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- https://www.lukeneedham.com/apphub/pr/<id>/<number>: opens that pull request's page, the id being the app's AppHub id (never its repo name). autoVerify needs
+            <!-- https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>: opens that pull request's page, the id being the app's AppHub id (never its repo name). autoVerify needs
                  https://www.lukeneedham.com/.well-known/assetlinks.json to list this app; see the README -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -39,9 +39,9 @@
                 <data
                     android:scheme="https"
                     android:host="www.lukeneedham.com"
-                    android:pathPrefix="/apphub/pr/" />
+                    android:pathPrefix="/applink/apphub/pr/" />
             </intent-filter>
-            <!-- https://www.lukeneedham.com/apphub/app/<id>: opens that app's page. The id is the `id` of its entry in apps.json of
+            <!-- https://www.lukeneedham.com/applink/apphub/app/<id>: opens that app's page. The id is the `id` of its entry in apps.json of
                  ci-workflows, which does not change when the repo or the package is renamed -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -50,7 +50,17 @@
                 <data
                     android:scheme="https"
                     android:host="www.lukeneedham.com"
-                    android:pathPrefix="/apphub/app/" />
+                    android:pathPrefix="/applink/apphub/app/" />
+            </intent-filter>
+            <!-- The old links, without applink/ (/apphub/pr/<id>/<number> and /apphub/app/<id>), which were pasted into PRs and chats before the move: still opened here -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="www.lukeneedham.com"
+                    android:pathPrefix="/apphub/" />
             </intent-filter>
         </activity>
 
