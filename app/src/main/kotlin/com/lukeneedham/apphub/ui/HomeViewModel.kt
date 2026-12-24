@@ -19,7 +19,6 @@ import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.domain.WebsitePreview
-import com.lukeneedham.apphub.domain.isAutoMerge
 import com.lukeneedham.apphub.domain.mainKey
 import com.lukeneedham.apphub.domain.newClaudeSessionUrl
 import com.lukeneedham.apphub.domain.repoUrl
@@ -264,7 +263,7 @@ class HomeViewModel(
     private fun publish() {
         val showAutoMerge = displaySettings.showAutoMergePrs.value
         val withPullRequests = pullRequests
-            .filter { showAutoMerge || !it.isAutoMerge() }
+            .filter { showAutoMerge || !it.autoMerge }
             .groupBy { it.repo }
             .map { (repo, prs) ->
                 RepoSection(

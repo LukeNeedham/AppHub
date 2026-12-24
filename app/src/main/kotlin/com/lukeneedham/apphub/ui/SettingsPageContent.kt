@@ -267,7 +267,7 @@ private fun AutoMergeRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text("Show auto merge PRs", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
                 Text(
-                    "PRs with [auto-merge] in their title. When off, they are hidden from the home page.",
+                    "PRs that merge themselves (\"automerge\": true in their pr.json). When off, they are hidden from the home page.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                     color = AppTheme.current.colors.text.secondary,
                 )

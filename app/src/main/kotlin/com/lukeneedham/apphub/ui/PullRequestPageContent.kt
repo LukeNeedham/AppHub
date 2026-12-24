@@ -155,7 +155,10 @@ internal fun PullRequestPageContent(
 
                 val pr = item.pr
 
-                Text(pr.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(pr.title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp), modifier = Modifier.weight(1f, fill = false))
+                    if (pr.autoMerge) AutoMergeIcon(size = 22.dp)
+                }
                 Text(
                     "#${pr.number} · ${pr.author}" + if (pr.isDraft) " · draft" else "",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp),

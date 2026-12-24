@@ -4,6 +4,7 @@ import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.CommentParser
 import com.lukeneedham.apphub.domain.GeneratedDescription
 import com.lukeneedham.apphub.domain.PreviewChange
+import com.lukeneedham.apphub.domain.PrFile
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.WebsitePreview
@@ -79,7 +80,7 @@ class PullRequestRepository(
                 val limit = Semaphore(4)
                 issues.map { issue ->
                     async {
-                        resolved[issue.key] = limit.withPermit { fetch(issue) }
+                        resolved[issue.key] = limit.withPermit { fetch(issue, known[issue.key]) }
                     }
                 }.awaitAll()
             }
@@ -93,7 +94,7 @@ class PullRequestRepository(
         return ordered.map { it.pr }
     }
 
-    private suspend fun fetch(issue: OpenIssue): CachedPullRequest {
+    private suspend fun fetch(issue: OpenIssue, known: CachedPullRequest? = null): CachedPullRequest {
         val repo = issue.repo
         val generated = GeneratedDescription.isGenerated(issue.body)
         // The description CI generates says everything the comments used to: only a PR from before that needs its comments
@@ -116,6 +117,7 @@ class PullRequestRepository(
             previewChanges = CommentParser.parsePreviewChanges(bodies)
         }
         val apk = parsed.withPreviousBuildTime(repo)
+        val autoMerge = autoMergeOf(issue, known)
         return CachedPullRequest(
             updatedAt = issue.updatedAt,
             pr = PullRequest(
@@ -135,8 +137,27 @@ class PullRequestRepository(
                 testSteps = if (generated) GeneratedDescription.testSteps(issue.body) else emptyList(),
                 website = website,
                 state = issue.state,
+                autoMerge = autoMerge,
             ),
         )
+    }
+
+    /**
+     * Whether `PRs/<branch>/pr.json` says `"automerge": true`. The file changes only with a push, which changes `updated_at`, so the answer
+     * of an earlier refresh stands while that is the same; a failed read keeps the earlier answer (or false) instead of failing the refresh.
+     */
+    private suspend fun autoMergeOf(issue: OpenIssue, known: CachedPullRequest?): Boolean {
+        if (known != null && known.updatedAt == issue.updatedAt) return known.pr.autoMerge
+        val branch = issue.headRef ?: return known?.pr?.autoMerge ?: false
+        return try {
+            PrFile.isAutoMerge(api.fileOnBranch(issue.repo, PrFile.pathOf(branch), branch))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RateLimitException) {
+            throw e
+        } catch (e: Exception) {
+            known?.pr?.autoMerge ?: false
+        }
     }
 
     /** A stale APK is dated by the release it was published in: the comment says nothing of when it was built. */

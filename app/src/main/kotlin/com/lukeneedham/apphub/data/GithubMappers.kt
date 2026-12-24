@@ -19,6 +19,8 @@ internal data class OpenIssue(
     val body: String?,
     val updatedAt: String,
     val state: PullRequestState = PullRequestState.Open,
+    /** The branch the PR is from; null when GitHub did not say (the search, a fork). */
+    val headRef: String? = null,
 ) {
     val key: String get() = "$repo#$number"
 
@@ -42,6 +44,7 @@ internal fun IssueDto.toOpenIssue(): OpenIssue? {
         url = url,
         isDraft = draft == true,
         body = body,
+        headRef = head?.ref,
         updatedAt = updatedAt.orEmpty(),
         state = when {
             pullRequest?.mergedAt != null -> PullRequestState.Merged
