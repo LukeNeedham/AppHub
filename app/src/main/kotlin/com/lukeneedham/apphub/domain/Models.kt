@@ -91,6 +91,8 @@ data class PullRequest(
     /** The preview of a website (a project with no APK); null for an app, or before the CI has commented. */
     val website: WebsitePreview? = null,
     val state: PullRequestState = PullRequestState.Open,
+    /** CI merges this PR itself once every job has passed: `"automerge": true` in its `pr.json`. */
+    val autoMerge: Boolean = false,
 ) {
     val key: String get() = "$repo#$number"
 

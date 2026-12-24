@@ -12,7 +12,9 @@ import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import kotlinx.coroutines.test.runTest
 import com.lukeneedham.apphub.domain.WebsitePreview
+import com.lukeneedham.apphub.data.HeadDto
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,6 +33,12 @@ class PullRequestRepositoryTest {
     )
 
     private class FakeApi(var issues: List<IssueDto>, var comment: String) : GithubApi {
+        var prFile: String? = null
+        val fileCalls = mutableListOf<String>()
+        override suspend fun fileOnBranch(repo: String, path: String, branch: String): String? {
+            fileCalls += "$path@$branch"
+            return prFile
+        }
         val commentCalls = mutableListOf<Int>()
         var rateLimitedOn: Int? = null
         override suspend fun openPullRequests() = issues
@@ -66,6 +74,32 @@ class PullRequestRepositoryTest {
         api.commentCalls.clear()
         repository.openPullRequests()
         assertEquals(listOf(1, 2), api.commentCalls.sorted())
+    }
+
+    @Test
+    fun autoMergeComesFromThePrJsonOfTheBranchNotTheTitle() = runTest {
+        val api = FakeApi(listOf(issue(1, "t1").copy(head = HeadDto("bump/common"), title = "Plain title")), comment)
+        api.prFile = """{"type":"ci","automerge":true,"description":"x"}"""
+        val cache = MemoryCache()
+        val repository = PullRequestRepository(api, cache)
+
+        assertTrue(repository.openPullRequests().single().autoMerge)
+        assertEquals(listOf("PRs/bump/common/pr.json@bump/common"), api.fileCalls)
+
+        // Nothing pushed since: the file is not read again
+        assertTrue(repository.openPullRequests().single().autoMerge)
+        assertEquals(1, api.fileCalls.size)
+
+        api.prFile = """{"type":"llm"}"""
+        api.issues = listOf(issue(1, "t2").copy(head = HeadDto("bump/common")))
+        assertFalse(repository.openPullRequests().single().autoMerge)
+    }
+
+    @Test
+    fun theTitleTagNoLongerMeansAutoMerge() = runTest {
+        val api = FakeApi(listOf(issue(1, "t1").copy(head = HeadDto("fix"), title = "[auto-merge] Fix")), comment)
+        api.prFile = """{"type":"llm"}"""
+        assertFalse(PullRequestRepository(api, MemoryCache()).openPullRequests().single().autoMerge)
     }
 
     @Test

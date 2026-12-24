@@ -60,6 +60,7 @@ class HomeViewModelTest {
         repo: String = "LukeNeedham/FlagTutor",
         commit: String = "abc1234",
         title: String = "PR $number",
+        autoMerge: Boolean = false,
     ) = PullRequest(
         repo = repo,
         number = number,
@@ -69,6 +70,7 @@ class HomeViewModelTest {
         isDraft = false,
         apk = ApkBuild.Succeeded("https://github.com/$repo/releases/download/b-$number/app-debug.apk", commit),
         webUrl = null,
+        autoMerge = autoMerge,
     )
 
     private fun viewModel(
@@ -161,7 +163,7 @@ class HomeViewModelTest {
 
     @Test
     fun autoMergePullRequestsAreHiddenUntilTheSettingIsOn() = runTest(dispatcher) {
-        val source = FakeSource(listOf(pr(1), pr(2, title = "[Auto-Merge] Bump deps")))
+        val source = FakeSource(listOf(pr(1), pr(2, autoMerge = true)))
         val display = FakeDisplaySettings()
         val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore(), display = display)
         advanceUntilIdle()
