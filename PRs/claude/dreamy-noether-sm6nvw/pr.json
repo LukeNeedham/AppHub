@@ -1,0 +1,8 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26YBzRs6nDWTKfeJcz",
+  "description": "Removes the rule about splitting every UI into small stateless composables with several previews from the own preferences of this app in `CLAUDE.md`: ci-workflows has it now, and the sync puts it in the managed block of every app, so it would be there twice. The bullet about a project's type being its `stack` in `apps.json` stays.",
+  "testing": [
+    "Open `CLAUDE.md`: the section outside the managed block has only the bullet about the stack of a project, and nothing about splitting the UI into stateless composables."
+  ]
+}
