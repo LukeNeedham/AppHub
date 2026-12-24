@@ -37,6 +37,18 @@ class NoteRowsTest {
     }
 
     @Test
+    fun theImageTitlesSurviveTheRowAndAnOlderNoteGetsThemFromItsPath() {
+        val titled = note.copy(components = listOf(component.copy(componentImageTitle = "Button 'Save'", screenImageTitle = "Full screen with Button 'Save' highlighted")))
+        assertEquals(titled, NoteRows.fromRow(NoteRows.toRow(titled)))
+        // No stored title (a note of an older build): the same words, made from the path
+        assertEquals("Button 'Save'", component.componentTitle)
+        assertEquals("Full screen with Button 'Save' highlighted", component.screenTitle)
+        assertEquals("Button 'Save'", component.titleOf("n1-c1.png"))
+        assertEquals("Full screen with Button 'Save' highlighted", component.copy(screenImage = "c1-screen.png").titleOf("c1-screen.png"))
+        assertEquals("Component 3", component.copy(index = 3, path = emptyList()).name)
+    }
+
+    @Test
     fun aRowOfAnOlderBuildHasNoDeviceAndFullSizeImages() {
         val row = NoteRows.toRow(note).toMutableMap().apply {
             remove(NoteColumns.device)

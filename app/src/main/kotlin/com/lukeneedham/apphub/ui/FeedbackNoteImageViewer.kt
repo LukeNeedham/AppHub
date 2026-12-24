@@ -3,9 +3,16 @@ package com.lukeneedham.apphub.ui
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -13,6 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -30,14 +41,16 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** One image of a note in the viewer: [load] reads its bytes (null when the file is not there) and [description] is its content description. */
+/** One image of a note in the viewer: [load] reads its bytes (null when the file is not there), [description] is its content description and [title] is what it shows, in words, written under it. */
 internal data class FeedbackViewerImage(
     val load: suspend () -> ByteArray?,
     val description: String,
+    val title: String = description,
 )
 
 /**
- * A fullscreen viewer of the images of one note: swipe sideways between them, back (or the close button) leaves. It opens at [startIndex].
+ * A fullscreen viewer of the images of one note: swipe sideways between them, back (or the close button) leaves. It opens at [startIndex]. The title of the image
+ * in view is written at the bottom, with a row of dots under it that shows which of the note's images it is.
  */
 @Composable
 internal fun FeedbackNoteImageViewer(images: List<FeedbackViewerImage>, startIndex: Int, onDismiss: () -> Unit) {
@@ -56,14 +69,34 @@ internal fun FeedbackNoteImageViewer(images: List<FeedbackViewerImage>, startInd
             Box(Modifier.align(Alignment.TopStart).padding(16.dp)) {
                 CircleIconButton(R.drawable.ic_arrow_back, "Close", onClick = onDismiss)
             }
-            if (images.size > 1) {
-                Text(
-                    "${pagerState.currentPage + 1} / ${images.size}",
-                    style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.25.sp),
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
-                )
+            val current = pagerState.currentPage.coerceIn(0, (images.size - 1).coerceAtLeast(0))
+            images.getOrNull(current)?.let { image ->
+                Column(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        image.title,
+                        style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.15.sp, textAlign = TextAlign.Center),
+                        color = Color.White,
+                    )
+                    if (images.size > 1) PageDots(count = images.size, current = current)
+                }
             }
+        }
+    }
+}
+
+/** One dot per image, the one in view filled. It reads as "Image 2 of 4" to a screen reader. */
+@Composable
+private fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = "Image ${current + 1} of $count" },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        repeat(count) { index ->
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (index == current) Color.White else Color.White.copy(alpha = 0.4f)))
         }
     }
 }
@@ -82,13 +115,17 @@ private object ViewerDecoder {
     }
 }
 
-/** Two images whose files are missing, so the pager shows empty pages. */
+/** Three images whose files are missing, so the pager shows empty pages under a title and the dots. */
 @Preview
 @Composable
 private fun Preview() {
     AppTheme {
         FeedbackNoteImageViewer(
-            images = listOf(FeedbackViewerImage({ null }, "Component 1"), FeedbackViewerImage({ null }, "Component 1 on screen")),
+            images = listOf(
+                FeedbackViewerImage({ null }, "Component 1", "Button 'Save'"),
+                FeedbackViewerImage({ null }, "Component 1 on screen", "Full screen with Button 'Save' highlighted"),
+                FeedbackViewerImage({ null }, "Component 2", "Text 'Total'"),
+            ),
             startIndex = 0,
             onDismiss = {},
         )

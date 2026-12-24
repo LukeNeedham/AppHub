@@ -133,6 +133,8 @@ object NoteRows {
             "screenImage" to nullable(component.screenImage),
             "screenImageScale" to JsonPrimitive(component.screenImageScale),
             "componentImageScale" to JsonPrimitive(component.componentImageScale),
+            "componentImageTitle" to nullable(component.componentImageTitle),
+            "screenImageTitle" to nullable(component.screenImageTitle),
         ),
     )
 
@@ -155,6 +157,8 @@ object NoteRows {
             screenImage = text(json, "screenImage"),
             screenImageScale = json["screenImageScale"]?.jsonPrimitive?.floatOrNull ?: 1f,
             componentImageScale = json["componentImageScale"]?.jsonPrimitive?.floatOrNull ?: 1f,
+            componentImageTitle = text(json, "componentImageTitle"),
+            screenImageTitle = text(json, "screenImageTitle"),
         )
     }
 

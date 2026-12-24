@@ -35,8 +35,8 @@ class FeedbackRoundTest {
             ## Components
 
             1. `HomePage > Column > Button 'Save'` (Button, "Save", sibling 2)
-               - Component: ![](c1.png)
-               - On screen: ![](c1-screen.png)
+               - Component: ![Button 'Save'](c1.png)
+               - On screen: ![Full screen with Button 'Save' highlighted](c1-screen.png)
 
         """.trimIndent()
         assertEquals(expected, FeedbackRound.render(note, at))
@@ -67,8 +67,8 @@ class FeedbackRoundTest {
             ## Components
 
             1. `HomePage > Column > Button 'Save'` (Button, "Save", sibling 2)
-               - Component: ![](c1.png) (shown at 50% of the real size)
-               - On screen: ![](c1-screen.png) (shown at 53% of the real size)
+               - Component: ![Button 'Save'](c1.png) (shown at 50% of the real size)
+               - On screen: ![Full screen with Button 'Save' highlighted](c1-screen.png) (shown at 53% of the real size)
 
         """.trimIndent()
         assertEquals(expected, FeedbackRound.render(note, at))
@@ -81,6 +81,14 @@ class FeedbackRoundTest {
         assertTrue(markdown.contains("- Density: 420 dpi (2.625 px per dp), font scale 1\n"))
         assertTrue(markdown.contains("- Right to left\n"))
         assertFalse(markdown.contains("- Device:"))
+    }
+
+    @Test
+    fun aTitleStoredWithTheComponentIsTheAltTextAndABracketCannotEndItEarly() {
+        val component = feedbackComponent("n1", 1).copy(componentImageTitle = "Chip [beta] 'New'", screenImageTitle = "Full screen with Chip highlighted")
+        val markdown = FeedbackRound.render(feedbackNote("n1", components = listOf(component)), at)
+        assertTrue(markdown.contains("![Chip (beta) 'New'](c1.png)"))
+        assertTrue(markdown.contains("![Full screen with Chip highlighted](c1-screen.png)"))
     }
 
     @Test
@@ -99,7 +107,7 @@ class FeedbackRoundTest {
     fun imagesThatAreNotAvailableAreLeftOut() {
         val note = feedbackNote("n1", components = listOf(feedbackComponent("n1", 1)))
         val markdown = FeedbackRound.render(note, at, availableImages = setOf("c1.png"))
-        assertTrue(markdown.contains("![](c1.png)"))
+        assertTrue(markdown.contains("](c1.png)"))
         assertFalse(markdown.contains("c1-screen.png"))
     }
 

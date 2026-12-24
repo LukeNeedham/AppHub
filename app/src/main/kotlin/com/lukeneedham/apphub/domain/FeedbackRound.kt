@@ -100,12 +100,15 @@ object FeedbackRound {
             lines += listOf("", "## Components", "")
             note.components.forEach { component ->
                 lines += "${component.index}. `${inline(component.path.joinToString(" > "))}` (${describe(component)})"
-                if (has(component.componentImage)) lines += "   - Component: ![](${component.componentImage})${scaleNote(component.componentImageScale)}"
-                if (has(component.screenImage)) lines += "   - On screen: ![](${component.screenImage})${scaleNote(component.screenImageScale)}"
+                if (has(component.componentImage)) lines += "   - Component: ![${alt(component.componentTitle)}](${component.componentImage})${scaleNote(component.componentImageScale)}"
+                if (has(component.screenImage)) lines += "   - On screen: ![${alt(component.screenTitle)}](${component.screenImage})${scaleNote(component.screenImageScale)}"
             }
         }
         return lines.joinToString("\n") + "\n"
     }
+
+    /** [title] as the alt text of an image: one line, with no bracket to end it early. */
+    private fun alt(title: String): String = inline(title).replace('[', '(').replace(']', ')')
 
     /** " (shown at 53% of the real size)" for an image that was scaled down, nothing for one that was not. */
     private fun scaleNote(scale: Float): String =

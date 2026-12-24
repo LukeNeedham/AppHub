@@ -3,6 +3,7 @@ package com.lukeneedham.apphub.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,7 +96,7 @@ internal fun FeedbackNoteCard(
             )
             Text(note.text, style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
             val viewerImages = note.components.flatMap { component ->
-                listOfNotNull(component.componentImage, component.screenImage).map { file -> FeedbackViewerImage({ loadImage(note, file) }, imageDescription(component, file)) }
+                listOfNotNull(component.componentImage, component.screenImage).map { file -> FeedbackViewerImage({ loadImage(note, file) }, imageDescription(component, file), component.titleOf(file)) }
             }
             var viewerIndex by remember { mutableStateOf<Int?>(null) }
             viewerIndex?.let { FeedbackNoteImageViewer(viewerImages, it, onDismiss = { viewerIndex = null }) }
@@ -126,11 +128,20 @@ private fun ComponentRow(note: FeedbackNote, component: FeedbackComponent, loadI
         if (files.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 files.forEachIndexed { offset, file ->
-                    FeedbackNoteImage(
-                        load = { loadImage(note, file) },
-                        description = imageDescription(component, file),
-                        onClick = { onOpenImage(offset) },
-                    )
+                    Column(Modifier.width(72.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FeedbackNoteImage(
+                            load = { loadImage(note, file) },
+                            description = imageDescription(component, file),
+                            onClick = { onOpenImage(offset) },
+                        )
+                        Text(
+                            component.titleOf(file),
+                            style = TextStyle(fontFamily = font, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.4.sp),
+                            color = colors.text.secondary,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
