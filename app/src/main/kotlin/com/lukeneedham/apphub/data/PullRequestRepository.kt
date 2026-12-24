@@ -7,6 +7,7 @@ import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PrFile
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
+import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.WebsitePreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
