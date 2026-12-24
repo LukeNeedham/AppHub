@@ -18,6 +18,7 @@ import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.AppType
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.isAutoMerge
 import com.lukeneedham.apphub.domain.mainKey
@@ -57,6 +58,9 @@ data class RepoSection(
     /** Set for a project that is being created (or failed to be): there may be no such repo yet, so it has nothing else. */
     val creation: NewAppCreation? = null,
 ) {
+    /** A project with a production URL or a website preview on a PR is a website; every other one is an Android app. */
+    val type: AppType
+        get() = if (productionUrl != null || pullRequests.any { it.pr.website != null }) AppType.Website else AppType.App
     val url: String get() = repoUrl(repo)
     val claudeUrl: String get() = newClaudeSessionUrl(repo)
 }

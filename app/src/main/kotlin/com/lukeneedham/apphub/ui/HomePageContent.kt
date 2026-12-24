@@ -117,6 +117,7 @@ import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequestRef
+import com.lukeneedham.apphub.domain.AppType
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
 import com.lukeneedham.apphub.domain.formatTimestamp
@@ -176,11 +177,14 @@ internal fun HomePageContent(
     // Search mode: the row shows only the apps matching the query, and everything under it is hidden
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    // The types picked under the search box; none picked means every type
+    var pickedTypes by rememberSaveable { mutableStateOf(emptySet<AppType>()) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     fun endSearch() {
         searching = false
         query = ""
+        pickedTypes = emptySet()
         focusManager.clearFocus()
         keyboard?.hide()
     }
@@ -203,7 +207,13 @@ internal fun HomePageContent(
     LaunchedEffect(selectedIndex, pendingPick) {
         if (pendingPick == selectedIndex) pendingPick = null
     }
-    val shownRepos = if (searching) matchingRepos(repos, query) else repos
+    val typeOfRepo = state.repos.associate { it.repo to it.type }
+    val typesPresent = AppType.entries.filter { it in typeOfRepo.values }
+    val shownRepos = if (searching) {
+        matchingRepos(repos, query).filter { pickedTypes.isEmpty() || typeOfRepo[it] in pickedTypes }
+    } else {
+        repos
+    }
     optionsRepo?.let { repo ->
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
             Text(
@@ -283,6 +293,13 @@ internal fun HomePageContent(
                 )
                 if (searching) {
                     SearchField(query = query, onQueryChange = { query = it }, onClose = ::endSearch)
+                    if (typesPresent.size > 1) {
+                        TypeFilters(
+                            types = typesPresent,
+                            picked = pickedTypes,
+                            onToggle = { type -> pickedTypes = if (type in pickedTypes) pickedTypes - type else pickedTypes + type },
+                        )
+                    }
                 }
             }
         },
@@ -500,6 +517,32 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose:
             }
         },
     )
+}
+
+/** The buttons under the search box, one per type of project; a picked one keeps only that type in the results. */
+@Composable
+private fun TypeFilters(types: List<AppType>, picked: Set<AppType>, onToggle: (AppType) -> Unit) {
+    val colors = AppTheme.current.colors
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        types.forEach { type ->
+            val on = type in picked
+            val shape = RoundedCornerShape(16.dp)
+            Text(
+                type.label,
+                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = if (on) colors.action else colors.text.secondary),
+                modifier = Modifier
+                    .clip(shape)
+                    .background(if (on) colors.action.copy(alpha = 0.18f) else colors.card.copy(alpha = 0.4f))
+                    .border(1.dp, if (on) colors.action else colors.border, shape)
+                    .clickable { onToggle(type) }
+                    .minimumInteractiveComponentSize()
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+    }
 }
 
 /** The key of the last item of the icon row, which is the page that creates a project; no repo is named so. */
