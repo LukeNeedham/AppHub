@@ -31,6 +31,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.Base64
 
 /**
@@ -68,6 +69,9 @@ interface GithubApi {
 
     /** The entries of the `wishlist/` directory of [repo]; empty when it has none. */
     suspend fun wishlist(repo: String): List<ContentEntryDto> = emptyList()
+
+    /** The text of [path] on the branch [branch] of [repo]; null when the file is not there. */
+    suspend fun fileOnBranch(repo: String, path: String, branch: String): String? = null
 
     /** Creates the file [path] of [repo] with [content] on its default branch. Throws [FileExistsException] when there is one. */
     suspend fun createFile(repo: String, path: String, content: String, message: String) {
@@ -196,6 +200,14 @@ class KtorGithubApi(
             emptyList()
         }
 
+    override suspend fun fileOnBranch(repo: String, path: String, branch: String): String? =
+        try {
+            val file = get<ContentDto>("https://api.github.com/repos/$repo/contents/$path?ref=${URLEncoder.encode(branch, "UTF-8")}", forceNetwork = true)
+            String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
+        } catch (e: NotFoundException) {
+            null
+        }
+
     override suspend fun createFile(repo: String, path: String, content: String, message: String) =
         putFile(repo, path, CreateFileDto(message, Base64.getEncoder().encodeToString(content.toByteArray())))
 
@@ -307,10 +319,16 @@ data class IssueDto(
     val draft: Boolean? = null,
     val state: String? = null,
     @SerialName("pull_request") val pullRequest: PullRefDto? = null,
+    /** Only in the list of pulls: the branch the PR is from. */
+    val head: HeadDto? = null,
     val body: String? = null,
     /** Changes on a push or a new comment, but not when a comment is edited. */
     @SerialName("updated_at") val updatedAt: String? = null,
 )
+
+/** The `head` of a pull request: [ref] is its branch. */
+@Serializable
+data class HeadDto(val ref: String? = null)
 
 /** The `pull_request` object of an issue: [mergedAt] is set once the PR was merged. */
 @Serializable
