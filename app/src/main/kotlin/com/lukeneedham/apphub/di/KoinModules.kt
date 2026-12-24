@@ -5,6 +5,9 @@ import com.lukeneedham.apphub.data.AppIconPreloader
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
 import com.lukeneedham.apphub.data.GithubApi
+import com.lukeneedham.apphub.data.GitFeedbackCommitter
+import com.lukeneedham.apphub.data.KtorFeedbackRoundApi
+import com.lukeneedham.apphub.data.KtorGitDataApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
 import com.lukeneedham.apphub.data.KtorCiStatusApi
@@ -28,6 +31,10 @@ import com.lukeneedham.apphub.domain.ApkInstaller
 import com.lukeneedham.apphub.domain.DownloadNotifier
 import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.DisplaySettings
+import com.lukeneedham.apphub.domain.FeedbackCommitSource
+import com.lukeneedham.apphub.domain.FeedbackRoundChecker
+import com.lukeneedham.apphub.domain.FeedbackRoundSource
+import com.lukeneedham.apphub.domain.FeedbackSender
 import com.lukeneedham.apphub.domain.GITHUB_OWNER
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.TestProgress
@@ -46,6 +53,7 @@ import com.lukeneedham.apphub.ui.HomeViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
 import com.lukeneedham.apphub.ui.RemoveAppViewModel
+import com.lukeneedham.apphub.ui.SendFeedbackViewModel
 import com.lukeneedham.apphub.ui.SettingsViewModel
 import com.lukeneedham.apphub.ui.AllWishlistsViewModel
 import com.lukeneedham.apphub.ui.WishlistViewModel
@@ -56,6 +64,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.time.Clock
 
 object KoinModules {
     private val app = module {
@@ -75,6 +84,11 @@ object KoinModules {
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
+        // The NotesRepository these need is bound by the storage stream
+        single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
+        single<FeedbackRoundSource> { KtorFeedbackRoundApi(get(), get()) }
+        single { FeedbackSender(get(), get(), Clock.systemUTC()) }
+        single { FeedbackRoundChecker(get(), get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
@@ -87,11 +101,12 @@ object KoinModules {
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE)), get()) }
         single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
-        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }
+        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get(), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
+        viewModel { SendFeedbackViewModel(get(), get()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }
 
