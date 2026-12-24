@@ -30,6 +30,7 @@ internal fun AppPageContent(
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenWishlist: () -> Unit,
+    onOpenFeedbackNotes: () -> Unit,
     onOpenMore: () -> Unit,
     onRetryCreation: (String) -> Unit,
 ) {
@@ -57,6 +58,7 @@ internal fun AppPageContent(
                     mainBuild = mainBuild,
                     onOpenPullRequest = onOpenPullRequest,
                     onOpenWishlist = onOpenWishlist,
+                    onOpenFeedbackNotes = onOpenFeedbackNotes,
                     onOpenMore = onOpenMore,
                 )
             }
@@ -80,6 +82,7 @@ private fun Preview() {
             mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
             onOpenPullRequest = {},
             onOpenWishlist = {},
+            onOpenFeedbackNotes = {},
             onOpenMore = {},
             onRetryCreation = {},
         )

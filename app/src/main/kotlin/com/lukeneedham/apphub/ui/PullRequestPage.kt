@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.DownloadState
+import com.lukeneedham.apphub.domain.FeedbackNote
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +44,7 @@ fun PullRequestPage(
     repo: String,
     number: Int,
     onBack: () -> Unit,
+    sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
 ) {
     val viewModel = koinViewModel<PullRequestViewModel>(parameters = { parametersOf(repo, number) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,6 +60,11 @@ fun PullRequestPage(
         onOpen = viewModel::open,
         onMerge = viewModel::merge,
         onTestStepChecked = viewModel::setStepDone,
+        loadNoteImage = viewModel::readNoteImage,
+        onNoteSelectedChange = viewModel::setNoteSelected,
+        onEditNote = viewModel::editNote,
+        onDeleteNote = viewModel::deleteNote,
         onBack = onBack,
+        sendSlot = sendSlot,
     )
 }

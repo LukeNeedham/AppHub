@@ -35,6 +35,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.domain.CiStatus
+import com.lukeneedham.apphub.domain.FeedbackNote
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
@@ -80,7 +81,12 @@ internal fun PullRequestPageContent(
     onOpen: () -> Unit,
     onMerge: () -> Unit,
     onTestStepChecked: (step: String, done: Boolean) -> Unit,
+    loadNoteImage: suspend (FeedbackNote, String) -> ByteArray? = { _, _ -> null },
+    onNoteSelectedChange: (key: String, selected: Boolean) -> Unit = { _, _ -> },
+    onEditNote: (key: String, text: String) -> Unit = { _, _ -> },
+    onDeleteNote: (key: String) -> Unit = {},
     onBack: () -> Unit,
+    sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
 ) {
     val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
@@ -222,6 +228,18 @@ internal fun PullRequestPageContent(
                 if (state.testSteps.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.current.colors.border)
                     TestStepsSection(state.testSteps, onTestStepChecked)
+                }
+
+                if (state.feedbackNotes.items.isNotEmpty()) {
+                    HorizontalDivider(color = AppTheme.current.colors.border)
+                    FeedbackNotesSection(
+                        state = state.feedbackNotes,
+                        loadImage = loadNoteImage,
+                        onSelectedChange = onNoteSelectedChange,
+                        onEdit = onEditNote,
+                        onDelete = onDeleteNote,
+                        sendSlot = sendSlot,
+                    )
                 }
 
                 if (pr.previewChanges.isNotEmpty()) {

@@ -4,3 +4,4 @@ NewAppPage
 WishlistPage
 SettingsPage
 AllWishlistsPage
+FeedbackNotesPage

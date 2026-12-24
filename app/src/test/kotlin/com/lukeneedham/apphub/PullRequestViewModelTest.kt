@@ -135,7 +135,7 @@ class PullRequestViewModelTest {
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, com.lukeneedham.apphub.data.FakeNotesRepository())
     }
 
     @Test

@@ -531,6 +531,7 @@ internal fun RepoCard(
     mainBuild: MainBuildActions,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenWishlist: () -> Unit,
+    onOpenFeedbackNotes: () -> Unit,
     onOpenMore: () -> Unit,
 ) {
     // Two cards: the app (header, links and main build), and its pull requests
@@ -603,6 +604,11 @@ internal fun RepoCard(
                             icon = R.drawable.ic_wishlist,
                             description = "Wishlist of ${section.repo}",
                             onClick = onOpenWishlist,
+                        )
+                        CircleIconButton(
+                            icon = R.drawable.ic_feedback,
+                            description = "Feedback notes of ${section.repo}",
+                            onClick = onOpenFeedbackNotes,
                         )
                         CircleIconButton(
                             icon = R.drawable.ic_more_vert,

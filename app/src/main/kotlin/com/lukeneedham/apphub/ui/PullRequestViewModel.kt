@@ -9,6 +9,8 @@ import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MergeRefusedException
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.MissingPermissionException
+import com.lukeneedham.apphub.domain.FeedbackNote
+import com.lukeneedham.apphub.domain.NotesRepository
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.PullRequestState
@@ -36,6 +38,7 @@ class PullRequestViewModel(
     private val merger: MergeSource,
     private val ciSource: CiStatusSource,
     private val progress: TestProgress,
+    notesRepository: NotesRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -51,12 +54,14 @@ class PullRequestViewModel(
     private var merged = false
     private var ci: CiStatus = CiStatus.Checking
     private var ciJob: Job? = null
+    private val notes = FeedbackNotesModel(viewModelScope, repo, number, wholeApp = false, repository = notesRepository)
 
     init {
         // The saved pull request is on the page from the first frame, while the list loads
         publish()
         refresh()
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
+        viewModelScope.launch { notes.state.collect { publish() } }
     }
 
     fun refresh() {
@@ -164,6 +169,15 @@ class PullRequestViewModel(
         publish()
     }
 
+    /** Ticks or unticks a feedback note for the next round. */
+    fun setNoteSelected(key: String, selected: Boolean) = notes.setSelected(key, selected)
+
+    fun editNote(key: String, text: String) = notes.editText(key, text)
+
+    fun deleteNote(key: String) = notes.delete(key)
+
+    suspend fun readNoteImage(note: FeedbackNote, fileName: String): ByteArray? = notes.readImage(note, fileName)
+
     fun open() {
         pullRequest?.let(downloads::open)
     }
@@ -180,6 +194,7 @@ class PullRequestViewModel(
             merged = merged || pr?.state == PullRequestState.Merged,
             closed = pr?.state == PullRequestState.Closed,
             ci = ci,
+            feedbackNotes = notes.state.value,
             testSteps = pr?.let { testStepItems(it.testSteps, progress.doneSteps(repo, number)) }.orEmpty(),
         )
     }

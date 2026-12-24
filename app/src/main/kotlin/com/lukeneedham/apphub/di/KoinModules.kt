@@ -4,6 +4,7 @@ import com.lukeneedham.apphub.data.AndroidApkInstaller
 import com.lukeneedham.apphub.data.AppIconPreloader
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
+import com.lukeneedham.apphub.data.FakeNotesRepository
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
@@ -34,6 +35,7 @@ import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.NewAppCreations
+import com.lukeneedham.apphub.domain.NotesRepository
 import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
@@ -42,6 +44,7 @@ import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
+import com.lukeneedham.apphub.ui.FeedbackNotesViewModel
 import com.lukeneedham.apphub.ui.HomeViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
 import com.lukeneedham.apphub.ui.PullRequestViewModel
@@ -75,6 +78,9 @@ object KoinModules {
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
+        // Placeholder until the provider-backed repository (storage stream) is bound here
+        single<NotesRepository> { FakeNotesRepository() }
+        viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
@@ -87,7 +93,7 @@ object KoinModules {
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE)), get()) }
         single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
-        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get()) }
+        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get(), get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }

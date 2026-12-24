@@ -37,4 +37,6 @@ data class PullRequestUiState(
     val closed: Boolean = false,
     /** The testing steps of the PR, each with whether the tester ticked it. */
     val testSteps: List<TestStepItem> = emptyList(),
+    /** The feedback notes of this PR, with which are ticked for the next round. */
+    val feedbackNotes: FeedbackNotesUiState = FeedbackNotesUiState(),
 )
