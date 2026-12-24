@@ -3,6 +3,7 @@ package com.lukeneedham.apphub.domain
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 /** One file to commit: [name] is its path from the root of the repo. */
 class CommitFile(val name: String, val bytes: ByteArray)
@@ -94,16 +95,47 @@ object FeedbackRound {
             "",
             note.text.trim(),
         )
+        note.device?.let { lines += deviceLines(it) }
         if (note.components.isNotEmpty()) {
             lines += listOf("", "## Components", "")
             note.components.forEach { component ->
                 lines += "${component.index}. `${inline(component.path.joinToString(" > "))}` (${describe(component)})"
-                if (has(component.componentImage)) lines += "   - Component: ![](${component.componentImage})"
-                if (has(component.screenImage)) lines += "   - On screen: ![](${component.screenImage})"
+                if (has(component.componentImage)) lines += "   - Component: ![](${component.componentImage})${scaleNote(component.componentImageScale)}"
+                if (has(component.screenImage)) lines += "   - On screen: ![](${component.screenImage})${scaleNote(component.screenImageScale)}"
             }
         }
         return lines.joinToString("\n") + "\n"
     }
+
+    /** " (shown at 53% of the real size)" for an image that was scaled down, nothing for one that was not. */
+    private fun scaleNote(scale: Float): String =
+        if (scale < 1f) " (shown at ${(scale * 100).roundToInt()}% of the real size)" else ""
+
+    /** The "Device" section of a note: what the tester's screen and device looked like. A field that is not known is left out of its line. */
+    private fun deviceLines(device: FeedbackDevice): List<String> {
+        val density = "${device.densityDpi} dpi (${trim(device.densityScale)} px per dp), font scale ${trim(device.fontScale)}"
+        val look = listOfNotNull(
+            device.theme?.let { "Theme: $it (system)" },
+            device.locale?.let { "locale ${inline(it)}" },
+            if (device.layoutDirection == "rtl") "right to left" else "left to right",
+        ).joinToString(", ")
+        val hardware = listOfNotNull(
+            listOfNotNull(device.manufacturer, device.model).joinToString(" ").takeIf { it.isNotBlank() }?.let { inline(it) },
+            device.apiLevel?.let { "Android API $it" },
+        ).joinToString(", ")
+        return buildList {
+            add("")
+            add("## Device")
+            add("")
+            add("- Screen: ${device.screenWidthPx} x ${device.screenHeightPx} px, ${device.screenWidthDp} x ${device.screenHeightDp} dp, ${device.orientation}")
+            add("- Density: $density")
+            add("- ${look.replaceFirstChar { it.uppercase() }}")
+            if (hardware.isNotEmpty()) add("- Device: $hardware")
+        }
+    }
+
+    /** 2.625 as `2.625`, 1.0 as `1`. */
+    private fun trim(value: Float): String = value.toString().removeSuffix(".0")
 
     private fun describe(component: FeedbackComponent): String =
         listOfNotNull(

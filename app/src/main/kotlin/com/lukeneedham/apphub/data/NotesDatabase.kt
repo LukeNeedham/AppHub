@@ -21,18 +21,22 @@ class NotesDatabase(context: Context) : SQLiteOpenHelper(context, "notes.db", nu
                 ${NoteColumns.text} TEXT NOT NULL DEFAULT '',
                 ${NoteColumns.components} TEXT NOT NULL DEFAULT '[]',
                 ${NoteColumns.createdAt} INTEGER NOT NULL DEFAULT 0,
-                ${NoteColumns.status} TEXT NOT NULL DEFAULT 'open'
+                ${NoteColumns.status} TEXT NOT NULL DEFAULT 'open',
+                ${NoteColumns.device} TEXT
             )""",
         )
         db.execSQL("CREATE UNIQUE INDEX notes_key ON notes (${NoteColumns.repo}, IFNULL(${NoteColumns.prNumber}, -1), ${NoteColumns.id})")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Version 2: the device of a note. Notes written before have none
+        if (oldVersion < 2) db.execSQL("ALTER TABLE notes ADD COLUMN ${NoteColumns.device} TEXT")
+    }
 
     /** A build of another branch with a newer database was installed before this one: the data stays as it is. */
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     private companion object {
-        const val version = 1
+        const val version = 2
     }
 }

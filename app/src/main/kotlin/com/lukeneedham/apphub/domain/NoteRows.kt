@@ -6,6 +6,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -26,6 +28,7 @@ object NoteRows {
         NoteColumns.components to componentsToJson(note.components),
         NoteColumns.createdAt to note.createdAt,
         NoteColumns.status to statusName(note.status),
+        NoteColumns.device to note.device?.let(::deviceToJson),
     )
 
     fun fromRow(row: Map<String, Any?>): FeedbackNote? {
@@ -43,6 +46,7 @@ object NoteRows {
             components = componentsFromJson(row[NoteColumns.components] as? String),
             createdAt = (row[NoteColumns.createdAt] as? Number)?.toLong() ?: 0L,
             status = statusOf(row[NoteColumns.status] as? String),
+            device = deviceFromJson(row[NoteColumns.device] as? String),
         )
     }
 
@@ -64,6 +68,51 @@ object NoteRows {
         }
     }
 
+    fun deviceToJson(device: FeedbackDevice): String = JsonObject(
+        mapOf(
+            "densityDpi" to JsonPrimitive(device.densityDpi),
+            "densityScale" to JsonPrimitive(device.densityScale),
+            "fontScale" to JsonPrimitive(device.fontScale),
+            "screenWidthPx" to JsonPrimitive(device.screenWidthPx),
+            "screenHeightPx" to JsonPrimitive(device.screenHeightPx),
+            "screenWidthDp" to JsonPrimitive(device.screenWidthDp),
+            "screenHeightDp" to JsonPrimitive(device.screenHeightDp),
+            "orientation" to JsonPrimitive(device.orientation),
+            "theme" to nullable(device.theme),
+            "locale" to nullable(device.locale),
+            "layoutDirection" to JsonPrimitive(device.layoutDirection),
+            "manufacturer" to nullable(device.manufacturer),
+            "model" to nullable(device.model),
+            "apiLevel" to (device.apiLevel?.let { JsonPrimitive(it) } ?: JsonNull),
+        ),
+    ).toString()
+
+    /** Null for no device, and for one that cannot be read: the note is still listed. */
+    fun deviceFromJson(json: String?): FeedbackDevice? {
+        if (json.isNullOrBlank()) return null
+        return try {
+            val obj = Json.parseToJsonElement(json).jsonObject
+            FeedbackDevice(
+                densityDpi = obj.getValue("densityDpi").jsonPrimitive.int,
+                densityScale = obj.getValue("densityScale").jsonPrimitive.float,
+                fontScale = obj.getValue("fontScale").jsonPrimitive.float,
+                screenWidthPx = obj.getValue("screenWidthPx").jsonPrimitive.int,
+                screenHeightPx = obj.getValue("screenHeightPx").jsonPrimitive.int,
+                screenWidthDp = obj.getValue("screenWidthDp").jsonPrimitive.int,
+                screenHeightDp = obj.getValue("screenHeightDp").jsonPrimitive.int,
+                orientation = obj.getValue("orientation").jsonPrimitive.content,
+                theme = text(obj, "theme"),
+                locale = text(obj, "locale"),
+                layoutDirection = obj.getValue("layoutDirection").jsonPrimitive.content,
+                manufacturer = text(obj, "manufacturer"),
+                model = text(obj, "model"),
+                apiLevel = obj["apiLevel"]?.jsonPrimitive?.intOrNull,
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun componentToJson(component: FeedbackComponent) = JsonObject(
         mapOf(
             "index" to JsonPrimitive(component.index),
@@ -82,6 +131,8 @@ object NoteRows {
             ),
             "componentImage" to nullable(component.componentImage),
             "screenImage" to nullable(component.screenImage),
+            "screenImageScale" to JsonPrimitive(component.screenImageScale),
+            "componentImageScale" to JsonPrimitive(component.componentImageScale),
         ),
     )
 
@@ -102,6 +153,8 @@ object NoteRows {
             ),
             componentImage = text(json, "componentImage"),
             screenImage = text(json, "screenImage"),
+            screenImageScale = json["screenImageScale"]?.jsonPrimitive?.floatOrNull ?: 1f,
+            componentImageScale = json["componentImageScale"]?.jsonPrimitive?.floatOrNull ?: 1f,
         )
     }
 

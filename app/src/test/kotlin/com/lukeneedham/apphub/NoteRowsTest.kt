@@ -28,6 +28,34 @@ class NoteRowsTest {
     fun aNoteSurvivesItsRow() = assertEquals(note, NoteRows.fromRow(NoteRows.toRow(note)))
 
     @Test
+    fun theDeviceAndTheImageScalesSurviveTheRow() {
+        val withDevice = note.copy(
+            device = feedbackDevice(),
+            components = listOf(component.copy(screenImageScale = 0.53f, componentImageScale = 0.5f)),
+        )
+        assertEquals(withDevice, NoteRows.fromRow(NoteRows.toRow(withDevice)))
+    }
+
+    @Test
+    fun aRowOfAnOlderBuildHasNoDeviceAndFullSizeImages() {
+        val row = NoteRows.toRow(note).toMutableMap().apply {
+            remove(NoteColumns.device)
+            put(NoteColumns.components, "[{\"index\":1,\"path\":[],\"bounds\":{},\"componentImage\":\"c1.png\"}]")
+        }
+        val read = NoteRows.fromRow(row)!!
+        assertNull(read.device)
+        assertEquals(1f, read.components.single().screenImageScale)
+        assertEquals(1f, read.components.single().componentImageScale)
+    }
+
+    @Test
+    fun aDeviceThatCannotBeReadIsNoDeviceAndTheNoteStays() {
+        val row = NoteRows.toRow(note) + (NoteColumns.device to "{not json")
+        assertNull(NoteRows.fromRow(row)!!.device)
+        assertEquals(note.id, NoteRows.fromRow(row)!!.id)
+    }
+
+    @Test
     fun theMainBuildKeepsANullPr() {
         val main = note.copy(prNumber = null, branch = null, components = emptyList())
         assertEquals(main, NoteRows.fromRow(NoteRows.toRow(main)))
