@@ -9,13 +9,15 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.lukeneedham.apphub.domain.NoteColumns
 import com.lukeneedham.apphub.domain.NoteFiles
+import com.lukeneedham.apphub.domain.NotesCaller
+import com.lukeneedham.apphub.domain.NotesFilter
 import com.lukeneedham.apphub.domain.NotesContract
 import java.io.File
 import java.io.FileNotFoundException
 
 /**
  * The notes of the debug builds installed by AppHub (docs/feedback-notes.md of ci-workflows). Exported with no permission, and every call
- * is checked by [NotesCallerGate]: the installer is the only gate. A signature permission cannot work, as every app has a debug keystore of its own.
+ * is checked by [NotesCallerGate]: the installer is the gate, and an app only reaches its own repo's notes. A signature permission cannot work, as every app has a debug keystore of its own.
  */
 class NotesProvider : ContentProvider() {
     private lateinit var database: NotesDatabase
@@ -31,9 +33,9 @@ class NotesProvider : ContentProvider() {
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? {
-        gate.enforce()
+        val caller = gate.identify()
         requireNotes(uri)
-        val (where, args) = where(uri, selection, selectionArgs)
+        val (where, args) = where(caller, uri, selection, selectionArgs)
         val cursor = database.readableDatabase.query("notes", projection, where, args, null, null, sortOrder ?: "${NoteColumns.createdAt} DESC")
         cursor.setNotificationUri(requireNotNull(context).contentResolver, NotesUris.notes)
         return cursor
@@ -41,13 +43,16 @@ class NotesProvider : ContentProvider() {
 
     /** The images of the note are already written (the app writes them first). A note with the same repo, PR and id is kept as it is. */
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
-        gate.enforce()
+        val caller = gate.identify()
         requireNotes(uri)
         val row = only(values, NoteColumns.all)
         val id = row.getAsString(NoteColumns.id)
         require(id != null && files.isValidNoteId(id)) { "Bad note id" }
-        // A build that does not know its repo sends none: AppHub finds it from the app's id when it reads the notes
-        if (row.getAsString(NoteColumns.repo) == null) row.put(NoteColumns.repo, "")
+        // The repo is the caller's own, never what the app says (older builds still send one)
+        when (caller) {
+            is NotesCaller.App -> row.put(NoteColumns.repo, caller.repo)
+            NotesCaller.AppHub -> if (row.getAsString(NoteColumns.repo) == null) row.put(NoteColumns.repo, "")
+        }
         if (!row.containsKey(NoteColumns.status)) row.put(NoteColumns.status, "open")
         database.writableDatabase.insertWithOnConflict("notes", null, row, android.database.sqlite.SQLiteDatabase.CONFLICT_IGNORE)
         notifyChange()
@@ -57,12 +62,12 @@ class NotesProvider : ContentProvider() {
     }
 
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int {
-        gate.enforce()
+        val caller = gate.identify()
         requireNotes(uri)
         // The key of a note never changes
         val row = only(values, NoteColumns.all - setOf(NoteColumns.id, NoteColumns.repo, NoteColumns.prNumber))
         if (row.size() == 0) return 0
-        val (where, args) = where(uri, selection, selectionArgs)
+        val (where, args) = where(caller, uri, selection, selectionArgs)
         val count = database.writableDatabase.update("notes", row, where, args)
         if (count > 0) notifyChange()
         return count
@@ -70,9 +75,9 @@ class NotesProvider : ContentProvider() {
 
     /** Removes the rows and the images of the notes. */
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int {
-        gate.enforce()
+        val caller = gate.identify()
         requireNotes(uri)
-        val (where, args) = where(uri, selection, selectionArgs)
+        val (where, args) = where(caller, uri, selection, selectionArgs)
         val db = database.writableDatabase
         val ids = db.query("notes", arrayOf(NoteColumns.id), where, args, null, null, null).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
@@ -85,11 +90,16 @@ class NotesProvider : ContentProvider() {
 
     /** `files/<noteId>/<fileName>`, mode `r` or `w`. */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
-        gate.enforce()
+        val caller = gate.identify()
         if (matcher.match(uri) != filesCode) throw FileNotFoundException("Not a file: $uri")
         val segments = uri.pathSegments
         val file = if (segments.size >= 3) files.file(segments[1], segments[2]) else null
         if (file == null) throw FileNotFoundException("Bad file: $uri")
+        // An app may only open the images of its own notes. Its images are written before the note row, so a note that is not there yet is fine
+        if (caller is NotesCaller.App) {
+            val owner = repoOfNote(segments[1])
+            if (owner != null && owner != caller.repo) throw FileNotFoundException("Not a file of this app: $uri")
+        }
         val flags = when (mode) {
             "r" -> ParcelFileDescriptor.MODE_READ_ONLY
             "w", "wt" -> {
@@ -123,26 +133,21 @@ class NotesProvider : ContentProvider() {
 
     private fun requireNotes(uri: Uri) = require(matcher.match(uri) == notesCode) { "Unknown URI: $uri" }
 
-    /** The `repo` and `pr` of the URI narrow the rows, together with the caller's own selection. */
-    private fun where(uri: Uri, selection: String?, selectionArgs: Array<String>?): Pair<String?, Array<String>?> {
-        val clauses = mutableListOf<String>()
-        val args = mutableListOf<String>()
-        uri.getQueryParameter(NotesContract.repoParameter)?.let {
-            clauses += "${NoteColumns.repo} = ?"
-            args += it
+    /** What the URI and the caller's selection ask for, narrowed to the caller's own repo when it is an app (see [NotesFilter]). */
+    private fun where(caller: NotesCaller, uri: Uri, selection: String?, selectionArgs: Array<String>?) =
+        NotesFilter.where(
+            callerRepo = (caller as? NotesCaller.App)?.repo,
+            repoParameter = uri.getQueryParameter(NotesContract.repoParameter),
+            prParameter = uri.getQueryParameter(NotesContract.prParameter),
+            selection = selection,
+            selectionArgs = selectionArgs,
+        )
+
+    /** The repo of the note with this id, or null when there is no such note (yet). */
+    private fun repoOfNote(noteId: String): String? =
+        database.readableDatabase.query("notes", arrayOf(NoteColumns.repo), "${NoteColumns.id} = ?", arrayOf(noteId), null, null, null).use {
+            if (it.moveToFirst()) it.getString(0) else null
         }
-        uri.getQueryParameter(NotesContract.prParameter)?.let { pr ->
-            if (pr == NotesContract.mainPr) {
-                clauses += "${NoteColumns.prNumber} IS NULL"
-            } else {
-                clauses += "${NoteColumns.prNumber} = ?"
-                args += pr
-            }
-        }
-        if (!selection.isNullOrBlank()) clauses += "($selection)"
-        args += selectionArgs.orEmpty()
-        return (clauses.joinToString(" AND ").ifEmpty { null }) to (args.toTypedArray().takeIf { it.isNotEmpty() })
-    }
 
     private fun notifyChange() = requireNotNull(context).contentResolver.notifyChange(NotesUris.notes, null)
 

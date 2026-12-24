@@ -31,6 +31,10 @@ class PrefsInstallTracker(context: Context) : InstallTracker {
 
     override fun packageNameFor(repo: String): String? = prefs.getString(packageKey(repo), null)
 
+    /** The repo (`owner/name`, as it was downloaded for) of the app with this package, or null when AppHub never downloaded it. */
+    fun repoOfPackage(packageName: String): String? =
+        prefs.all.entries.firstOrNull { (key, value) -> key.startsWith(PACKAGE_PREFIX) && value == packageName }?.key?.removePrefix(PACKAGE_PREFIX)
+
     override fun onDownloaded(repo: String, file: File) {
         val info = packageManager.getPackageArchiveInfo(file.path, 0) ?: return
         prefs.edit().putString(packageKey(repo), info.packageName).apply()
@@ -68,9 +72,10 @@ class PrefsInstallTracker(context: Context) : InstallTracker {
             null
         }
 
-    private fun packageKey(repo: String) = "package:$repo"
+    private fun packageKey(repo: String) = "$PACKAGE_PREFIX$repo"
 
     private companion object {
+        const val PACKAGE_PREFIX = "package:"
         const val PENDING_TIMEOUT_MS = 30 * 60 * 1000L
     }
 }
