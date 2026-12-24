@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23ryWWTbesFTAWYpPw",
+  "description": "Feedback notes: tapping a component thumbnail now opens the images of that note fullscreen. Swipe sideways to move between all the images of the note (component and on-screen images, in order), with a counter at the bottom; the back button or system back closes the viewer.",
+  "testing": [
+    "Open an app's feedback notes page, with a note that has component images.",
+    "Tap a thumbnail: the image opens fullscreen, starting at the one tapped.",
+    "Swipe left and right: the other images of the same note show, and the counter at the bottom follows.",
+    "Tap the back arrow (or use system back): the viewer closes and the notes page is as it was."
+  ]
+}
