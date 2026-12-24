@@ -90,7 +90,7 @@ object KoinModules {
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
         single<NotesStore> { AndroidNotesStore(androidContext()) }
-        single<NotesRepository> { val github: GithubApi = get(); ProviderNotesRepository(get()) { github.appRepos() } }
+        single<NotesRepository> { ProviderNotesRepository.create(get(), get()) }
         viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get()) }
         single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
         single<FeedbackItemSource> { KtorFeedbackItemApi(get(), get()) }

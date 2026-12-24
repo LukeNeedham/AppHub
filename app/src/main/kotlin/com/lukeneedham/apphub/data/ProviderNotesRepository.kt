@@ -57,4 +57,9 @@ class ProviderNotesRepository(
         if (knownRepos.isEmpty()) knownRepos = try { appRepos() } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e } catch (_: Exception) { emptyMap() }
         return knownRepos.filterValues { it.equals(repo, ignoreCase = true) }.keys
     }
+
+    companion object {
+        /** The repository over the provider, finding the repo of a note without one from `apps.json` through [github]. */
+        fun create(store: NotesStore, github: GithubApi): ProviderNotesRepository = ProviderNotesRepository(store) { github.appRepos() }
+    }
 }
