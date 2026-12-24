@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "Feedback notes still did not arrive: the app's bubble said *Permission Denial: opening provider NotesProvider*.\n\nThe notes provider required a `signature` permission, which only an app signed with the **same key** as AppHub can hold. Every app has a debug keystore of its own, so no app could ever hold it and Android refused every call before AppHub's own check ran. The permission is removed from the manifest and from the provider. What keeps other apps out is the check that AppHub installed the caller (`NotesCallerGate`), as designed.\n\nThe apps need no update: their library still asks for the permission, which is harmless once AppHub no longer declares it.",
+  "testing": [
+    "Install this AppHub build, then open an app that was installed through AppHub (for example FlagTutor), write a note in the Notes bubble and Save: the bubble says *Saved in AppHub* (before: *Permission Denial*).",
+    "Open AppHub, the card of that app, the feedback icon: the note is listed.",
+    "Install an app with `adb install` (not through AppHub) and Save a note: the bubble says *Saved on this phone* and names the refusal *The notes are only for the apps that AppHub installed*."
+  ]
+}
