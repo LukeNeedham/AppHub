@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24dDJCH5PTTYizkRhf",
+  "description": "**Throwaway test PR, not to be merged.** It checks that the preview comparison now lists drawables: it adds a new icon (`ic_test_star`) and changes an existing one (`ic_check`, now a check inside a circle). It will be closed and its branch deleted after checking.",
+  "testing": [
+    "In Preview changes, `drawable · ic_test_star` is listed as New with a star drawn large and sharp.",
+    "In Preview changes, `drawable · ic_check` is listed as Modified, with the plain check on Main and the check in a circle on This PR.",
+    "No other drawable is listed as changed."
+  ]
+}
