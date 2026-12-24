@@ -30,5 +30,4 @@ data class FeedbackNote(
     val components: List<FeedbackComponent>,
     val createdAt: Long,        // epoch millis
     val status: FeedbackStatus,
-    val roundId: String?,
 )

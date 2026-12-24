@@ -26,7 +26,6 @@ object NoteRows {
         NoteColumns.components to componentsToJson(note.components),
         NoteColumns.createdAt to note.createdAt,
         NoteColumns.status to statusName(note.status),
-        NoteColumns.roundId to note.roundId,
     )
 
     fun fromRow(row: Map<String, Any?>): FeedbackNote? {
@@ -44,7 +43,6 @@ object NoteRows {
             components = componentsFromJson(row[NoteColumns.components] as? String),
             createdAt = (row[NoteColumns.createdAt] as? Number)?.toLong() ?: 0L,
             status = statusOf(row[NoteColumns.status] as? String),
-            roundId = row[NoteColumns.roundId] as? String,
         )
     }
 

@@ -39,14 +39,13 @@ class AndroidNotesStore(private val resolver: ContentResolver) : NotesStore {
     override suspend fun updateText(repo: String, prNumber: Int?, noteId: String, text: String) =
         update(repo, prNumber, noteId, ContentValues().apply { put(NoteColumns.text, text) })
 
-    override suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus, roundId: String?) =
+    override suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus) =
         update(
             repo,
             prNumber,
             noteId,
             ContentValues().apply {
                 put(NoteColumns.status, NoteRows.statusName(status))
-                put(NoteColumns.roundId, roundId)
             },
         )
 

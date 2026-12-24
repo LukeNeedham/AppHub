@@ -17,9 +17,16 @@ class NoteFilesTest {
 
     @Test
     fun filesAreKeptUnderRepoPrAndNote() {
-        val file = files().file("owner/name", "12", "n1", "n1-c1.png")
-        assertEquals(java.io.File(folder.root, "owner/name/12/n1/n1-c1.png"), file)
+        val file = files().file("owner/name", "12", "n1", "c1.png")
+        assertEquals(java.io.File(folder.root, "owner/name/12/n1/c1.png"), file)
         assertEquals(java.io.File(folder.root, "owner/name/main/n2"), files().directory("owner/name", "main", "n2"))
+    }
+
+    @Test
+    fun uuidNotesAndPlainImageNamesAreAccepted() {
+        val id = "3f2b8c1e-9d4a-4e6b-8a1f-0c5d7e9b2a64"
+        assertEquals(java.io.File(folder.root, "o/r/main/$id/c2-screen.png"), files().file("o/r", "main", id, "c2-screen.png"))
+        assertTrue(files().isValidNoteId(id))
     }
 
     @Test

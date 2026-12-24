@@ -22,14 +22,14 @@ class NoteRowsTest {
         componentImage = "n1-c1.png",
         screenImage = null,
     )
-    private val note = FeedbackNote("n1", "bar", "o/r", 7, "claude/x", "1.0", "Home", "It \"breaks\"", listOf(component), 99L, FeedbackStatus.Sent, "20261224-153000")
+    private val note = FeedbackNote("n1", "bar", "o/r", 7, "claude/x", "1.0", "Home", "It \"breaks\"", listOf(component), 99L, FeedbackStatus.Sent)
 
     @Test
     fun aNoteSurvivesItsRow() = assertEquals(note, NoteRows.fromRow(NoteRows.toRow(note)))
 
     @Test
     fun theMainBuildKeepsANullPr() {
-        val main = note.copy(prNumber = null, branch = null, roundId = null, components = emptyList())
+        val main = note.copy(prNumber = null, branch = null, components = emptyList())
         assertEquals(main, NoteRows.fromRow(NoteRows.toRow(main)))
     }
 

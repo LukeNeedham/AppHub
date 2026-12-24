@@ -21,8 +21,8 @@ class ProviderNotesRepositoryTest {
 
         override suspend fun updateText(repo: String, prNumber: Int?, noteId: String, text: String) = change(repo, prNumber, noteId) { it.copy(text = text) }
 
-        override suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus, roundId: String?) =
-            change(repo, prNumber, noteId) { it.copy(status = status, roundId = roundId) }
+        override suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus) =
+            change(repo, prNumber, noteId) { it.copy(status = status) }
 
         override suspend fun delete(repo: String, prNumber: Int?, noteId: String) {
             notes = notes.filterNot { it.matches(repo, prNumber, noteId) }
@@ -41,8 +41,8 @@ class ProviderNotesRepositoryTest {
         private fun FeedbackNote.matches(repo: String, prNumber: Int?, noteId: String) = this.repo == repo && this.prNumber == prNumber && id == noteId
     }
 
-    private fun note(id: String, pr: Int?, at: Long, status: FeedbackStatus = FeedbackStatus.Open, round: String? = null) =
-        FeedbackNote(id, "bar", "o/r", pr, null, "1", "Home", "t", emptyList(), at, status, round)
+    private fun note(id: String, pr: Int?, at: Long, status: FeedbackStatus = FeedbackStatus.Open) =
+        FeedbackNote(id, "bar", "o/r", pr, null, "1", "Home", "t", emptyList(), at, status)
 
     @Test
     fun notesOfAPrAreNewestFirstAndOnlyThatPr() = runTest {
@@ -66,26 +66,25 @@ class ProviderNotesRepositoryTest {
 
     @Test
     fun onlyOpenNotesAreMarkedSent() = runTest {
-        val store = FakeStore(listOf(note("n1", 1, 1), note("n2", 1, 2, FeedbackStatus.Done, "old"), note("n3", 1, 3)))
-        val repository = ProviderNotesRepository(store)
-        repository.markSent("o/r", 1, listOf("n1", "n2"), "r1")
-        val byId = store.notes.associateBy { it.id }
-        assertEquals(FeedbackStatus.Sent to "r1", byId.getValue("n1").status to byId.getValue("n1").roundId)
-        assertEquals(FeedbackStatus.Done to "old", byId.getValue("n2").status to byId.getValue("n2").roundId)
-        assertEquals(FeedbackStatus.Open, byId.getValue("n3").status)
+        val store = FakeStore(listOf(note("n1", 1, 1), note("n2", 1, 2, FeedbackStatus.Done), note("n3", 1, 3), note("n4", 2, 4)))
+        ProviderNotesRepository(store).markSent("o/r", 1, listOf("n1", "n2", "n4"))
+        assertEquals(
+            listOf(FeedbackStatus.Sent, FeedbackStatus.Done, FeedbackStatus.Open, FeedbackStatus.Open),
+            store.notes.map { it.status },
+        )
     }
 
     @Test
-    fun markDoneOnlyFinishesTheSentNotesOfThatRound() = runTest {
+    fun markDoneOnlyFinishesTheSentNotesGiven() = runTest {
         val store = FakeStore(
             listOf(
-                note("n1", 1, 1, FeedbackStatus.Sent, "r1"),
-                note("n2", 1, 2, FeedbackStatus.Sent, "r2"),
-                note("n3", 2, 3, FeedbackStatus.Sent, "r1"),
+                note("n1", 1, 1, FeedbackStatus.Sent),
+                note("n2", 1, 2, FeedbackStatus.Sent),
+                note("n3", 2, 3, FeedbackStatus.Sent),
                 note("n4", 1, 4),
             ),
         )
-        ProviderNotesRepository(store).markDone("o/r", 1, "r1")
+        ProviderNotesRepository(store).markDone("o/r", 1, listOf("n1", "n3", "n4"))
         assertEquals(
             listOf(FeedbackStatus.Done, FeedbackStatus.Sent, FeedbackStatus.Sent, FeedbackStatus.Open),
             store.notes.map { it.status },

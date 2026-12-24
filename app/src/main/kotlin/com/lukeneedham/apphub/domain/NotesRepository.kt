@@ -9,8 +9,8 @@ interface NotesRepository {
 
     suspend fun updateText(repo: String, prNumber: Int?, noteId: String, text: String)
     suspend fun delete(repo: String, prNumber: Int?, noteId: String)
-    suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>, roundId: String)
-    suspend fun markDone(repo: String, prNumber: Int?, roundId: String)
+    suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>)
+    suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>)
 
     /** The PNG of a note's image, or null when it is not there. */
     suspend fun readImage(repo: String, prNumber: Int?, noteId: String, fileName: String): ByteArray?

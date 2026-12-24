@@ -24,15 +24,15 @@ class ProviderNotesRepository(private val store: NotesStore) : NotesRepository {
 
     override suspend fun delete(repo: String, prNumber: Int?, noteId: String) = store.delete(repo, prNumber, noteId)
 
-    /** Only a note that is still open goes into a round. */
-    override suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>, roundId: String) {
+    /** Only a note that is still open is marked sent. */
+    override suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>) {
         val open = store.notesOfApp(repo).filter { it.prNumber == prNumber && it.id in noteIds && it.status == FeedbackStatus.Open }
-        open.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Sent, roundId) }
+        open.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Sent) }
     }
 
-    override suspend fun markDone(repo: String, prNumber: Int?, roundId: String) {
-        val sent = store.notesOfApp(repo).filter { it.prNumber == prNumber && it.status == FeedbackStatus.Sent && it.roundId == roundId }
-        sent.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Done, roundId) }
+    override suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>) {
+        val sent = store.notesOfApp(repo).filter { it.prNumber == prNumber && it.id in noteIds && it.status == FeedbackStatus.Sent }
+        sent.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Done) }
     }
 
     override suspend fun readImage(repo: String, prNumber: Int?, noteId: String, fileName: String): ByteArray? =
