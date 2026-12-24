@@ -153,6 +153,9 @@ internal fun HomePageContent(
     onDeleteRepo: (String) -> Unit,
     appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
     newAppPage: @Composable () -> Unit,
+    startSearching: Boolean = false,
+    startQuery: String = "",
+    startTypes: Set<AppType> = emptySet(),
 ) {
     val background = AppTheme.current.colors.background
     val repos = state.repos.map { it.repo }
@@ -175,10 +178,10 @@ internal fun HomePageContent(
     // The app whose options sheet is open
     var optionsRepo by rememberSaveable { mutableStateOf<String?>(null) }
     // Search mode: the row shows only the apps matching the query, and everything under it is hidden
-    var searching by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(startSearching) }
+    var query by rememberSaveable { mutableStateOf(startQuery) }
     // The types picked under the search box; none picked means every type
-    var pickedTypes by rememberSaveable { mutableStateOf(emptySet<AppType>()) }
+    var pickedTypes by rememberSaveable { mutableStateOf(startTypes) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     fun endSearch() {
@@ -292,14 +295,14 @@ internal fun HomePageContent(
                     },
                 )
                 if (searching) {
-                    SearchField(query = query, onQueryChange = { query = it }, onClose = ::endSearch)
-                    if (typesPresent.size > 1) {
-                        TypeFilters(
-                            types = typesPresent,
-                            picked = pickedTypes,
-                            onToggle = { type -> pickedTypes = if (type in pickedTypes) pickedTypes - type else pickedTypes + type },
-                        )
-                    }
+                    SearchBox(
+                        query = query,
+                        onQueryChange = { query = it },
+                        types = typesPresent,
+                        pickedTypes = pickedTypes,
+                        onToggleType = { type -> pickedTypes = if (type in pickedTypes) pickedTypes - type else pickedTypes + type },
+                        onClose = ::endSearch,
+                    )
                 }
             }
         },
@@ -471,76 +474,6 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
                     }
                 }
             }
-        }
-    }
-}
-
-/** The box that filters the icon row while searching; it takes the focus (and so the keyboard) as it appears. */
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    val colors = AppTheme.current.colors
-    val textStyle = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, color = colors.text.primary)
-    BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        textStyle = textStyle,
-        cursorBrush = SolidColor(colors.text.primary),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onClose() }),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus),
-        decorationBox = { field ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(colors.card)
-                    .border(1.dp, colors.border, RoundedCornerShape(24.dp))
-                    .padding(start = 16.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = colors.text.secondary)
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Search apps", style = textStyle.copy(color = colors.text.secondary))
-                    field()
-                }
-                // Leaves search mode, like the system back
-                Icon(
-                    painterResource(R.drawable.ic_close),
-                    contentDescription = "Close search",
-                    tint = colors.text.secondary,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize(),
-                )
-            }
-        },
-    )
-}
-
-/** The buttons under the search box, one per type of project; a picked one keeps only that type in the results. */
-@Composable
-private fun TypeFilters(types: List<AppType>, picked: Set<AppType>, onToggle: (AppType) -> Unit) {
-    val colors = AppTheme.current.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        types.forEach { type ->
-            val on = type in picked
-            val shape = RoundedCornerShape(16.dp)
-            Text(
-                type.label,
-                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = if (on) colors.action else colors.text.secondary),
-                modifier = Modifier
-                    .clip(shape)
-                    .background(if (on) colors.action.copy(alpha = 0.18f) else colors.card.copy(alpha = 0.4f))
-                    .border(1.dp, if (on) colors.action else colors.border, shape)
-                    .clickable { onToggle(type) }
-                    .minimumInteractiveComponentSize()
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            )
         }
     }
 }
@@ -1249,3 +1182,57 @@ private fun Preview() {
         )
     }
 }
+
+private fun previewSections() = listOf(
+    RepoSection("LukeNeedham/AppHub", emptyList()),
+    RepoSection("LukeNeedham/Bar", emptyList()),
+    RepoSection("LukeNeedham/Android-Dock", emptyList()),
+    RepoSection("LukeNeedham/Portfolio", emptyList(), productionUrl = "https://portfolio.example"),
+    RepoSection("LukeNeedham/Blog", emptyList(), productionUrl = "https://blog.example"),
+)
+
+@Composable
+private fun PreviewSearch(state: HomeUiState, query: String = "", types: Set<AppType> = emptySet()) {
+    AppTheme {
+        HomePageContent(
+            state = state,
+            initialRepo = null,
+            onRefresh = {},
+            onOpenSettings = {},
+            onOpenAllWishlists = {},
+            onDeleteRepo = {},
+            appPage = { _, _ -> },
+            newAppPage = {},
+            startSearching = true,
+            startQuery = query,
+            startTypes = types,
+        )
+    }
+}
+
+/** Search mode just opened, with apps and websites. */
+@Preview
+@Composable
+private fun PreviewSearching() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()))
+
+@Preview
+@Composable
+private fun PreviewSearchingApps() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf(AppType.App))
+
+@Preview
+@Composable
+private fun PreviewSearchingWebsites() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf(AppType.Website))
+
+@Preview
+@Composable
+private fun PreviewSearchingQueryAndType() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "b", types = setOf(AppType.Website))
+
+/** Nothing matches the query. */
+@Preview
+@Composable
+private fun PreviewSearchingNoMatch() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "zzz")
+
+/** Only apps: no type buttons. */
+@Preview
+@Composable
+private fun PreviewSearchingOnlyApps() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections().take(3)))
