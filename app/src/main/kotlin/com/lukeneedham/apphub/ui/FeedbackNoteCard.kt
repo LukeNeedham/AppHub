@@ -93,15 +93,23 @@ internal fun FeedbackNoteCard(
                 color = colors.text.secondary,
             )
             Text(note.text, style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
+            val viewerImages = note.components.flatMap { component ->
+                listOfNotNull(component.componentImage, component.screenImage).map { file -> FeedbackViewerImage({ loadImage(note, file) }, imageDescription(component, file)) }
+            }
+            var viewerIndex by remember { mutableStateOf<Int?>(null) }
+            viewerIndex?.let { FeedbackNoteImageViewer(viewerImages, it, onDismiss = { viewerIndex = null }) }
+            var imageCount = 0
             note.components.forEach { component ->
-                ComponentRow(note, component, loadImage)
+                val first = imageCount
+                imageCount += listOfNotNull(component.componentImage, component.screenImage).size
+                ComponentRow(note, component, loadImage, onOpenImage = { offset -> viewerIndex = first + offset })
             }
         }
     }
 }
 
 @Composable
-private fun ComponentRow(note: FeedbackNote, component: FeedbackComponent, loadImage: suspend (FeedbackNote, String) -> ByteArray?) {
+private fun ComponentRow(note: FeedbackNote, component: FeedbackComponent, loadImage: suspend (FeedbackNote, String) -> ByteArray?, onOpenImage: (Int) -> Unit) {
     val colors = AppTheme.current.colors
     val font = AppTheme.current.typefaces.body
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -117,16 +125,20 @@ private fun ComponentRow(note: FeedbackNote, component: FeedbackComponent, loadI
         val files = listOfNotNull(component.componentImage, component.screenImage)
         if (files.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                files.forEach { file ->
+                files.forEachIndexed { offset, file ->
                     FeedbackNoteImage(
                         load = { loadImage(note, file) },
-                        description = if (file == component.screenImage) "Component ${component.index} on screen" else "Component ${component.index}",
+                        description = imageDescription(component, file),
+                        onClick = { onOpenImage(offset) },
                     )
                 }
             }
         }
     }
 }
+
+private fun imageDescription(component: FeedbackComponent, file: String): String =
+    if (file == component.screenImage) "Component ${component.index} on screen" else "Component ${component.index}"
 
 @Composable
 private fun EditNoteDialog(text: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {

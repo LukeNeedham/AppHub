@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,17 +23,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * A small thumbnail of a PNG of a note. [load] reads the bytes (null when the file is not there: an empty frame stays); the bitmap is decoded
+ * A small thumbnail of a PNG of a note; a tap on it calls [onClick] (the card opens the viewer). [load] reads the bytes (null when the file is not there: an empty frame stays); the bitmap is decoded
  * down to about twice the thumbnail, never full size.
  */
 @Composable
-internal fun FeedbackNoteImage(load: suspend () -> ByteArray?, description: String, modifier: Modifier = Modifier) {
+internal fun FeedbackNoteImage(load: suspend () -> ByteArray?, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.current.colors
     val bitmap by produceState<ImageBitmap?>(initialValue = null, load) {
         value = withContext(Dispatchers.Default) { load()?.let(::decodeThumbnail) }
     }
     val shape = RoundedCornerShape(8.dp)
-    Box(modifier.size(72.dp).clip(shape).background(colors.card).border(1.dp, colors.border, shape)) {
+    Box(modifier.size(72.dp).clip(shape).background(colors.card).border(1.dp, colors.border, shape).clickable(onClick = onClick)) {
         bitmap?.let { Image(it, contentDescription = description, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp)) }
     }
 }
@@ -52,5 +53,5 @@ private const val THUMBNAIL_PX = 216
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { FeedbackNoteImage(load = { null }, description = "Component 1") }
+    AppTheme { FeedbackNoteImage(load = { null }, description = "Component 1", onClick = {}) }
 }
