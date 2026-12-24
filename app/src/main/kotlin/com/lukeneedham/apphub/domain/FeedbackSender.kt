@@ -4,7 +4,7 @@ import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import java.time.Clock
 
-/** Sends notes of a PR as feedback items: commits one directory per note to the PR's branch in one commit, then marks the notes as sent. */
+/** Sends notes as feedback items: commits one directory per note to the PR's branch (or to a new branch for notes of the main build) in one commit, then marks the notes as sent. */
 class FeedbackSender(
     private val notes: NotesRepository,
     private val commits: FeedbackCommitSource,
@@ -33,10 +33,14 @@ class FeedbackSender(
             plan.branch,
             files,
             "Add $count feedback ${if (count == 1) "item" else "items"}",
+            createFrom = plan.createFrom,
         )
         var notMarked = false
+        val prNumber = plan.notes.first().prNumber
         try {
-            notes.markSent(plan.repo, plan.notes.first().prNumber, plan.notes.map { it.id })
+            // A note of the main build learns its branch here: that is where AppHub looks to see that it was dealt with
+            if (plan.createFrom != null) notes.setBranch(plan.repo, prNumber, plan.notes.map { it.id }, plan.branch)
+            notes.markSent(plan.repo, prNumber, plan.notes.map { it.id })
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -45,6 +49,7 @@ class FeedbackSender(
             notMarked = true
         }
         val ids = plan.notes.map { it.id }
-        return SentItems(FeedbackRound.prompt(plan.branch, ids), FeedbackRound.url(plan.repo, plan.branch, ids), notMarked)
+        val newBranch = plan.createFrom != null
+        return SentItems(FeedbackRound.prompt(plan.branch, ids, newBranch), FeedbackRound.url(plan.repo, plan.branch, ids, newBranch), notMarked)
     }
 }

@@ -9,8 +9,11 @@ class CommitFile(val name: String, val bytes: ByteArray)
 
 /** What a tester can send of the notes of one PR: [Ready] or [Blocked], with the reason. */
 sealed interface FeedbackPlan {
-    /** [notes] (not done, in the order of their creation) are sent as feedback items to [branch] of [repo]. */
-    data class Ready(val repo: String, val branch: String, val notes: List<FeedbackNote>) : FeedbackPlan
+    /**
+     * [notes] (not done, in the order of their creation) are sent as feedback items to [branch] of [repo]. With [createFrom] the branch is new (the notes
+     * are of the main build, which has none): it is created from that branch, the default one.
+     */
+    data class Ready(val repo: String, val branch: String, val notes: List<FeedbackNote>, val createFrom: String? = null) : FeedbackPlan
 
     data class Blocked(val reason: String) : FeedbackPlan
 }
@@ -26,16 +29,36 @@ data class SentItems(
 /** The pure rules of feedback items (`docs/feedback-notes.md` in ci-workflows): the directory of a note, its files, its `note.md` and the prompt. */
 object FeedbackRound {
     private val sentFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneOffset.UTC)
+    private val branchFormat = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC)
+
+    /** The branch the main build's notes are created from. */
+    const val DEFAULT_BRANCH = "main"
+
+    /** The name of the branch that notes of the main build are sent on: `claude/` so that a Claude session may push to it. */
+    fun newBranch(now: Instant): String = "claude/feedback-${branchFormat.format(now)}"
 
     /** `PRs/<branch>/feedback/<noteId>/`; the branch may contain `/`. */
     fun directory(branch: String, noteId: String): String = "PRs/$branch/feedback/$noteId/"
 
-    /** The notes to send for one PR: those not done yet (an open one, or a sent one sent again), which must have a branch and be of one repo and PR. */
-    fun plan(notes: List<FeedbackNote>): FeedbackPlan {
+    /**
+     * The notes to send: those not done yet (an open one, or a sent one sent again), of one repo. Notes of a PR go to its branch. Notes of the main build
+     * have no branch: they go to the one they were sent to before, if all of them were sent to the same, else to a new one made at [now] (see [newBranch]).
+     */
+    fun plan(notes: List<FeedbackNote>, now: Instant): FeedbackPlan {
         val open = notes.filter { it.status != FeedbackStatus.Done }.sortedBy { it.createdAt }
         if (open.isEmpty()) return FeedbackPlan.Blocked("There are no notes to send.")
-        if (open.any { it.branch == null || it.prNumber == null }) {
-            return FeedbackPlan.Blocked("Notes of the main build cannot be sent: there is no pull request branch to put them on. Test a pull request build to send feedback.")
+        if (open.map { it.repo }.distinct().size > 1) return FeedbackPlan.Blocked("These notes are of more than one app. Send the notes of one app at a time.")
+        if (open.all { it.prNumber == null }) {
+            val branches = open.map { it.branch }.distinct()
+            val sentBefore = branches.singleOrNull()
+            return if (sentBefore != null) {
+                FeedbackPlan.Ready(open.first().repo, sentBefore, open)
+            } else {
+                FeedbackPlan.Ready(open.first().repo, newBranch(now), open, createFrom = DEFAULT_BRANCH)
+            }
+        }
+        if (open.any { it.prNumber == null || it.branch == null }) {
+            return FeedbackPlan.Blocked("Notes of the main build and of a pull request are sent separately: untick one kind.")
         }
         if (open.map { Triple(it.repo, it.prNumber, it.branch) }.distinct().size > 1) {
             return FeedbackPlan.Blocked("These notes are of more than one pull request. Send the notes of one pull request at a time.")
@@ -94,11 +117,13 @@ object FeedbackRound {
     private fun inline(text: String): String = text.replace('`', '\'').replace(Regex("\\s+"), " ").trim()
 
     /** The prompt that starts Claude on the items [noteIds]: it knows nothing of their content, only where they are. */
-    fun prompt(branch: String, noteIds: List<String>): String =
-        "Work on these feedback items of this repo, one directory each:\n" +
+    fun prompt(branch: String, noteIds: List<String>, newBranch: Boolean = false): String =
+        (if (newBranch) "The feedback items are on the branch `$branch`, which is in no PR yet: work on that branch, and open the PR from it into `$DEFAULT_BRANCH`.\n" else "") +
+            "Work on these feedback items of this repo, one directory each:\n" +
             noteIds.joinToString("\n") { "`${directory(branch, it)}`" } +
             "\nIn each, read `note.md` and look at the images next to it, fix or answer it, and delete that item's directory in the same PR."
 
     /** The link that opens Claude Code on the web on the items [noteIds] of [repo], with the prompt filled in. */
-    fun url(repo: String, branch: String, noteIds: List<String>): String = claudeSessionUrl(repo, prompt(branch, noteIds))
+    fun url(repo: String, branch: String, noteIds: List<String>, newBranch: Boolean = false): String =
+        claudeSessionUrl(repo, prompt(branch, noteIds, newBranch))
 }

@@ -49,16 +49,14 @@ class NotesProvider : ContentProvider() {
         if (matcher.match(uri) == wishlistCode) return insertWishlistRequest(values)
         requireNotes(uri)
         val row = only(values, NoteColumns.all)
-        val repo = row.getAsString(NoteColumns.repo)
         val id = row.getAsString(NoteColumns.id)
-        require(repo != null && files.isValidRepo(repo)) { "Bad repo" }
         require(id != null && files.isValidNoteId(id)) { "Bad note id" }
+        // A build that does not know its repo sends none: AppHub finds it from the app's id when it reads the notes
+        if (row.getAsString(NoteColumns.repo) == null) row.put(NoteColumns.repo, "")
         if (!row.containsKey(NoteColumns.status)) row.put(NoteColumns.status, "open")
         database.writableDatabase.insertWithOnConflict("notes", null, row, android.database.sqlite.SQLiteDatabase.CONFLICT_IGNORE)
         notifyChange()
         return NotesUris.notes.buildUpon()
-            .appendQueryParameter(NotesContract.repoParameter, repo)
-            .appendQueryParameter(NotesContract.prParameter, NotesContract.prKey(row.getAsInteger(NoteColumns.prNumber)))
             .appendQueryParameter(NoteColumns.id, id)
             .build()
     }
@@ -88,28 +86,21 @@ class NotesProvider : ContentProvider() {
         requireNotes(uri)
         val (where, args) = where(uri, selection, selectionArgs)
         val db = database.writableDatabase
-        val keys = db.query("notes", arrayOf(NoteColumns.repo, NoteColumns.prNumber, NoteColumns.id), where, args, null, null, null).use { cursor ->
-            buildList {
-                while (cursor.moveToNext()) {
-                    val pr = if (cursor.isNull(1)) null else cursor.getInt(1)
-                    add(Triple(cursor.getString(0), NotesContract.prKey(pr), cursor.getString(2)))
-                }
-            }
+        val ids = db.query("notes", arrayOf(NoteColumns.id), where, args, null, null, null).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
         }
         val count = db.delete("notes", where, args)
-        keys.forEach { (repo, pr, id) -> files.deleteNote(repo, pr, id) }
+        ids.forEach { files.deleteNote(it) }
         if (count > 0) notifyChange()
         return count
     }
 
-    /** `files/<noteId>/<fileName>?repo=&pr=`, mode `r` or `w`. */
+    /** `files/<noteId>/<fileName>`, mode `r` or `w`. */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         gate.enforce()
         if (matcher.match(uri) != filesCode) throw FileNotFoundException("Not a file: $uri")
         val segments = uri.pathSegments
-        val repo = uri.getQueryParameter(NotesContract.repoParameter)
-        val pr = uri.getQueryParameter(NotesContract.prParameter)
-        val file = if (repo != null && pr != null) files.file(repo, pr, segments[1], segments[2]) else null
+        val file = if (segments.size >= 3) files.file(segments[1], segments[2]) else null
         if (file == null) throw FileNotFoundException("Bad file: $uri")
         val flags = when (mode) {
             "r" -> ParcelFileDescriptor.MODE_READ_ONLY

@@ -44,7 +44,7 @@ class SendFeedbackViewModelTest {
     private val notes = listOf(feedbackNote("n1", components = listOf(feedbackComponent("n1", 1))), feedbackNote("n2", createdAt = 2))
 
     private fun viewModel(commits: FakeCommits = FakeCommits(), repository: FakeNotes = FakeNotes(notes), token: String? = "t") =
-        SendFeedbackViewModel(FeedbackSender(repository, commits, clock), FakeTokens(token))
+        SendFeedbackViewModel(FeedbackSender(repository, commits, clock), FakeTokens(token), clock)
 
     @Test
     fun listsExactlyTheNotesToSend() = runTest(dispatcher) {
@@ -59,9 +59,17 @@ class SendFeedbackViewModelTest {
     }
 
     @Test
-    fun theMainBuildIsBlockedWithAReason() = runTest(dispatcher) {
+    fun notesOfTheMainBuildGoToANewBranch() = runTest(dispatcher) {
         val viewModel = viewModel()
         viewModel.setNotes(listOf(feedbackNote("n1", number = null)))
+        assertNull(viewModel.uiState.value.blocked)
+        assertEquals("LukeNeedham/FlagTutor, new branch claude/feedback-20261224-153000 from main", viewModel.uiState.value.target)
+    }
+
+    @Test
+    fun notesOfTheMainBuildAndOfAPullRequestAreBlockedWithAReason() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.setNotes(listOf(feedbackNote("n1", number = null), feedbackNote("n2")))
         assertNotNull(viewModel.uiState.value.blocked)
         assertFalse(viewModel.uiState.value.canSend)
     }

@@ -63,6 +63,16 @@ class KtorGitDataApi(
             "a commit",
         ).body<GitShaDto>().sha ?: throw IOException("GitHub gave no sha for a commit")
 
+    override suspend fun createBranch(repo: String, branch: String, commitSha: String) {
+        checked(
+            client.post("$API/$repo/git/refs") {
+                githubRequest()
+                setBody(CreateRefBody("refs/heads/$branch", commitSha))
+            },
+            "branch $branch",
+        )
+    }
+
     override suspend fun moveBranch(repo: String, branch: String, commitSha: String) {
         val response = client.patch("$API/$repo/git/refs/heads/${GithubPaths.of(branch)}") {
             githubRequest()
@@ -122,6 +132,9 @@ private data class TreeBody(@SerialName("base_tree") val baseTree: String, val t
 
 @Serializable
 private data class CommitBody(val message: String, val tree: String, val parents: List<String>)
+
+@Serializable
+private data class CreateRefBody(val ref: String, val sha: String)
 
 @Serializable
 private data class MoveBody(val sha: String, val force: Boolean)

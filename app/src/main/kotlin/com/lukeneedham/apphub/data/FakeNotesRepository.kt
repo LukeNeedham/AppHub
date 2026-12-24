@@ -34,6 +34,9 @@ class FakeNotesRepository(
     override suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>) =
         change(repo, prNumber, noteIds.toSet()) { it.copy(status = FeedbackStatus.Sent) }
 
+    override suspend fun setBranch(repo: String, prNumber: Int?, noteIds: List<String>, branch: String) =
+        change(repo, prNumber, noteIds.toSet()) { it.copy(branch = branch) }
+
     override suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>) =
         change(repo, prNumber, noteIds.toSet()) { it.copy(status = FeedbackStatus.Done) }
 

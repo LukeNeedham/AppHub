@@ -20,6 +20,16 @@ class FeedbackItemCheckerTest {
     }
 
     @Test
+    fun theWholeAppIsCheckedPerPullRequestAndForTheMainBuild() = runTest {
+        val mainSent = feedbackNote("m1", number = null).copy(branch = "claude/feedback-1", status = FeedbackStatus.Sent)
+        val notes = FakeNotes(listOf(sent("n1"), mainSent, feedbackNote("n2", number = null)))
+        val source = FakeRoundSource(exists = false)
+        FeedbackItemChecker(notes, source).checkApp(repo)
+        assertEquals(setOf("claude/fix/n1", "claude/feedback-1/m1"), source.asked.toSet())
+        assertEquals(setOf("n1", "m1"), notes.markedDone.toSet())
+    }
+
+    @Test
     fun onlyTheItemsThatAreGoneAreDone() = runTest {
         val notes = FakeNotes(listOf(sent("n1"), sent("n2")))
         val source = object : com.lukeneedham.apphub.domain.FeedbackItemSource {

@@ -34,8 +34,11 @@ class AndroidNotesStore(context: Context) : NotesStore {
         awaitClose { resolver.unregisterContentObserver(observer) }
     }
 
-    override suspend fun notesOfApp(repo: String): List<FeedbackNote> = withContext(Dispatchers.IO) {
-        val cursor = resolver.query(NotesUris.notes(repo, null, withPr = false), null, null, null, null) ?: return@withContext emptyList()
+    override suspend fun notesOfApp(repo: String, appIds: Set<String>): List<FeedbackNote> = withContext(Dispatchers.IO) {
+        val ids = appIds.toList()
+        val byApp = if (ids.isEmpty()) "" else " OR ${NoteColumns.appId} IN (${ids.joinToString(",") { "?" }})"
+        val cursor = resolver.query(NotesUris.notes, null, "${NoteColumns.repo} = ?$byApp", (listOf(repo) + ids).toTypedArray(), null)
+            ?: return@withContext emptyList()
         cursor.use { readNotes(it) }
     }
 
@@ -52,15 +55,18 @@ class AndroidNotesStore(context: Context) : NotesStore {
             },
         )
 
+    override suspend fun setBranch(repo: String, prNumber: Int?, noteId: String, branch: String) =
+        update(repo, prNumber, noteId, ContentValues().apply { put(NoteColumns.branch, branch) })
+
     override suspend fun delete(repo: String, prNumber: Int?, noteId: String) {
         withContext(Dispatchers.IO) {
-            resolver.delete(NotesUris.notes(repo, prNumber, withPr = true), "${NoteColumns.id} = ?", arrayOf(noteId))
+            resolver.delete(NotesUris.notes, "${NoteColumns.id} = ?", arrayOf(noteId))
         }
     }
 
     override suspend fun readImage(repo: String, prNumber: Int?, noteId: String, fileName: String): ByteArray? = withContext(Dispatchers.IO) {
         try {
-            resolver.openInputStream(NotesUris.file(repo, prNumber, noteId, fileName))?.use { it.readBytes() }
+            resolver.openInputStream(NotesUris.file(noteId, fileName))?.use { it.readBytes() }
         } catch (e: FileNotFoundException) {
             null
         }
@@ -68,7 +74,7 @@ class AndroidNotesStore(context: Context) : NotesStore {
 
     private suspend fun update(repo: String, prNumber: Int?, noteId: String, values: ContentValues) {
         withContext(Dispatchers.IO) {
-            resolver.update(NotesUris.notes(repo, prNumber, withPr = true), values, "${NoteColumns.id} = ?", arrayOf(noteId))
+            resolver.update(NotesUris.notes, values, "${NoteColumns.id} = ?", arrayOf(noteId))
         }
     }
 

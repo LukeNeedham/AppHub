@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.lukeneedham.apphub.domain.NoteFiles
 import com.lukeneedham.apphub.domain.NotesContract
+import com.lukeneedham.apphub.domain.RepoNames
 import com.lukeneedham.apphub.domain.WishlistRequestColumns
 import com.lukeneedham.apphub.domain.WishlistRequestStatus
 
@@ -23,7 +24,7 @@ class WishlistRequestEndpoint(private val database: NotesDatabase, private val f
         val title = sent.getAsString(WishlistRequestColumns.title)?.trim()
         val text = sent.getAsString(WishlistRequestColumns.text).orEmpty()
         require(id != null && files.isValidNoteId(id)) { "Bad request id" }
-        require(repo != null && files.isValidRepo(repo)) { "Bad repo" }
+        require(repo != null && RepoNames.isValid(repo)) { "Bad repo" }
         require(!title.isNullOrEmpty() && title.length <= WishlistRequestColumns.maxTitleLength) { "Bad title" }
         require(text.length <= WishlistRequestColumns.maxTextLength) { "The text is too long" }
         val row = ContentValues().apply {

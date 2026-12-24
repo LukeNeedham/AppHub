@@ -9,7 +9,7 @@ data class SendFeedbackUiState(
     val target: String? = null,
     /** How many files the round has: the `.md` of each note and its images. */
     val fileCount: Int = 0,
-    /** Why nothing can be sent (no open notes, the main build); null when [items] can be. */
+    /** Why nothing can be sent (no open notes, notes of the main build and of a PR mixed); null when [items] can be. */
     val blocked: String? = null,
     /** There is no GitHub token in Settings, which the commit needs (Contents: read and write). */
     val tokenMissing: Boolean = false,
