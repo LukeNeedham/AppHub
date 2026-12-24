@@ -116,6 +116,7 @@ import com.lukeneedham.apphub.domain.DownloadState
 import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainPhase
+import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestRef
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
@@ -1206,6 +1207,95 @@ private fun Preview() {
             onDeleteRepo = {},
             appPage = { _, _ -> },
             newAppPage = {},
+        )
+    }
+}
+
+/** The home page of an app with several open PRs, the second of which merges itself: how a list of PRs and the auto merge icon look in context. */
+@Preview
+@Composable
+private fun PreviewWithPullRequests() {
+    val repo = "LukeNeedham/FlagTutor"
+    val state = HomeUiState(
+        isLoading = false,
+        repos = listOf(
+            RepoSection(
+                repo = repo,
+                pullRequests = listOf(
+                    PullRequestItem(
+                        pr = PullRequest(
+                            repo = repo,
+                            number = 12,
+                            title = "Add the flag quiz",
+                            author = "LukeNeedham",
+                            url = "https://github.com/$repo/pull/12",
+                            isDraft = false,
+                            apk = ApkBuild.Succeeded("https://github.com/$repo/releases/download/quiz-12-1/app-debug.apk", "a1b2c3d", "23/10/2026 18:27:11"),
+                            webUrl = null,
+                        ),
+                        download = DownloadState.Idle,
+                        install = InstallStatus.NotInstalled,
+                    ),
+                    PullRequestItem(
+                        pr = PullRequest(
+                            repo = repo,
+                            number = 13,
+                            title = "Bump common to 2.3.1",
+                            author = "github-actions",
+                            url = "https://github.com/$repo/pull/13",
+                            isDraft = false,
+                            apk = ApkBuild.InProgress(commit = "9f8e7d6", previousUrl = null),
+                            webUrl = null,
+                            autoMerge = true,
+                        ),
+                        download = DownloadState.Idle,
+                        install = InstallStatus.Unknown,
+                    ),
+                    PullRequestItem(
+                        pr = PullRequest(
+                            repo = repo,
+                            number = 14,
+                            title = "Show the capital of every country when a flag is long-pressed, with a map",
+                            author = "LukeNeedham",
+                            url = "https://github.com/$repo/pull/14",
+                            isDraft = true,
+                            apk = ApkBuild.Failed(commit = "5c4d3e2"),
+                            webUrl = null,
+                        ),
+                        download = DownloadState.Idle,
+                        install = InstallStatus.Unknown,
+                    ),
+                ),
+            ),
+        ),
+    )
+    AppTheme {
+        HomePageContent(
+            state = state,
+            initialRepo = null,
+            onRefresh = {},
+            onOpenSettings = {},
+            onOpenAllWishlists = {},
+            onDeleteRepo = {},
+            newAppPage = {},
+            appPage = { repoName, _ ->
+                AppPageContent(
+                    section = state.repos.first { it.repo == repoName },
+                    isLoading = false,
+                    error = null,
+                    onRefresh = {},
+                    onDownload = {},
+                    onCancelDownload = {},
+                    onInstall = {},
+                    onOpen = {},
+                    mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
+                    onOpenPullRequest = {},
+                    onOpenWishlist = {},
+                    onOpenFeedbackNotes = {},
+                    onOpenMore = {},
+                    onRetryCreation = {},
+                )
+            },
         )
     }
 }

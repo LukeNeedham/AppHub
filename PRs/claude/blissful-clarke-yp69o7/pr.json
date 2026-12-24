@@ -1,7 +1,7 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj24pkas6AsYpFhyTDUp",
-  "description": "Auto-merge is now read from `\"automerge\": true` in the PR's `PRs/<branch>/pr.json`, not from an `[auto-merge]` tag in the title.\n\n- The *Show auto merge PRs* setting on Home hides and shows PRs by that flag. The file is read from the PR's branch only when the PR has changed since the last refresh.\n- A PR that merges itself shows a merge icon next to its title on Home and on the PR page, since the title no longer says so.\n- The title tag no longer means anything.",
+  "description": "Auto-merge is now read from `\"automerge\": true` in the PR's `PRs/<branch>/pr.json`, not from an `[auto-merge]` tag in the title.\n\n- The *Show auto merge PRs* setting on Home hides and shows PRs by that flag. The file is read from the PR's branch only when the PR has changed since the last refresh.\n- A PR that merges itself shows a merge icon next to its title on Home and on the PR page, since the title no longer says so.\n- The title tag no longer means anything.\n- A new preview of the Home page (`PreviewWithPullRequests`) shows an app with three open PRs, one of which merges itself.",
   "testing": [
     "Open Settings and turn off *Show auto merge PRs*",
     "On Home, open a repo with a bump or sync PR from ci-workflows: it is not listed",
