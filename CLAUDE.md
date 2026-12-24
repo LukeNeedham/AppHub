@@ -104,3 +104,13 @@
   item's file (with the sha it was read at, so a change made meanwhile is refused).
 - **Style guide**: `docs/style-guide.md`. Buttons and status controls are always a border and a translucent fill in a colour of
   `AppThemeValues.Colors` (the pill of Home is the model), never a solid block of colour, and keep one size and shape across all their states.
+
+## Own preferences of this app (outside the managed block)
+
+- **Split every UI into small stateless composables, each with previews, in everything you write.** Not only the page: every section of a page that has a look of its own
+  (a search box, a filter row, a card, a header) is its own `internal` stateless composable in its own file (state down, events up, no ViewModel, no state of its own that a
+  preview would need to set), with several `private` `@Preview`s that show its different setups with different mock data (empty, filled, one item, many, long text, picked, error).
+  The page then only puts them together. If a section's state lives in the page (`remember`), hoist it into a parameter of the section, and let the page keep the
+  `remember`. Do this by default for new code and when changing existing code; do not wait to be asked.
+- **A project's type is its `stack` in `apps.json`** of ci-workflows (`kmp`, `next-js`, `web-toy`, `webview`), shown exactly as written (`RepoSection.stack`, read by `GithubApi.stacks()`):
+  never a split of our own such as apps and websites.

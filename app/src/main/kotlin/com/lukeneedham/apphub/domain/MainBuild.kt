@@ -26,6 +26,9 @@ interface MainBuildSource {
      * Null for an app, and for a website whose entry has none yet.
      */
     suspend fun productionUrl(repo: String): String? = null
+
+    /** The `stack` of the repo in `apps.json` of the common repo, as written there (`kmp`, `next-js`, `web-toy`, `webview`); null when it has none. */
+    suspend fun stack(repo: String): String? = null
 }
 
 /** A production URL as written in `apps.json`: `http(s)` only, with `https://` added when there is no scheme; null when blank or not a web address. */

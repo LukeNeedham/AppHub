@@ -58,6 +58,9 @@ interface GithubApi {
     /** The `productionUrl` of every website in `apps.json` of the common repo that has one, as written, by `owner/name` lower-cased. */
     suspend fun productionUrls(): Map<String, String> = emptyMap()
 
+    /** The `stack` of every entry of `apps.json` of the common repo that has one, as written (`kmp`, `next-js`, `web-toy`, `webview`), by `owner/name` lower-cased. */
+    suspend fun stacks(): Map<String, String> = emptyMap()
+
     /** The first 100 comments of the PR, oldest first. */
     suspend fun comments(repo: String, number: Int): List<CommentDto>
 
@@ -169,6 +172,14 @@ class KtorGithubApi(
         val json = String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
         return apiJson.decodeFromString<List<CommonAppDto>>(json)
             .mapNotNull { app -> app.productionUrl?.let { url -> app.repo?.lowercase()?.let { it to url } } }
+            .toMap()
+    }
+
+    override suspend fun stacks(): Map<String, String> {
+        val file = get<ContentDto>("https://api.github.com/repos/$COMMON_REPO/contents/$COMMON_APPS_FILE", forceNetwork = true)
+        val json = String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
+        return apiJson.decodeFromString<List<CommonAppDto>>(json)
+            .mapNotNull { app -> app.stack?.takeIf { it.isNotBlank() }?.let { stack -> app.repo?.lowercase()?.let { it to stack } } }
             .toMap()
     }
 
@@ -367,7 +378,7 @@ data class ContentEntryDto(val name: String? = null, val type: String? = null)
 
 /** One entry of the common repo's `apps.json`. */
 @Serializable
-data class CommonAppDto(val repo: String? = null, val id: String? = null, val productionUrl: String? = null)
+data class CommonAppDto(val repo: String? = null, val id: String? = null, val productionUrl: String? = null, val stack: String? = null)
 
 @Serializable
 data class UserDto(val login: String? = null)

@@ -22,6 +22,7 @@ class MainBuildRepositoryTest {
     private class FakeApi(
         var release: ReleaseDto? = null,
         var urls: Map<String, String> = emptyMap(),
+        var stackMap: Map<String, String> = emptyMap(),
     ) : GithubApi {
         var releaseCalls = 0
         var urlCalls = 0
@@ -29,6 +30,7 @@ class MainBuildRepositoryTest {
             urlCalls++
             return urls
         }
+        override suspend fun stacks(): Map<String, String> = stackMap
         override suspend fun openPullRequests(): List<IssueDto> = emptyList()
         override suspend fun repositories(): List<String> = emptyList()
         override suspend fun commonApps(): Set<String> = emptySet()
@@ -132,6 +134,14 @@ class MainBuildRepositoryTest {
     fun `a productionUrl that is not a web address is no production url`() = runTest {
         val api = FakeApi(urls = mapOf("o/site" to " "))
         assertNull(MainBuildRepository(api, FakeTokenStore()).productionUrl("o/site"))
+    }
+
+    @Test
+    fun `the stack of a repo is the stack of its entry in apps json, as written`() = runTest {
+        val repo = MainBuildRepository(FakeApi(stackMap = mapOf("lukeneedham/bar" to "kmp", "lukeneedham/site" to "next-js")), FakeTokenStore())
+        assertEquals("kmp", repo.stack("LukeNeedham/Bar"))
+        assertEquals("next-js", repo.stack("LukeNeedham/Site"))
+        assertEquals(null, repo.stack("LukeNeedham/Unknown"))
     }
 
     @Test

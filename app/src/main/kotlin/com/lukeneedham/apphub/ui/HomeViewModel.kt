@@ -18,7 +18,6 @@ import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TokenStore
-import com.lukeneedham.apphub.domain.AppType
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.mainKey
 import com.lukeneedham.apphub.domain.newClaudeSessionUrl
@@ -54,12 +53,11 @@ data class RepoSection(
     val mainBuild: MainBuildItem? = null,
     /** The production deployment of a website; null for an app, or a website with no URL set. */
     val productionUrl: String? = null,
+    /** The `stack` of the app in `apps.json` (`kmp`, `next-js`, `web-toy`, `webview`); null while unknown. */
+    val stack: String? = null,
     /** Set for a project that is being created (or failed to be): there may be no such repo yet, so it has nothing else. */
     val creation: NewAppCreation? = null,
 ) {
-    /** A project with a production URL or a website preview on a PR is a website; every other one is an Android app. */
-    val type: AppType
-        get() = if (productionUrl != null || pullRequests.any { it.pr.website != null }) AppType.Website else AppType.App
     val url: String get() = repoUrl(repo)
     val claudeUrl: String get() = newClaudeSessionUrl(repo)
 }
@@ -86,6 +84,7 @@ class HomeViewModel(
     private var repositoriesLoadedAt = 0L
     private var mainApks = emptyMap<String, MainApk>()
     private var productionUrls = emptyMap<String, String>()
+    private var stacks = emptyMap<String, String>()
 
     init {
         pullRequests = source.cached()
@@ -248,7 +247,7 @@ class HomeViewModel(
                 async {
                     try {
                         val (apk, production) = limit.withPermit { mainBuilds.status(repo) to mainBuilds.productionUrl(repo) }
-                        applyMain(repo, apk, production)
+                        applyMain(repo, apk, production, limit.withPermit { mainBuilds.stack(repo) })
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -259,7 +258,8 @@ class HomeViewModel(
         }
     }
 
-    private fun applyMain(repo: String, apk: MainApk?, productionUrl: String?) {
+    private fun applyMain(repo: String, apk: MainApk?, productionUrl: String?, stack: String?) {
+        stacks = if (stack == null) stacks - repo else stacks + (repo to stack)
         mainApks = if (apk == null) mainApks - repo else mainApks + (repo to apk)
         productionUrls = if (productionUrl == null) productionUrls - repo else productionUrls + (repo to productionUrl)
     }
@@ -275,11 +275,12 @@ class HomeViewModel(
                     pullRequests = prs.map { PullRequestItem(it, downloads.stateOf(it), tracker.statusFor(it.offer)) },
                     mainBuild = mainItem(repo),
                     productionUrl = productionUrls[repo],
+                    stack = stacks[repo],
                 )
             }
         // Repos with no open pull requests come after the ones that have some
         val withNone = (repositories - withPullRequests.map { it.repo }.toSet())
-            .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it]) }
+            .map { RepoSection(repo = it, pullRequests = emptyList(), mainBuild = mainItem(it), productionUrl = productionUrls[it], stack = stacks[it]) }
         // A project being created, or that failed, has a page of its own until it is created: its repo may not exist yet. A created one is
         // an app like any other, even before the list of apps has it
         val listed = (withPullRequests + withNone).map { it.repo.lowercase() }.toSet()
@@ -287,7 +288,7 @@ class HomeViewModel(
         val creating = notListed.filterNot { it.isDone }
             .map { RepoSection(repo = it.repo, pullRequests = emptyList(), creation = it) }
         val created = notListed.filter { it.isDone }
-            .map { RepoSection(repo = it.repo, pullRequests = emptyList(), mainBuild = mainItem(it.repo), productionUrl = productionUrls[it.repo]) }
+            .map { RepoSection(repo = it.repo, pullRequests = emptyList(), mainBuild = mainItem(it.repo), productionUrl = productionUrls[it.repo], stack = stacks[it.repo]) }
         val sections = withPullRequests + withNone + created + creating
         _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }

@@ -118,7 +118,6 @@ import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestRef
-import com.lukeneedham.apphub.domain.AppType
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
 import com.lukeneedham.apphub.domain.formatTimestamp
@@ -156,7 +155,7 @@ internal fun HomePageContent(
     newAppPage: @Composable () -> Unit,
     startSearching: Boolean = false,
     startQuery: String = "",
-    startTypes: Set<AppType> = emptySet(),
+    startTypes: Set<String> = emptySet(),
 ) {
     val background = AppTheme.current.colors.background
     val repos = state.repos.map { it.repo }
@@ -211,10 +210,10 @@ internal fun HomePageContent(
     LaunchedEffect(selectedIndex, pendingPick) {
         if (pendingPick == selectedIndex) pendingPick = null
     }
-    val typeOfRepo = state.repos.associate { it.repo to it.type }
-    val typesPresent = AppType.entries.filter { it in typeOfRepo.values }
+    val stackOfRepo = state.repos.associate { it.repo to it.stack }
+    val typesPresent = stackOfRepo.values.filterNotNull().distinct().sorted()
     val shownRepos = if (searching) {
-        matchingRepos(repos, query).filter { pickedTypes.isEmpty() || typeOfRepo[it] in pickedTypes }
+        matchingRepos(repos, query).filter { pickedTypes.isEmpty() || stackOfRepo[it] in pickedTypes }
     } else {
         repos
     }
@@ -1188,15 +1187,17 @@ private fun Preview() {
 }
 
 private fun previewSections() = listOf(
-    RepoSection("LukeNeedham/AppHub", emptyList()),
-    RepoSection("LukeNeedham/Bar", emptyList()),
-    RepoSection("LukeNeedham/Android-Dock", emptyList()),
-    RepoSection("LukeNeedham/Portfolio", emptyList(), productionUrl = "https://portfolio.example"),
-    RepoSection("LukeNeedham/Blog", emptyList(), productionUrl = "https://blog.example"),
+    RepoSection("LukeNeedham/AppHub", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Bar", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Android-Dock", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Portfolio", emptyList(), productionUrl = "https://portfolio.example", stack = "next-js"),
+    RepoSection("LukeNeedham/Blog", emptyList(), productionUrl = "https://blog.example", stack = "next-js"),
+    RepoSection("LukeNeedham/mum-oslo", emptyList(), stack = "web-toy"),
+    RepoSection("LukeNeedham/TigersGym", emptyList(), stack = "webview"),
 )
 
 @Composable
-private fun PreviewSearch(state: HomeUiState, query: String = "", types: Set<AppType> = emptySet()) {
+private fun PreviewSearch(state: HomeUiState, query: String = "", types: Set<String> = emptySet()) {
     AppTheme {
         HomePageContent(
             state = state,
@@ -1214,32 +1215,32 @@ private fun PreviewSearch(state: HomeUiState, query: String = "", types: Set<App
     }
 }
 
-/** Search mode just opened, with apps and websites. */
+/** Search mode just opened, with the four stacks. */
 @Preview
 @Composable
 private fun PreviewSearching() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()))
 
 @Preview
 @Composable
-private fun PreviewSearchingApps() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf(AppType.App))
+private fun PreviewSearchingKmp() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf("kmp"))
 
 @Preview
 @Composable
-private fun PreviewSearchingWebsites() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf(AppType.Website))
+private fun PreviewSearchingNextJsAndWebToy() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf("next-js", "web-toy"))
 
 @Preview
 @Composable
-private fun PreviewSearchingQueryAndType() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "b", types = setOf(AppType.Website))
+private fun PreviewSearchingQueryAndType() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "b", types = setOf("next-js", "web-toy"))
 
 /** Nothing matches the query. */
 @Preview
 @Composable
 private fun PreviewSearchingNoMatch() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "zzz")
 
-/** Only apps: no type buttons. */
+/** Only one stack: no type buttons. */
 @Preview
 @Composable
-private fun PreviewSearchingOnlyApps() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections().take(3)))
+private fun PreviewSearchingOneStack() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections().take(3)))
 
 /** The home page of an app with several open PRs, the second of which merges itself: how a list of PRs and the auto merge icon look in context. */
 @Preview

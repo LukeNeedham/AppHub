@@ -117,7 +117,6 @@ import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequestRef
-import com.lukeneedham.apphub.domain.AppType
 import com.lukeneedham.apphub.domain.WebsitePreview
 import com.lukeneedham.apphub.domain.ageText
 import com.lukeneedham.apphub.domain.formatTimestamp
@@ -136,9 +135,9 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun SearchBox(
     query: String,
     onQueryChange: (String) -> Unit,
-    types: List<AppType>,
-    pickedTypes: Set<AppType>,
-    onToggleType: (AppType) -> Unit,
+    types: List<String>,
+    pickedTypes: Set<String>,
+    onToggleType: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     Column {
@@ -193,7 +192,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose:
 
 /** The buttons under the search box, one per type of project; a picked one keeps only that type in the results. */
 @Composable
-private fun TypeFilters(types: List<AppType>, picked: Set<AppType>, onToggle: (AppType) -> Unit) {
+private fun TypeFilters(types: List<String>, picked: Set<String>, onToggle: (String) -> Unit) {
     val colors = AppTheme.current.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -203,7 +202,7 @@ private fun TypeFilters(types: List<AppType>, picked: Set<AppType>, onToggle: (A
             val on = type in picked
             val shape = RoundedCornerShape(16.dp)
             Text(
-                type.label,
+                type,
                 style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = if (on) colors.action else colors.text.secondary),
                 modifier = Modifier
                     .clip(shape)
@@ -218,8 +217,10 @@ private fun TypeFilters(types: List<AppType>, picked: Set<AppType>, onToggle: (A
 }
 
 
+private val allStacks = listOf("kmp", "next-js", "web-toy", "webview")
+
 @Composable
-private fun PreviewBox(query: String, types: List<AppType>, picked: Set<AppType>) {
+private fun PreviewBox(query: String, types: List<String>, picked: Set<String>) {
     AppTheme {
         Box(Modifier.background(AppTheme.current.colors.background)) {
             SearchBox(query = query, onQueryChange = {}, types = types, pickedTypes = picked, onToggleType = {}, onClose = {})
@@ -230,25 +231,25 @@ private fun PreviewBox(query: String, types: List<AppType>, picked: Set<AppType>
 /** Search mode just opened: no query, no type picked. */
 @Preview
 @Composable
-private fun Preview() = PreviewBox(query = "", types = AppType.entries, picked = emptySet())
+private fun Preview() = PreviewBox(query = "", types = allStacks, picked = emptySet())
 
 @Preview
 @Composable
-private fun PreviewQuery() = PreviewBox(query = "dock", types = AppType.entries, picked = emptySet())
+private fun PreviewQuery() = PreviewBox(query = "dock", types = allStacks, picked = emptySet())
 
 @Preview
 @Composable
-private fun PreviewAppsPicked() = PreviewBox(query = "", types = AppType.entries, picked = setOf(AppType.App))
+private fun PreviewKmpPicked() = PreviewBox(query = "", types = allStacks, picked = setOf("kmp"))
 
 @Preview
 @Composable
-private fun PreviewWebsitesPickedWithQuery() = PreviewBox(query = "next", types = AppType.entries, picked = setOf(AppType.Website))
+private fun PreviewNextJsPickedWithQuery() = PreviewBox(query = "next", types = allStacks, picked = setOf("next-js"))
 
 /** Only one type among the projects: there is nothing to filter, so no buttons. */
 @Preview
 @Composable
-private fun PreviewOneType() = PreviewBox(query = "", types = listOf(AppType.App), picked = emptySet())
+private fun PreviewOneType() = PreviewBox(query = "", types = listOf("kmp"), picked = emptySet())
 
 @Preview
 @Composable
-private fun PreviewLongQuery() = PreviewBox(query = "a very long search text that does not fit in one line of the box", types = AppType.entries, picked = emptySet())
+private fun PreviewLongQuery() = PreviewBox(query = "a very long search text that does not fit in one line of the box", types = allStacks, picked = emptySet())
