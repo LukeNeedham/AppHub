@@ -139,6 +139,12 @@ class CommentParserTest {
     }
 
     @Test
+    fun `a preview of a composable named Icon is an icon`() {
+        assertEquals(true, PreviewChange("AutoMergeIcon · Preview", PreviewChangeKind.New, null, null).isIcon)
+        assertEquals(false, PreviewChange("SettingsPage · SettingsPageScreenshot", PreviewChangeKind.New, null, null).isIcon)
+    }
+
+    @Test
     fun previewChangesNameSplitsIntoTitleAndSubtitle() {
         val change = PreviewChange("SettingsPage · SettingsPageScreenshot", PreviewChangeKind.Modified, null, null)
         assertEquals("SettingsPage", change.title)

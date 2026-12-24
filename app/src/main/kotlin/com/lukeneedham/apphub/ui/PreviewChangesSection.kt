@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -82,8 +81,8 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
                 KindChip(change.kind)
             }
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PreviewImage("Main", change.beforeUrl, Modifier.weight(1f).clickable { onOpen(0) })
-                PreviewImage("This PR", change.afterUrl, Modifier.weight(1f).clickable { onOpen(1) })
+                PreviewImage("Main", change.beforeUrl, change.isIcon, Modifier.weight(1f).clickable { onOpen(0) })
+                PreviewImage("This PR", change.afterUrl, change.isIcon, Modifier.weight(1f).clickable { onOpen(1) })
             }
         }
     }
@@ -116,8 +115,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                                 model = url,
                                 contentDescription = "$title preview",
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                                contentScale = ContentScale.Fit,
-                                filterQuality = FilterQuality.High,
+                                contentScale = if (change.isIcon) ContentScale.Inside else ContentScale.Fit,
                             )
                         } else {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -143,7 +141,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
 
 /** One side of a change: a caption over the image, or over a placeholder when that side has none (a new or removed preview). */
 @Composable
-private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Modifier) {
+private fun PreviewImage(caption: String, url: String?, isIcon: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(caption, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.text.secondary)
         val shape = RoundedCornerShape(8.dp)
@@ -156,8 +154,8 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
                     .heightIn(min = 80.dp)
                     .clip(shape)
                     .background(AppTheme.current.colors.background),
-                contentScale = ContentScale.FillWidth,
-                filterQuality = FilterQuality.High,
+                // An icon is a few pixels wide: stretched to the card it turns into blocks, so it keeps its own size
+                contentScale = if (isIcon) ContentScale.Inside else ContentScale.FillWidth,
             )
         } else {
             // Takes the height left by the row, which the other side's image sets, so both sides are as tall

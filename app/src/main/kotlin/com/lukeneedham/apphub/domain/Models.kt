@@ -150,6 +150,12 @@ data class PreviewChange(
     /** The page or component the preview belongs to: the part of [name] before ` · `. */
     val title: String get() = name.substringBefore(" · ")
 
+    /**
+     * Whether the preview is of an icon (a composable named `…Icon`). Its image is only as big as the icon, so it is shown at its own size and
+     * never stretched to the width of the card or the screen, which would blur it.
+     */
+    val isIcon: Boolean get() = title.endsWith("Icon")
+
     /** The name of the preview itself, when [name] has one after ` · `; null otherwise. */
     val subtitle: String? get() = name.substringAfter(" · ", "").ifEmpty { null }
 }

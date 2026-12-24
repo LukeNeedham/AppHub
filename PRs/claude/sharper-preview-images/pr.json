@@ -1,9 +1,10 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj24dDJCH5PTTYizkRhf",
-  "description": "The images of *Preview changes* are now drawn with high-quality filtering (`FilterQuality.High`), so a small detail such as the auto-merge icon is smoothed instead of blocky when the image is scaled to the card or to the full-screen viewer.\n\n**Cause of the pixelation:** the icon is a vector, so it is sharp in the app. The blur is in the PNG itself: the previews are rendered by `AllPreviewsTest.kt` in `LukeNeedham/ci-workflows` (Robolectric + Roborazzi, at a fixed phone size and the default density), so an 18dp icon is only a few pixels wide in the file. AppHub can only smooth the scaling; a truly sharp image needs the renderer to use a higher density, which has to be changed in ci-workflows (not here). The icon itself is unchanged.",
+  "description": "Icons in *Preview changes* are now drawn at their own size instead of being stretched.\n\nThe preview of an icon (a composable named `…Icon`, such as `AutoMergeIcon`) renders as a PNG only as big as the icon. The card stretched every image to the width of its half of the card, and the full-screen viewer fitted it to the screen, so a small icon was blown up into blocks. A preview whose composable name ends in `Icon` (`PreviewChange.isIcon`) is now shown with `ContentScale.Inside`: centred, never enlarged, in the card and in the viewer. Other previews are drawn as before.\n\nThe icon is therefore sharp but small: to see it larger, the renderer in `LukeNeedham/ci-workflows` (`AllPreviewsTest.kt`) would have to render icon previews at a higher density, which is not changed here.",
   "testing": [
-    "Open a PR whose previews changed and look at the Main and This PR images in Preview changes: small details such as the merge icon look smoother, not blocky.",
-    "Tap an image to open it full size: the icon and text are smooth, not stair-stepped."
+    "Open a PR whose previews changed an icon (for example the auto-merge icon): in Preview changes the icon is crisp, centred in its half of the card and not stretched to the card width.",
+    "Tap the icon image to open it full size: it stays at its own size in the middle, not blown up to the screen.",
+    "Other previews in the same list (a page, a card) still fill the width of their half of the card."
   ]
 }
