@@ -1,7 +1,7 @@
 package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.FeedbackRound
-import com.lukeneedham.apphub.domain.FeedbackRoundSource
+import com.lukeneedham.apphub.domain.FeedbackItemSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TokenStore
@@ -13,16 +13,16 @@ import io.ktor.http.isSuccess
 import java.io.IOException
 
 /**
- * Asks the contents API whether the directory of a round is on the branch. Revalidated on every call (`no-cache`): the answer is cached by its
+ * Asks the contents API whether the directory of a feedback item is on the branch. Revalidated on every call (`no-cache`): the answer is cached by its
  * ETag in the HTTP cache of [client], so a directory that did not change costs a `304`, which does not count against the rate limit.
  */
-class KtorFeedbackRoundApi(
+class KtorFeedbackItemApi(
     private val client: HttpClient,
     private val tokenStore: TokenStore,
-) : FeedbackRoundSource {
+) : FeedbackItemSource {
 
-    override suspend fun exists(repo: String, branch: String, roundId: String): Boolean? {
-        val directory = FeedbackRound.directory(branch, roundId).trimEnd('/')
+    override suspend fun exists(repo: String, branch: String, noteId: String): Boolean? {
+        val directory = FeedbackRound.directory(branch, noteId).trimEnd('/')
         val ref = GithubPaths.of(branch)
         val response = status("https://api.github.com/repos/$repo/contents/${GithubPaths.of(directory)}?ref=$ref")
         if (response == 404) {

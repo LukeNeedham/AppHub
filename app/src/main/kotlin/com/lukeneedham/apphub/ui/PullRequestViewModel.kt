@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.CiStatusSource
-import com.lukeneedham.apphub.domain.FeedbackRoundChecker
+import com.lukeneedham.apphub.domain.FeedbackItemChecker
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MergeRefusedException
@@ -37,7 +37,7 @@ class PullRequestViewModel(
     private val merger: MergeSource,
     private val ciSource: CiStatusSource,
     private val progress: TestProgress,
-    private val feedbackRounds: FeedbackRoundChecker,
+    private val feedbackItems: FeedbackItemChecker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -73,7 +73,7 @@ class PullRequestViewModel(
                 notFound = found == null
                 error = null
                 if (found != null && !merged && found.state == PullRequestState.Open) watchCi()
-                if (found != null) checkFeedbackRounds()
+                if (found != null) checkFeedbackItems()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -113,14 +113,14 @@ class PullRequestViewModel(
         }
     }
 
-    /** Marks the feedback rounds of this PR whose directory is gone from the branch as done; a failure only shows in the log. */
-    private suspend fun checkFeedbackRounds() {
+    /** Marks the feedback items of this PR whose directory is gone from the branch as done; a failure only shows in the log. */
+    private suspend fun checkFeedbackItems() {
         try {
-            feedbackRounds.check(repo, number)
+            feedbackItems.check(repo, number)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Logger.e("Could not check the feedback rounds of $repo#$number", e)
+            Logger.e("Could not check the feedback items of $repo#$number", e)
         }
     }
 

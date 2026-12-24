@@ -47,9 +47,9 @@ class SendFeedbackViewModelTest {
         SendFeedbackViewModel(FeedbackSender(repository, commits, clock), FakeTokens(token))
 
     @Test
-    fun listsExactlyTheOpenNotesToSend() = runTest(dispatcher) {
+    fun listsExactlyTheNotesToSend() = runTest(dispatcher) {
         val viewModel = viewModel()
-        viewModel.setNotes(notes + feedbackNote("n3", status = com.lukeneedham.apphub.domain.FeedbackStatus.Sent, roundId = "r"))
+        viewModel.setNotes(notes + feedbackNote("n3", status = com.lukeneedham.apphub.domain.FeedbackStatus.Done))
         val state = viewModel.uiState.value
         assertEquals(listOf("n1", "n2"), state.items.map { it.id })
         assertEquals(2, state.items.first().imageCount)
@@ -89,7 +89,7 @@ class SendFeedbackViewModelTest {
         assertFalse(state.isSheetOpen)
         assertFalse(state.isSending)
         assertTrue(state.launch!!.url.startsWith("https://claude.ai/code?repo="))
-        assertTrue(state.launch!!.prompt.contains("PRs/claude/fix/feedback/20261224-153000/"))
+        assertTrue(state.launch!!.prompt.contains("PRs/claude/fix/feedback/n1/"))
         assertEquals(1, repository.markedSent.size)
         viewModel.onLaunched()
         assertNull(viewModel.uiState.value.launch)

@@ -5,7 +5,7 @@ import com.lukeneedham.apphub.data.GitDataApi
 import com.lukeneedham.apphub.data.GitFeedbackCommitter
 import com.lukeneedham.apphub.data.TreeEntry
 import com.lukeneedham.apphub.domain.FeedbackBranchMovedException
-import com.lukeneedham.apphub.domain.RoundFile
+import com.lukeneedham.apphub.domain.CommitFile
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,7 +33,7 @@ class GitFeedbackCommitterTest {
         }
     }
 
-    private val files = listOf(RoundFile("PRs/b/feedback/r/n1.md", byteArrayOf(1)), RoundFile("PRs/b/feedback/r/n1-c1.png", byteArrayOf(2)))
+    private val files = listOf(CommitFile("PRs/b/feedback/r/n1.md", byteArrayOf(1)), CommitFile("PRs/b/feedback/r/n1-c1.png", byteArrayOf(2)))
 
     @Test
     fun uploadsBlobsThenOneTreeOneCommitAndMovesTheBranch() = runTest {

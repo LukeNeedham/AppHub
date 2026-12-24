@@ -41,7 +41,7 @@ internal fun SendFeedbackSheetContent(state: SendFeedbackUiState, onSend: () -> 
             Text(state.blocked, style = body, color = colors.text.secondary)
         } else {
             Text(
-                "These notes are committed together as one feedback round (${state.fileCount} files) to ${state.target}. Then Claude opens on it, and the prompt is copied.",
+                "Each note gets its own directory of feedback items (${state.fileCount} files in all), committed together to ${state.target}. A note that was sent before is replaced. Then Claude opens on them, and the prompt is copied.",
                 style = caption,
                 color = colors.text.secondary,
             )

@@ -5,7 +5,7 @@ import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
 import com.lukeneedham.apphub.domain.DownloadEvent
 import com.lukeneedham.apphub.domain.DownloadState
-import com.lukeneedham.apphub.domain.FeedbackRoundChecker
+import com.lukeneedham.apphub.domain.FeedbackItemChecker
 import com.lukeneedham.apphub.domain.FeedbackStatus
 import com.lukeneedham.apphub.domain.InstallLaunch
 import com.lukeneedham.apphub.domain.InstallStatus
@@ -134,11 +134,11 @@ class PullRequestViewModelTest {
         merger: MergeSource = FakeMerger(),
         ci: CiStatusSource = FakeCi(CiStatus.Passed),
         progress: TestProgress = FakeProgress(),
-        feedbackRounds: FeedbackRoundChecker = FeedbackRoundChecker(FakeNotes(), FakeRoundSource()),
+        feedbackItems: FeedbackItemChecker = FeedbackItemChecker(FakeNotes(), FakeRoundSource()),
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, feedbackRounds)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, feedbackItems)
     }
 
     @Test
@@ -294,18 +294,18 @@ class PullRequestViewModelTest {
     }
 
     @Test
-    fun refreshMarksAFeedbackRoundDoneWhenItsDirectoryIsGone() = runTest(dispatcher) {
-        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent, roundId = "20261224-153000")))
-        val rounds = FakeRoundSource(exists = false)
-        viewModel(2, FakeSource(listOf(pr(2))), feedbackRounds = FeedbackRoundChecker(notes, rounds))
+    fun refreshMarksAFeedbackItemDoneWhenItsDirectoryIsGone() = runTest(dispatcher) {
+        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent)))
+        val source = FakeRoundSource(exists = false)
+        viewModel(2, FakeSource(listOf(pr(2))), feedbackItems = FeedbackItemChecker(notes, source))
         advanceUntilIdle()
-        assertEquals(listOf("20261224-153000"), notes.markedDone)
+        assertEquals(listOf("n1"), notes.markedDone)
     }
 
     @Test
     fun aFailingFeedbackCheckDoesNotBreakThePage() = runTest(dispatcher) {
-        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent, roundId = "20261224-153000")))
-        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), feedbackRounds = FeedbackRoundChecker(notes, FakeRoundSource(failure = java.io.IOException("offline"))))
+        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent)))
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), feedbackItems = FeedbackItemChecker(notes, FakeRoundSource(failure = java.io.IOException("offline"))))
         advanceUntilIdle()
         assertNull(viewModel.uiState.value.error)
         assertTrue(notes.markedDone.isEmpty())

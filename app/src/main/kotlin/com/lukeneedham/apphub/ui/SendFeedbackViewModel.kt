@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Sends the open notes of a PR as one feedback round, for the [SendFeedbackButton] that shows them. */
+/** Sends the open notes of a PR as feedback items, for the [SendFeedbackButton] that shows them. */
 // lint:ignore VM-6: the ViewModel of a component that any page can show, not of a page of its own
 class SendFeedbackViewModel(
     private val sender: FeedbackSender,
@@ -44,7 +44,7 @@ class SendFeedbackViewModel(
             is FeedbackPlan.Ready -> _uiState.value.copy(
                 items = next.notes.map { SendFeedbackItem(it.id, summaryOf(it), FeedbackRound.imageNames(it).size) },
                 target = "${next.repo}, branch ${next.branch}",
-                fileCount = FeedbackRound.fileNames(next.notes).size,
+                fileCount = FeedbackRound.filePaths(next.branch, next.notes).size,
                 blocked = null,
             )
         }
@@ -59,18 +59,18 @@ class SendFeedbackViewModel(
         _uiState.value = _uiState.value.copy(isSheetOpen = false, error = null)
     }
 
-    /** Commits the round to the branch; on success the sheet closes and [SendFeedbackUiState.launch] opens Claude. A failure leaves every note open. */
+    /** Commits the items to the branch; on success the sheet closes and [SendFeedbackUiState.launch] opens Claude. A failure leaves every note open. */
     fun send() {
         val ready = plan as? FeedbackPlan.Ready ?: return
         if (!_uiState.value.canSend) return
         _uiState.value = _uiState.value.copy(isSending = true, error = null)
         viewModelScope.launch {
             try {
-                val round = sender.send(ready)
+                val items = sender.send(ready)
                 _uiState.value = _uiState.value.copy(
                     isSending = false,
                     isSheetOpen = false,
-                    launch = ClaudeLaunch(round.url, round.prompt),
+                    launch = ClaudeLaunch(items.url, items.prompt),
                     // The round is on the branch, so a notes list that could not be updated must not look as if it failed
                     error = null,
                 )

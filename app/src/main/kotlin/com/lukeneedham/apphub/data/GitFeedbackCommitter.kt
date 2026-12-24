@@ -2,14 +2,14 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.FeedbackBranchMovedException
 import com.lukeneedham.apphub.domain.FeedbackCommitSource
-import com.lukeneedham.apphub.domain.RoundFile
+import com.lukeneedham.apphub.domain.CommitFile
 
 /**
  * Commits files to a branch in one commit through the Git Data API: blobs, a tree on top of the branch head, a commit, and then the branch
  * is moved. Nothing is visible until the last step, so a failure before it leaves nothing half-committed (only unreferenced blobs, which GitHub drops).
  */
 class GitFeedbackCommitter(private val api: GitDataApi) : FeedbackCommitSource {
-    override suspend fun commit(repo: String, branch: String, files: List<RoundFile>, message: String) {
+    override suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String) {
         // The blobs do not depend on the head, so a retry reuses them
         val entries = files.map { TreeEntry(it.name, api.createBlob(repo, it.bytes)) }
         repeat(ATTEMPTS) {

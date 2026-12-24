@@ -6,7 +6,7 @@ import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.GitFeedbackCommitter
-import com.lukeneedham.apphub.data.KtorFeedbackRoundApi
+import com.lukeneedham.apphub.data.KtorFeedbackItemApi
 import com.lukeneedham.apphub.data.KtorGitDataApi
 import com.lukeneedham.apphub.data.KeystoreTokenStore
 import com.lukeneedham.apphub.data.KtorApkDownloader
@@ -32,8 +32,8 @@ import com.lukeneedham.apphub.domain.DownloadNotifier
 import com.lukeneedham.apphub.domain.CiStatusSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.FeedbackCommitSource
-import com.lukeneedham.apphub.domain.FeedbackRoundChecker
-import com.lukeneedham.apphub.domain.FeedbackRoundSource
+import com.lukeneedham.apphub.domain.FeedbackItemChecker
+import com.lukeneedham.apphub.domain.FeedbackItemSource
 import com.lukeneedham.apphub.domain.FeedbackSender
 import com.lukeneedham.apphub.domain.GITHUB_OWNER
 import com.lukeneedham.apphub.domain.InstallTracker
@@ -86,9 +86,9 @@ object KoinModules {
         single { WishlistCache() }
         // The NotesRepository these need is bound by the storage stream
         single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
-        single<FeedbackRoundSource> { KtorFeedbackRoundApi(get(), get()) }
+        single<FeedbackItemSource> { KtorFeedbackItemApi(get(), get()) }
         single { FeedbackSender(get(), get(), Clock.systemUTC()) }
-        single { FeedbackRoundChecker(get(), get()) }
+        single { FeedbackItemChecker(get(), get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
