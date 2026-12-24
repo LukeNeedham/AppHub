@@ -29,6 +29,7 @@ Every app has one too, `https://www.lukeneedham.com/applink/apphub/app/<id>`, wi
 <img src="docs/screenshots/04-WishlistPage.png" width="240" alt="Wishlist Page">
 <img src="docs/screenshots/05-SettingsPage.png" width="240" alt="Settings Page">
 <img src="docs/screenshots/06-AllWishlistsPage.png" width="240" alt="All Wishlists Page">
+<img src="docs/screenshots/07-FeedbackNotesPage.png" width="240" alt="Feedback Notes Page">
 
 ## Getting started as a user
 
