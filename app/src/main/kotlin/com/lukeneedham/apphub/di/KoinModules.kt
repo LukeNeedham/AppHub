@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.di
 
 import com.lukeneedham.apphub.data.AndroidApkInstaller
+import com.lukeneedham.apphub.data.AndroidNotesStore
 import com.lukeneedham.apphub.data.AppIconPreloader
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
@@ -21,6 +22,7 @@ import com.lukeneedham.apphub.data.PrefsInstallTracker
 import com.lukeneedham.apphub.data.PrefsTestProgress
 import com.lukeneedham.apphub.data.PrefsPullRequestCache
 import com.lukeneedham.apphub.data.PullRequestCache
+import com.lukeneedham.apphub.data.ProviderNotesRepository
 import com.lukeneedham.apphub.data.PullRequestRepository
 import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.data.githubHttpClient
@@ -36,6 +38,7 @@ import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.NewAppCreations
 import com.lukeneedham.apphub.domain.NotesRepository
+import com.lukeneedham.apphub.domain.NotesStore
 import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.NewAppSource
 import com.lukeneedham.apphub.domain.PullRequestSource
@@ -78,8 +81,8 @@ object KoinModules {
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
-        // Placeholder until the provider-backed repository (storage stream) is bound here
-        single<NotesRepository> { FakeNotesRepository() }
+        single<NotesStore> { AndroidNotesStore(androidContext().contentResolver) }
+        single<NotesRepository> { ProviderNotesRepository(get()) }
         viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
