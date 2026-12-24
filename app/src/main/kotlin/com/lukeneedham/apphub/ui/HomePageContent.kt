@@ -347,6 +347,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val rowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val itemSize = 44.dp
+    val rowVerticalPadding = 12.dp
     val gap = 14.dp
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
@@ -390,14 +391,15 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The row keeps this height with no icon in it, so what is under it does not move when a search finds nothing
+    BoxWithConstraints(Modifier.fillMaxWidth().height(itemSize + rowVerticalPadding * 2)) {
         // Padding of half the free width lets the first and the last icon reach the centre
         val edge = (maxWidth - itemSize) / 2
-        LazyRow(
+        if (searching && repos.isEmpty()) NoResults(Modifier.fillMaxSize()) else LazyRow(
             state = rowState,
             modifier = Modifier.fillMaxWidth(),
             flingBehavior = rememberSnapFlingBehavior(rowState, SnapPosition.Center),
-            contentPadding = PaddingValues(horizontal = edge, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = edge, vertical = rowVerticalPadding),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
