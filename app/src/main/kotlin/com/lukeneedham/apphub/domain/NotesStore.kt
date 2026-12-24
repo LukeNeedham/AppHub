@@ -7,7 +7,8 @@ interface NotesStore {
     /** Emits when any note changes. */
     val changes: Flow<Unit>
 
-    suspend fun notesOfApp(repo: String): List<FeedbackNote>
+    /** The notes of an app: those written with its [repo], and those written by one of its [appIds] without a repo (a build that did not know it). */
+    suspend fun notesOfApp(repo: String, appIds: Set<String>): List<FeedbackNote>
     suspend fun updateText(repo: String, prNumber: Int?, noteId: String, text: String)
     suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus)
     suspend fun delete(repo: String, prNumber: Int?, noteId: String)

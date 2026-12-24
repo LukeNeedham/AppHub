@@ -17,7 +17,7 @@ class ProviderNotesRepositoryTest {
         override val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
         val deleted = mutableListOf<String>()
 
-        override suspend fun notesOfApp(repo: String) = notes.filter { it.repo == repo }
+        override suspend fun notesOfApp(repo: String, appIds: Set<String>) = notes.filter { it.repo == repo || (it.repo.isBlank() && it.appId in appIds) }
 
         override suspend fun updateText(repo: String, prNumber: Int?, noteId: String, text: String) = change(repo, prNumber, noteId) { it.copy(text = text) }
 
@@ -51,6 +51,16 @@ class ProviderNotesRepositoryTest {
         assertEquals(listOf("n2", "n1"), repository.notes("o/r", 1).first().map { it.id })
         assertEquals(listOf("n4"), repository.notes("o/r", null).first().map { it.id })
         assertEquals(listOf("n4", "n2", "n3", "n1"), repository.notesOfApp("o/r").first().map { it.id })
+    }
+
+    @Test
+    fun aNoteWrittenWithoutARepoIsFoundByItsAppId() = runTest {
+        val noRepo = FeedbackNote("n1", "bar", "", null, null, "1", "Home", "t", emptyList(), 10, FeedbackStatus.Open)
+        val other = FeedbackNote("n2", "foo", "", null, null, "1", "Home", "t", emptyList(), 20, FeedbackStatus.Open)
+        val repository = ProviderNotesRepository(FakeStore(listOf(noRepo, other))) { mapOf("bar" to "O/R", "foo" to "o/other") }
+        val found = repository.notes("o/r", null).first()
+        assertEquals(listOf("n1"), found.map { it.id })
+        assertEquals("o/r", found.single().repo)
     }
 
     @Test
