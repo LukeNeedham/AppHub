@@ -19,6 +19,9 @@ interface GitDataApi {
     /** A commit of [tree] on top of [parent]; returns its sha. It is not on any branch yet. */
     suspend fun createCommit(repo: String, message: String, tree: String, parent: String): String
 
+    /** Creates [branch] at [commitSha]. Throws an `IOException` when the branch exists already. */
+    suspend fun createBranch(repo: String, branch: String, commitSha: String)
+
     /** Moves [branch] to [commitSha], which must be a fast-forward. Throws [BranchMovedException] when it is not (the branch moved meanwhile). */
     suspend fun moveBranch(repo: String, branch: String, commitSha: String)
 }

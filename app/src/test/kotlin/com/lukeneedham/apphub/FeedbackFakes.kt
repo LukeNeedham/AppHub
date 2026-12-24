@@ -51,6 +51,8 @@ internal class FakeNotes(
         markSentFailure?.let { throw it }
         markedSent += noteIds
     }
+    val branches = mutableMapOf<String, String>()
+    override suspend fun setBranch(repo: String, prNumber: Int?, noteIds: List<String>, branch: String) { noteIds.forEach { branches[it] = branch } }
     override suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>) { markedDone += noteIds }
     override suspend fun readImage(repo: String, prNumber: Int?, noteId: String, fileName: String): ByteArray? = images[fileName]
 }
@@ -66,8 +68,10 @@ internal class FakeRoundSource(var exists: Boolean? = true, var failure: Excepti
 
 internal class FakeCommits(var failure: Exception? = null) : FeedbackCommitSource {
     val commits = mutableListOf<Triple<String, List<CommitFile>, String>>()
-    override suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String) {
+    val createdFrom = mutableListOf<String?>()
+    override suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String, createFrom: String?) {
         failure?.let { throw it }
+        createdFrom += createFrom
         commits += Triple(branch, files, message)
     }
 }

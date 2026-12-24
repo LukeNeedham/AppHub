@@ -124,7 +124,7 @@ private fun PreviewErrorAndNoToken() {
 private fun PreviewMainBuild() {
     AppTheme {
         SendFeedbackSheetContent(
-            state = SendFeedbackUiState(blocked = "Notes of the main build cannot be sent: there is no pull request branch to put them on. Test a pull request build to send feedback."),
+            state = SendFeedbackUiState(blocked = "Notes of the main build and of a pull request are sent separately: untick one kind."),
             onSend = {},
             onCancel = {},
         )

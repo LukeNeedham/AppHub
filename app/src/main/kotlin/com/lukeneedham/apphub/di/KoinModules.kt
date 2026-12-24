@@ -90,8 +90,8 @@ object KoinModules {
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
         single<NotesStore> { AndroidNotesStore(androidContext()) }
-        single<NotesRepository> { ProviderNotesRepository(get()) }
-        viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get()) }
+        single<NotesRepository> { ProviderNotesRepository.create(get(), get()) }
+        viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get(), get()) }
         single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
         single<FeedbackItemSource> { KtorFeedbackItemApi(get(), get()) }
         single { FeedbackSender(get(), get(), Clock.systemUTC()) }
@@ -113,7 +113,7 @@ object KoinModules {
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }
-        viewModel { SendFeedbackViewModel(get(), get()) }
+        viewModel { SendFeedbackViewModel(get(), get(), Clock.systemUTC()) }
         viewModel { NewAppViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN))) }
     }
 

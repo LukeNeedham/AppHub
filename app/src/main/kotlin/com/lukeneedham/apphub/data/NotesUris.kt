@@ -14,11 +14,10 @@ object NotesUris {
         return builder.build()
     }
 
-    fun file(repo: String, prNumber: Int?, noteId: String, fileName: String): Uri =
+    /** The image of a note: the note id is a UUID, so nothing else is needed. */
+    fun file(noteId: String, fileName: String): Uri =
         Uri.parse("content://${NotesContract.authority}/files").buildUpon()
             .appendPath(noteId)
             .appendPath(fileName)
-            .appendQueryParameter(NotesContract.repoParameter, repo)
-            .appendQueryParameter(NotesContract.prParameter, NotesContract.prKey(prNumber))
             .build()
 }
