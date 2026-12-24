@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "Notes that an app saved never showed up in AppHub. Two causes, both in the provider:\n\n- **Images:** the apps write a note's screenshots to `files/<noteId>/<name>` (the note id is a UUID), but the provider still required `repo` and `pr` parameters on that address, so every note with a component screenshot was refused and stayed in the app's queue. Images are now kept by note id (`<noteId>/<name>`), and notes are updated and deleted by id.\n- **Repo:** a build that does not know its repo (a main build, or a PR build made before CI wrote it) sends none, and the provider refused it (\"Bad repo\"). It is now accepted, and AppHub finds the repo from the note's AppHub id through `apps.json`, so the note shows under its app (and its PR, when it has one).\n\nThe app side of this (the bubble saying whether AppHub took the note) is in `ci-workflows`.",
+  "testing": [
+    "Install this AppHub build, then a debug build of an app through AppHub, add a note with a component screenshot and Save: it appears in the notes list on the PR's page in AppHub, with its screenshots.",
+    "Add a note in a main build of an app: it appears on that app's notes page (the notes button on the app card), with its screenshots.",
+    "Edit the text of a note and delete another one: the list updates, and a deleted note's screenshots are gone.",
+    "Open a PR that has no notes: there is no *Feedback notes* section."
+  ]
+}
