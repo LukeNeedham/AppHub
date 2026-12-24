@@ -14,11 +14,6 @@
     <!-- The notification that opens AppHub after it updated itself -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Who may use the notes provider: signature only, and the provider checks that AppHub installed the caller (NotesProvider) -->
-    <permission
-        android:name="com.lukeneedham.apphub.permission.NOTES"
-        android:protectionLevel="signature" />
-
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -88,12 +83,11 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- The feedback notes of the debug builds installed by AppHub (docs/feedback-notes.md of ci-workflows) -->
+        <!-- The feedback notes of the debug builds installed by AppHub (docs/feedback-notes.md of ci-workflows). No permission: the apps are signed with keystores of their own, so only the installer check of NotesProvider tells them apart -->
         <provider
             android:name=".data.NotesProvider"
             android:authorities="com.lukeneedham.apphub.notes"
-            android:exported="true"
-            android:permission="com.lukeneedham.apphub.permission.NOTES" />
+            android:exported="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
