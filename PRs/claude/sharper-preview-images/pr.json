@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24dDJCH5PTTYizkRhf",
+  "description": "The images of *Preview changes* are now drawn with high-quality filtering (`FilterQuality.High`), so a small detail such as the auto-merge icon is smoothed instead of blocky when the image is scaled to the card or to the full-screen viewer.\n\n**Cause of the pixelation:** the icon is a vector, so it is sharp in the app. The blur is in the PNG itself: the previews are rendered by `AllPreviewsTest.kt` in `LukeNeedham/ci-workflows` (Robolectric + Roborazzi, at a fixed phone size and the default density), so an 18dp icon is only a few pixels wide in the file. AppHub can only smooth the scaling; a truly sharp image needs the renderer to use a higher density, which has to be changed in ci-workflows (not here). The icon itself is unchanged.",
+  "testing": [
+    "Open a PR whose previews changed and look at the Main and This PR images in Preview changes: small details such as the merge icon look smoother, not blocky.",
+    "Tap an image to open it full size: the icon and text are smooth, not stair-stepped."
+  ]
+}

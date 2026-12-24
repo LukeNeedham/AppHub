@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -116,6 +117,7 @@ private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismi
                                 contentDescription = "$title preview",
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 contentScale = ContentScale.Fit,
+                                filterQuality = FilterQuality.High,
                             )
                         } else {
                             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -155,6 +157,7 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
                     .clip(shape)
                     .background(AppTheme.current.colors.background),
                 contentScale = ContentScale.FillWidth,
+                filterQuality = FilterQuality.High,
             )
         } else {
             // Takes the height left by the row, which the other side's image sets, so both sides are as tall
