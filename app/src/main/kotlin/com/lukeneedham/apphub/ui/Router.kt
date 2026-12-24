@@ -38,7 +38,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)
 
-            is Route.FeedbackNotes -> FeedbackNotesPage(repo = route.repo, onBack = ::onBack)
+            is Route.FeedbackNotes -> FeedbackNotesPage(repo = route.repo, onBack = ::onBack, sendSlot = { selected -> SendFeedbackButton(selected) })
 
             Route.AllWishlists -> AllWishlistsPage(onOpenWishlist = { navigateTo(Route.Wishlist(it)) }, onBack = ::onBack)
 
@@ -48,7 +48,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenSettings = { navigateTo(Route.Settings) },
             )
 
-            is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack)
+            is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack, sendSlot = { selected -> SendFeedbackButton(selected) })
 
             Route.Settings -> SettingsPage(
                 onBack = ::onBack,
