@@ -31,14 +31,11 @@ class FakeNotesRepository(
         all.value = all.value.filterNot { it.repo == repo && it.prNumber == prNumber && it.id == noteId }
     }
 
-    override suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>, roundId: String) =
-        change(repo, prNumber, noteIds.toSet()) { it.copy(status = FeedbackStatus.Sent, roundId = roundId) }
+    override suspend fun markSent(repo: String, prNumber: Int?, noteIds: List<String>) =
+        change(repo, prNumber, noteIds.toSet()) { it.copy(status = FeedbackStatus.Sent) }
 
-    override suspend fun markDone(repo: String, prNumber: Int?, roundId: String) {
-        all.value = all.value.map {
-            if (it.repo == repo && it.prNumber == prNumber && it.roundId == roundId) it.copy(status = FeedbackStatus.Done) else it
-        }
-    }
+    override suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>) =
+        change(repo, prNumber, noteIds.toSet()) { it.copy(status = FeedbackStatus.Done) }
 
     override suspend fun readImage(repo: String, prNumber: Int?, noteId: String, fileName: String): ByteArray? =
         images[imageKey(repo, prNumber, noteId, fileName)]

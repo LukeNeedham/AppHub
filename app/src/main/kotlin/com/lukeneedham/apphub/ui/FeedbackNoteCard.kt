@@ -60,7 +60,7 @@ internal fun FeedbackNoteCard(
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text("Delete note ${note.id}?") },
+            title = { Text("Delete note ${note.id.take(8)}?") },
             text = { Text("The note and its screenshots are removed from this device.") },
             confirmButton = { TextButton(onClick = { deleting = false; onDelete() }) { Text("Delete") } },
             dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
@@ -81,11 +81,11 @@ internal fun FeedbackNoteCard(
                         Modifier.toggleable(value = item.selected, role = Role.Checkbox, onValueChange = onSelectedChange),
                     )
                 }
-                Text(note.id, style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp))
+                Text(note.id.take(8), style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.sp))
                 FeedbackStatusPill(note.status)
                 Spacer(Modifier.weight(1f))
-                CircleIconButton(R.drawable.ic_edit, "Edit note ${note.id}", onClick = { editing = true }, size = 32.dp)
-                CircleIconButton(R.drawable.ic_delete, "Delete note ${note.id}", onClick = { deleting = true }, size = 32.dp)
+                CircleIconButton(R.drawable.ic_edit, "Edit note ${note.id.take(8)}", onClick = { editing = true }, size = 32.dp)
+                CircleIconButton(R.drawable.ic_delete, "Delete note ${note.id.take(8)}", onClick = { deleting = true }, size = 32.dp)
             }
             Text(
                 listOfNotNull(pullRequestLabel, "Screen ${note.route}", "Build ${note.build}", formatTime(note.createdAt)).joinToString(" · "),

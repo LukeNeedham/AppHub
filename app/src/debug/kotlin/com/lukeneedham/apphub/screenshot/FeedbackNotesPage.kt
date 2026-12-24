@@ -18,7 +18,6 @@ private fun FeedbackNotesPageScreenshot() {
     fun note(id: String, pr: Int?, text: String, status: FeedbackStatus, components: List<FeedbackComponent> = emptyList()) = FeedbackNote(
         id = id, appId = "flagtutor", repo = "LukeNeedham/FlagTutor", prNumber = pr, branch = pr?.let { "claude/quiz" }, build = "1.4.0",
         route = "QuizPage", text = text, components = components, createdAt = 1_782_000_000_000, status = status,
-        roundId = if (status == FeedbackStatus.Open) null else "20261224-153000",
     )
     val save = FeedbackComponent(1, listOf("QuizPage", "Column", "Button 'Save'"), "Button", "Save", null, 2, FeedbackBounds(0, 0, 10, 10), null, null)
     val state = FeedbackNotesUiState(

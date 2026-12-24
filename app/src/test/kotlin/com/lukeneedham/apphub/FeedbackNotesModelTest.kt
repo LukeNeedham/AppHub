@@ -21,7 +21,7 @@ class FeedbackNotesModelTest {
 
     private fun note(id: String, status: FeedbackStatus = FeedbackStatus.Open, pr: Int? = 7, createdAt: Long = 1) = FeedbackNote(
         id = id, appId = "app", repo = repo, prNumber = pr, branch = "b", build = "1", route = "Home", text = "text $id",
-        components = emptyList(), createdAt = createdAt, status = status, roundId = null,
+        components = emptyList(), createdAt = createdAt, status = status,
     )
 
     private fun TestScope.model(notes: List<FeedbackNote>, pr: Int? = 7, wholeApp: Boolean = false, images: Map<String, ByteArray> = emptyMap()): Pair<FeedbackNotesModel, FakeNotesRepository> {
@@ -57,7 +57,7 @@ class FeedbackNotesModelTest {
     @Test
     fun `a note that is sent leaves the selection`() = runTest(UnconfinedTestDispatcher()) {
         val (model, repository) = model(listOf(note("n1"), note("n2")))
-        repository.markSent(repo, 7, listOf("n1"), "20261224-153000")
+        repository.markSent(repo, 7, listOf("n1"))
         assertEquals(listOf("n2"), model.state.value.selectedNotes.map { it.id })
     }
 
@@ -92,8 +92,8 @@ class FeedbackNotesModelTest {
     @Test
     fun `an image is read from the repository`() = runTest(UnconfinedTestDispatcher()) {
         val bytes = byteArrayOf(1, 2, 3)
-        val (model, _) = model(listOf(note("n1")), images = mapOf(FakeNotesRepository.imageKey(repo, 7, "n1", "n1-c1.png") to bytes))
-        assertTrue(bytes.contentEquals(model.readImage(note("n1"), "n1-c1.png")))
+        val (model, _) = model(listOf(note("n1")), images = mapOf(FakeNotesRepository.imageKey(repo, 7, "n1", "c1.png") to bytes))
+        assertTrue(bytes.contentEquals(model.readImage(note("n1"), "c1.png")))
         assertNull(model.readImage(note("n1"), "missing.png"))
         assertFalse(model.state.value.items.isEmpty())
     }

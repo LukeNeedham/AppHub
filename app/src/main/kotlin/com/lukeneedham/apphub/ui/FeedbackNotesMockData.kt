@@ -20,12 +20,12 @@ internal object FeedbackNotesMockData {
             listOf(
                 FeedbackComponent(
                     1, listOf("QuizPage", "Column", "Button 'Save'"), "Button", "Save", null, 2, FeedbackBounds(0, 0, 10, 10),
-                    "$id-c1.png", "$id-c1-screen.png",
+                    "c1.png", "c1-screen.png",
                 ),
             )
         } else {
             emptyList()
         },
-        createdAt = 1_782_000_000_000 + id.length, status = status, roundId = if (status == FeedbackStatus.Open) null else "20261224-153000",
+        createdAt = 1_782_000_000_000 + id.length, status = status,
     )
 }

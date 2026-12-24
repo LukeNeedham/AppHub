@@ -78,7 +78,7 @@ class FeedbackNotesModel(
         // A note that is gone is forgotten, so an id that comes back (a new note after a delete) starts ticked
         unticked.retainAll(notes.map { keyOf(it) }.toSet())
         _state.value = FeedbackNotesUiState(
-            notes.map { FeedbackNoteItem(it, selected = it.status == FeedbackStatus.Open && keyOf(it) !in unticked) },
+            notes.sortedByDescending { it.createdAt }.map { FeedbackNoteItem(it, selected = it.status == FeedbackStatus.Open && keyOf(it) !in unticked) },
         )
     }
 

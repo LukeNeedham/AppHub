@@ -12,12 +12,12 @@ data class FeedbackComponent(
     val contentDescription: String?,
     val siblingIndex: Int,
     val bounds: FeedbackBounds,
-    val componentImage: String?, // file name, <noteId>-c<index>.png
-    val screenImage: String?,    // file name, <noteId>-c<index>-screen.png
+    val componentImage: String?, // file name, c<index>.png
+    val screenImage: String?,    // file name, c<index>-screen.png
 )
 
 data class FeedbackNote(
-    val id: String,
+    val id: String,           // a random lowercase UUID
     val appId: String,
     val repo: String,           // owner/name
     val prNumber: Int?,         // null = main build
@@ -28,5 +28,4 @@ data class FeedbackNote(
     val components: List<FeedbackComponent>,
     val createdAt: Long,        // epoch millis
     val status: FeedbackStatus,
-    val roundId: String?,
 )
