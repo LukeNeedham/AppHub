@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.CiStatusSource
+import com.lukeneedham.apphub.domain.FeedbackItemChecker
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.MergeRefusedException
@@ -39,6 +40,7 @@ class PullRequestViewModel(
     private val ciSource: CiStatusSource,
     private val progress: TestProgress,
     notesRepository: NotesRepository,
+    private val feedbackItems: FeedbackItemChecker,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -76,6 +78,7 @@ class PullRequestViewModel(
                 notFound = found == null
                 error = null
                 if (found != null && !merged && found.state == PullRequestState.Open) watchCi()
+                if (found != null) checkFeedbackItems()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -112,6 +115,17 @@ class PullRequestViewModel(
                 if (ci !is CiStatus.Running) break
                 delay(CI_POLL_MS)
             }
+        }
+    }
+
+    /** Marks the feedback items of this PR whose directory is gone from the branch as done; a failure only shows in the log. */
+    private suspend fun checkFeedbackItems() {
+        try {
+            feedbackItems.check(repo, number)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Could not check the feedback items of $repo#$number", e)
         }
     }
 
