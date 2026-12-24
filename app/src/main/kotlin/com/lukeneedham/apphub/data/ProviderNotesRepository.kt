@@ -38,6 +38,10 @@ class ProviderNotesRepository(
         open.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Sent) }
     }
 
+    override suspend fun setBranch(repo: String, prNumber: Int?, noteIds: List<String>, branch: String) {
+        load(repo).filter { it.prNumber == prNumber && it.id in noteIds }.forEach { store.setBranch(repo, prNumber, it.id, branch) }
+    }
+
     override suspend fun markDone(repo: String, prNumber: Int?, noteIds: List<String>) {
         val sent = load(repo).filter { it.prNumber == prNumber && it.id in noteIds && it.status == FeedbackStatus.Sent }
         sent.forEach { store.setStatus(repo, prNumber, it.id, FeedbackStatus.Done) }

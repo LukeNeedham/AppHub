@@ -9,9 +9,16 @@ import com.lukeneedham.apphub.domain.CommitFile
  * is moved. Nothing is visible until the last step, so a failure before it leaves nothing half-committed (only unreferenced blobs, which GitHub drops).
  */
 class GitFeedbackCommitter(private val api: GitDataApi) : FeedbackCommitSource {
-    override suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String) {
+    override suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String, createFrom: String?) {
         // The blobs do not depend on the head, so a retry reuses them
         val entries = files.map { TreeEntry(it.name, api.createBlob(repo, it.bytes)) }
+        if (createFrom != null) {
+            // A new branch: the commit goes on top of the head of the default branch, and the branch is created at it
+            val head = api.branchHead(repo, createFrom)
+            val tree = api.createTree(repo, api.treeOf(repo, head), entries)
+            api.createBranch(repo, branch, api.createCommit(repo, message, tree, head))
+            return
+        }
         repeat(ATTEMPTS) {
             val head = api.branchHead(repo, branch)
             val tree = api.createTree(repo, api.treeOf(repo, head), entries)

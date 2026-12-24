@@ -55,6 +55,9 @@ class AndroidNotesStore(context: Context) : NotesStore {
             },
         )
 
+    override suspend fun setBranch(repo: String, prNumber: Int?, noteId: String, branch: String) =
+        update(repo, prNumber, noteId, ContentValues().apply { put(NoteColumns.branch, branch) })
+
     override suspend fun delete(repo: String, prNumber: Int?, noteId: String) {
         withContext(Dispatchers.IO) {
             resolver.delete(NotesUris.notes, "${NoteColumns.id} = ?", arrayOf(noteId))

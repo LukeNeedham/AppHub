@@ -24,6 +24,9 @@ class ProviderNotesRepositoryTest {
         override suspend fun setStatus(repo: String, prNumber: Int?, noteId: String, status: FeedbackStatus) =
             change(repo, prNumber, noteId) { it.copy(status = status) }
 
+        override suspend fun setBranch(repo: String, prNumber: Int?, noteId: String, branch: String) =
+            change(repo, prNumber, noteId) { it.copy(branch = branch) }
+
         override suspend fun delete(repo: String, prNumber: Int?, noteId: String) {
             notes = notes.filterNot { it.matches(repo, prNumber, noteId) }
             deleted += noteId

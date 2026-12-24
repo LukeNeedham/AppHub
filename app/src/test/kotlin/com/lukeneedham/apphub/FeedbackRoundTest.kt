@@ -97,25 +97,53 @@ class FeedbackRoundTest {
                 feedbackNote("n3", status = FeedbackStatus.Sent, createdAt = 3),
                 feedbackNote("n4", status = FeedbackStatus.Done),
             ),
+            at,
         ) as FeedbackPlan.Ready
         assertEquals(listOf("n1", "n2", "n3"), plan.notes.map { it.id })
         assertEquals("claude/fix", plan.branch)
     }
 
     @Test
-    fun theMainBuildCannotBeSent() {
-        val plan = FeedbackRound.plan(listOf(feedbackNote("n1", number = null)))
-        assertTrue((plan as FeedbackPlan.Blocked).reason.contains("main build"))
+    fun notesOfTheMainBuildGoToANewBranchMadeFromMain() {
+        val plan = FeedbackRound.plan(listOf(feedbackNote("n1", number = null), feedbackNote("n2", number = null, createdAt = 2)), at) as FeedbackPlan.Ready
+        assertEquals("claude/feedback-20261224-153000", plan.branch)
+        assertEquals("main", plan.createFrom)
+        assertEquals(listOf("n1", "n2"), plan.notes.map { it.id })
+    }
+
+    @Test
+    fun notesOfTheMainBuildSentBeforeToTheSameBranchGoThereAgain() {
+        val sentBefore = feedbackNote("n1", number = null).copy(branch = "claude/feedback-1", status = FeedbackStatus.Sent)
+        val plan = FeedbackRound.plan(listOf(sentBefore), at) as FeedbackPlan.Ready
+        assertEquals("claude/feedback-1", plan.branch)
+        assertEquals(null, plan.createFrom)
+        // A new note next to it has no branch: all of them go to a new one
+        val mixed = FeedbackRound.plan(listOf(sentBefore, feedbackNote("n2", number = null)), at) as FeedbackPlan.Ready
+        assertEquals("main", mixed.createFrom)
+    }
+
+    @Test
+    fun notesOfTheMainBuildAndOfAPullRequestAreNotMixed() {
+        val plan = FeedbackRound.plan(listOf(feedbackNote("n1", number = null), feedbackNote("n2", number = 2)), at)
+        assertTrue((plan as FeedbackPlan.Blocked).reason.contains("separately"))
+    }
+
+    @Test
+    fun theMessageToClaudeNamesANewBranch() {
+        val prompt = FeedbackRound.prompt("claude/feedback-1", listOf("n1"), newBranch = true)
+        assertTrue(prompt.startsWith("The feedback items are on the branch `claude/feedback-1`, which is in no PR yet"))
+        assertTrue(prompt.contains("`PRs/claude/feedback-1/feedback/n1/`"))
+        assertFalse(FeedbackRound.prompt("claude/fix", listOf("n1")).contains("no PR yet"))
     }
 
     @Test
     fun noOpenNotesIsBlockedWithAReason() {
-        assertTrue(FeedbackRound.plan(listOf(feedbackNote("n1", status = FeedbackStatus.Done))) is FeedbackPlan.Blocked)
-        assertTrue(FeedbackRound.plan(emptyList()) is FeedbackPlan.Blocked)
+        assertTrue(FeedbackRound.plan(listOf(feedbackNote("n1", status = FeedbackStatus.Done)), at) is FeedbackPlan.Blocked)
+        assertTrue(FeedbackRound.plan(emptyList(), at) is FeedbackPlan.Blocked)
     }
 
     @Test
     fun notesOfTwoPullRequestsAreNotMixed() {
-        assertTrue(FeedbackRound.plan(listOf(feedbackNote("n1", number = 2), feedbackNote("n2", number = 3, branch = "other"))) is FeedbackPlan.Blocked)
+        assertTrue(FeedbackRound.plan(listOf(feedbackNote("n1", number = 2), feedbackNote("n2", number = 3, branch = "other")), at) is FeedbackPlan.Blocked)
     }
 }

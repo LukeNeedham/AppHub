@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 class SendFeedbackViewModel(
     private val sender: FeedbackSender,
     tokens: TokenStore,
+    private val clock: java.time.Clock,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SendFeedbackUiState(tokenMissing = tokens.token.value == null))
@@ -37,13 +38,13 @@ class SendFeedbackViewModel(
     fun setNotes(notes: List<FeedbackNote>) {
         // A round being sent keeps the plan it started with
         if (_uiState.value.isSending) return
-        val next = FeedbackRound.plan(notes)
+        val next = FeedbackRound.plan(notes, clock.instant())
         plan = next
         _uiState.value = when (next) {
             is FeedbackPlan.Blocked -> _uiState.value.copy(items = emptyList(), target = null, fileCount = 0, blocked = next.reason.ifEmpty { null })
             is FeedbackPlan.Ready -> _uiState.value.copy(
                 items = next.notes.map { SendFeedbackItem(it.id, summaryOf(it), FeedbackRound.imageNames(it).size) },
-                target = "${next.repo}, branch ${next.branch}",
+                target = if (next.createFrom != null) "${next.repo}, new branch ${next.branch} from ${next.createFrom}" else "${next.repo}, branch ${next.branch}",
                 fileCount = FeedbackRound.filePaths(next.branch, next.notes).size,
                 blocked = null,
             )

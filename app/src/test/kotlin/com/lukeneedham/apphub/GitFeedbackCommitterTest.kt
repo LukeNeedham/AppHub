@@ -27,6 +27,7 @@ class GitFeedbackCommitterTest {
         }
         override suspend fun createTree(repo: String, baseTree: String, entries: List<TreeEntry>): String { calls += "tree $baseTree ${entries.map { it.path to it.blobSha }}"; return "newtree" }
         override suspend fun createCommit(repo: String, message: String, tree: String, parent: String): String { calls += "commit on $parent"; return "commit-$parent" }
+        override suspend fun createBranch(repo: String, branch: String, commitSha: String) { calls += "create $branch at $commitSha" }
         override suspend fun moveBranch(repo: String, branch: String, commitSha: String) {
             calls += "move $commitSha"
             if (!moves.removeAt(0)) throw BranchMovedException(branch)
@@ -41,6 +42,16 @@ class GitFeedbackCommitterTest {
         GitFeedbackCommitter(git).commit("o/r", "b", files, "msg")
         assertEquals(
             listOf("blob", "blob", "head", "tree-of head1", "tree tree-head1 [(PRs/b/feedback/r/n1.md, blob1), (PRs/b/feedback/r/n1-c1.png, blob2)]", "commit on head1", "move commit-head1"),
+            git.calls,
+        )
+    }
+
+    @Test
+    fun aNewBranchIsCreatedAtTheCommitOnTopOfTheDefaultBranch() = runTest {
+        val git = FakeGit(mutableListOf())
+        GitFeedbackCommitter(git).commit("o/r", "claude/new", files, "msg", createFrom = "main")
+        assertEquals(
+            listOf("blob", "blob", "head", "tree-of head1", "tree tree-head1 [(PRs/b/feedback/r/n1.md, blob1), (PRs/b/feedback/r/n1-c1.png, blob2)]", "commit on head1", "create claude/new at commit-head1"),
             git.calls,
         )
     }

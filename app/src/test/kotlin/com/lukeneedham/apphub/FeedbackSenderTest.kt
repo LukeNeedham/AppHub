@@ -16,7 +16,7 @@ import java.time.ZoneOffset
 class FeedbackSenderTest {
     private val clock = Clock.fixed(Instant.parse("2026-12-24T15:30:00Z"), ZoneOffset.UTC)
     private val notes = listOf(feedbackNote("n1", components = listOf(feedbackComponent("n1", 1))), feedbackNote("n2", createdAt = 2))
-    private val plan = FeedbackRound.plan(notes) as FeedbackPlan.Ready
+    private val plan = FeedbackRound.plan(notes, Instant.parse("2026-12-24T15:30:00Z")) as FeedbackPlan.Ready
     private val png = byteArrayOf(1, 2, 3)
 
     @Test
@@ -35,6 +35,21 @@ class FeedbackSenderTest {
         assertEquals(listOf(listOf("n1", "n2")), repository.markedSent)
         assertEquals(FeedbackRound.prompt("claude/fix", listOf("n1", "n2")), sent.prompt)
         assertFalse(sent.notMarked)
+    }
+
+    @Test
+    fun notesOfTheMainBuildCreateTheirBranchAndRememberIt() = runTest {
+        val mainNotes = listOf(feedbackNote("n1", number = null), feedbackNote("n2", number = null, createdAt = 2))
+        val mainPlan = FeedbackRound.plan(mainNotes, Instant.parse("2026-12-24T15:30:00Z")) as FeedbackPlan.Ready
+        val repository = FakeNotes(mainNotes)
+        val commits = FakeCommits()
+        val sent = FeedbackSender(repository, commits, clock).send(mainPlan)
+        assertEquals(listOf<String?>("main"), commits.createdFrom)
+        assertEquals("claude/feedback-20261224-153000", commits.commits.single().first)
+        assertEquals(mapOf("n1" to "claude/feedback-20261224-153000", "n2" to "claude/feedback-20261224-153000"), repository.branches)
+        assertEquals(listOf(listOf("n1", "n2")), repository.markedSent)
+        assertTrue(sent.prompt.startsWith("The feedback items are on the branch"))
+        assertTrue(sent.url.contains("claude.ai/code"))
     }
 
     @Test

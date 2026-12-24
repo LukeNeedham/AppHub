@@ -10,9 +10,17 @@ class FeedbackItemChecker(
     private val source: FeedbackItemSource,
 ) {
     /** Checks every sent note of the PR [prNumber] of [repo]. A note that cannot be checked stays sent, and so do the others when one check fails. */
-    suspend fun check(repo: String, prNumber: Int) {
+    suspend fun check(repo: String, prNumber: Int) = markGone(repo, prNumber, notes.notes(repo, prNumber).first())
+
+    /** Checks every sent note of the app [repo], of the main build (sent on a branch of its own) and of every PR. */
+    suspend fun checkApp(repo: String) {
+        val all = notes.notesOfApp(repo).first()
+        all.map { it.prNumber }.distinct().forEach { prNumber -> markGone(repo, prNumber, all.filter { it.prNumber == prNumber }) }
+    }
+
+    private suspend fun markGone(repo: String, prNumber: Int?, ofPr: List<FeedbackNote>) {
         val gone = mutableListOf<String>()
-        for (note in notes.notes(repo, prNumber).first()) {
+        for (note in ofPr) {
             val branch = note.branch ?: continue
             if (note.status != FeedbackStatus.Sent) continue
             try {

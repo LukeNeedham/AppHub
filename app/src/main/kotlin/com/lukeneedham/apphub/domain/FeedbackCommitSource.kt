@@ -6,10 +6,11 @@ import java.io.IOException
 interface FeedbackCommitSource {
     /**
      * Commits [files] (paths from the root of [repo]; they replace files that are there) to [branch] as one commit with [message]: either all of them are there or none.
+     * With [createFrom] the branch does not exist yet: it is created from the head of that branch (the default branch), with the commit on it.
      * Throws [InvalidTokenException] or [MissingPermissionException] when the token may not write to the repo, [FeedbackBranchMovedException]
      * when the branch kept moving, and an `IOException` otherwise.
      */
-    suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String)
+    suspend fun commit(repo: String, branch: String, files: List<CommitFile>, message: String, createFrom: String? = null)
 }
 
 /** The branch changed again and again while the feedback was being committed, so nothing was committed. */
