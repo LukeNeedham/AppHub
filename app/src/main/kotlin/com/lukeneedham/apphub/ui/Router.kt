@@ -26,6 +26,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenSettings = { navigateTo(Route.Settings) },
                 onOpenWishlist = { navigateTo(Route.Wishlist(it)) },
                 onOpenAllWishlists = { navigateTo(Route.AllWishlists) },
+                onOpenFeedbackNotes = { navigateTo(Route.FeedbackNotes(it)) },
                 onDeleteRepo = { navigateTo(Route.RemoveApp(it)) },
                 onNewAppCreated = { name ->
                     // Home is shown again on the new app, which is in its row at once, with its progress as its page
@@ -37,6 +38,8 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
             is Route.Wishlist -> WishlistPage(repo = route.repo, onBack = ::onBack)
 
+            is Route.FeedbackNotes -> FeedbackNotesPage(repo = route.repo, onBack = ::onBack, sendSlot = { selected -> SendFeedbackButton(selected) })
+
             Route.AllWishlists -> AllWishlistsPage(onOpenWishlist = { navigateTo(Route.Wishlist(it)) }, onBack = ::onBack)
 
             is Route.RemoveApp -> RemoveAppPage(
@@ -45,7 +48,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenSettings = { navigateTo(Route.Settings) },
             )
 
-            is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack)
+            is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack, sendSlot = { selected -> SendFeedbackButton(selected) })
 
             Route.Settings -> SettingsPage(
                 onBack = ::onBack,

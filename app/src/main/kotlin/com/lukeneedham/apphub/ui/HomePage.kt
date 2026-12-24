@@ -18,6 +18,7 @@ fun HomePage(
     onOpenSettings: () -> Unit,
     onOpenWishlist: (String) -> Unit,
     onOpenAllWishlists: () -> Unit,
+    onOpenFeedbackNotes: (String) -> Unit,
     onDeleteRepo: (String) -> Unit,
     onNewAppCreated: (String) -> Unit,
 ) {
@@ -44,6 +45,7 @@ fun HomePage(
                 home = viewModel,
                 onOpenPullRequest = onOpenPullRequest,
                 onOpenWishlist = { onOpenWishlist(repo) },
+                onOpenFeedbackNotes = { onOpenFeedbackNotes(repo) },
                 onOpenMore = onOpenMore,
             )
         },

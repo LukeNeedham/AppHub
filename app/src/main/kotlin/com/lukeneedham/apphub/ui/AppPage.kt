@@ -14,6 +14,7 @@ fun AppPage(
     home: HomeViewModel,
     onOpenPullRequest: (PullRequestRef) -> Unit,
     onOpenWishlist: () -> Unit,
+    onOpenFeedbackNotes: () -> Unit,
     onOpenMore: () -> Unit,
 ) {
     AppPageContent(
@@ -33,6 +34,7 @@ fun AppPage(
         ),
         onOpenPullRequest = onOpenPullRequest,
         onOpenWishlist = onOpenWishlist,
+        onOpenFeedbackNotes = onOpenFeedbackNotes,
         onOpenMore = onOpenMore,
         onRetryCreation = home::retryCreation,
     )

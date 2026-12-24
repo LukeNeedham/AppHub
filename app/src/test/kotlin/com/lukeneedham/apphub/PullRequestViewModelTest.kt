@@ -5,6 +5,8 @@ import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
 import com.lukeneedham.apphub.domain.DownloadEvent
 import com.lukeneedham.apphub.domain.DownloadState
+import com.lukeneedham.apphub.domain.FeedbackItemChecker
+import com.lukeneedham.apphub.domain.FeedbackStatus
 import com.lukeneedham.apphub.domain.InstallLaunch
 import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.InstallTracker
@@ -132,10 +134,11 @@ class PullRequestViewModelTest {
         merger: MergeSource = FakeMerger(),
         ci: CiStatusSource = FakeCi(CiStatus.Passed),
         progress: TestProgress = FakeProgress(),
+        feedbackItems: FeedbackItemChecker = FeedbackItemChecker(FakeNotes(), FakeRoundSource()),
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, com.lukeneedham.apphub.data.FakeNotesRepository(), feedbackItems)
     }
 
     @Test
@@ -288,5 +291,23 @@ class PullRequestViewModelTest {
         viewModel.setStepDone("Open the app", false)
 
         assertEquals(listOf(false), viewModel.uiState.value.testSteps.map { it.done })
+    }
+
+    @Test
+    fun refreshMarksAFeedbackItemDoneWhenItsDirectoryIsGone() = runTest(dispatcher) {
+        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent)))
+        val source = FakeRoundSource(exists = false)
+        viewModel(2, FakeSource(listOf(pr(2))), feedbackItems = FeedbackItemChecker(notes, source))
+        advanceUntilIdle()
+        assertEquals(listOf("n1"), notes.markedDone)
+    }
+
+    @Test
+    fun aFailingFeedbackCheckDoesNotBreakThePage() = runTest(dispatcher) {
+        val notes = FakeNotes(listOf(feedbackNote("n1", number = 2, status = FeedbackStatus.Sent)))
+        val viewModel = viewModel(2, FakeSource(listOf(pr(2))), feedbackItems = FeedbackItemChecker(notes, FakeRoundSource(failure = java.io.IOException("offline"))))
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.error)
+        assertTrue(notes.markedDone.isEmpty())
     }
 }

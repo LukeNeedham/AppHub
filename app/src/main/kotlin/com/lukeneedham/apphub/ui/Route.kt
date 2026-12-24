@@ -29,6 +29,10 @@ sealed interface Route : NavKey {
     @Serializable
     data object AllWishlists : Route
 
+    /** The feedback notes of one app, by its repo `owner/name`: every PR and the main build. */
+    @Serializable
+    data class FeedbackNotes(val repo: String) : Route
+
     /** Where an app is deleted and removed from `apps.json`, by its repo `owner/name`. */
     @Serializable
     data class RemoveApp(val repo: String) : Route

@@ -1,0 +1,26 @@
+package com.lukeneedham.apphub.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lukeneedham.apphub.domain.FeedbackNote
+import com.lukeneedham.apphub.domain.NotesRepository
+import kotlinx.coroutines.flow.StateFlow
+
+/** The notes of every PR and of the main build of one app, [repo] being `owner/name`. */
+class FeedbackNotesViewModel(
+    repo: String,
+    notesRepository: NotesRepository,
+) : ViewModel() {
+
+    private val notes = FeedbackNotesModel(viewModelScope, repo, prNumber = null, wholeApp = true, repository = notesRepository)
+
+    val uiState: StateFlow<FeedbackNotesUiState> = notes.state
+
+    fun setSelected(key: String, selected: Boolean) = notes.setSelected(key, selected)
+
+    fun edit(key: String, text: String) = notes.editText(key, text)
+
+    fun delete(key: String) = notes.delete(key)
+
+    suspend fun readImage(note: FeedbackNote, fileName: String): ByteArray? = notes.readImage(note, fileName)
+}

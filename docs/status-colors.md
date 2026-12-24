@@ -115,3 +115,14 @@ divider keep the plain colour.
 
 Keep the table above in line with `controlOf`. Meaning colours the Material scheme has no slot for (green,
 amber, blue) live in `StatusColors` in `ui/theme/AppTheme.kt`.
+
+## The pill of a feedback note
+
+A feedback note (the notes of testers, `docs/feedback-notes.md` in ci-workflows) has a small status pill (`FeedbackStatusPill`) in the same style as the PR pill (the colour on a faint tint of
+itself, with a border), and the same rule: the colour says what needs you.
+
+| Colour | Status | Means |
+|---|---|---|
+| Purple (`action`) | Open | The note can be sent to Claude: it has a checkbox, ticked by default |
+| Blue | Sent | It is in a feedback round that Claude is working on; wait |
+| Green | Done | The round's directory is gone from the branch: the PR answered it |

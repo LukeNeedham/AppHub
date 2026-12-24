@@ -142,6 +142,7 @@ private fun HomePageScreenshot() {
                         mainBuild = MainBuildActions(download = {}, cancelDownload = {}, install = {}, open = {}),
                         onOpenPullRequest = {},
                         onOpenWishlist = {},
+                        onOpenFeedbackNotes = {},
                         onOpenMore = {},
                         onRetryCreation = {},
                     )

@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "AppHub now collects the feedback notes written in the debug builds of the apps, and sends them to Claude Code.\n\n- **Storage:** a `ContentProvider` (`com.lukeneedham.apphub.notes`, signature permission) that stores notes and their screenshots. It only accepts callers that **AppHub itself installed** (checked with the installer of the caller's package), because the debug keystore is public and a signature alone proves nothing.\n- **Notes list:** a *Feedback notes* section on the PR page (below the test steps) and a notes page per app (button on the app card). Each note shows its text, screen, build, status (open, sent, done), the components it is about and their screenshots; notes can be edited, deleted and ticked.\n- **Send to Claude:** the ticked notes are committed to the PR's branch in one commit, one directory per note, `PRs/<branch>/feedback/<noteId>/` with `note.md` and the images, and Claude opens with a short prompt that lists the directories, as for the wishlist. A note is `done` when its directory is deleted from the branch (the fixing PR deletes it). Sending needs the Settings token with Contents: read and write.\n- Needs the `common` library's Notes button and bubble in the apps to write notes, and CI to carry the `PRs/<branch>/feedback/` exception of `ci-workflows`.\n- **Not built or run yet:** this was written without an Android SDK, so expect the first CI build to need fixes.",
+  "testing": [
+    "Install a debug build of an app from AppHub, open it, and add a note with the Notes button: the note shows under *Feedback notes* on that PR's page in AppHub.",
+    "Edit a note's text and delete another one: the list updates.",
+    "Untick one note, tap the Claude button and send: the review lists exactly the ticked notes; after sending, the branch has `PRs/<branch>/feedback/<noteId>/note.md` for each, with their images next to it.",
+    "In the Claude session that opens, the prompt lists those directories; once the fixing PR deletes a directory, its note shows as done in AppHub.",
+    "Install a debug build of an app with `adb install` (not through AppHub) and add a note: it does not appear in AppHub.",
+    "Open the notes page from an app card: it lists the notes of every PR and the main build, newest first."
+  ]
+}
