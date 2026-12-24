@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.data
 
 import android.content.ContentResolver
+import android.content.Context
 import android.content.ContentValues
 import android.database.ContentObserver
 import android.database.Cursor
@@ -19,7 +20,9 @@ import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 
 /** [NotesStore] over the content resolver: the same path the apps use, so AppHub is held to the same rules. */
-class AndroidNotesStore(private val resolver: ContentResolver) : NotesStore {
+class AndroidNotesStore(context: Context) : NotesStore {
+
+    private val resolver: ContentResolver = context.contentResolver
 
     override val changes: Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {

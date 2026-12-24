@@ -43,7 +43,7 @@ class KtorGitDataApi(
                 setBody(BlobBody(Base64.getEncoder().encodeToString(bytes), "base64"))
             },
             "a blob",
-        ).body<ShaDto>().sha ?: throw IOException("GitHub gave no sha for a blob")
+        ).body<GitShaDto>().sha ?: throw IOException("GitHub gave no sha for a blob")
 
     override suspend fun createTree(repo: String, baseTree: String, entries: List<TreeEntry>): String =
         checked(
@@ -52,7 +52,7 @@ class KtorGitDataApi(
                 setBody(TreeBody(baseTree, entries.map { TreeEntryBody(it.path, "100644", "blob", it.blobSha) }))
             },
             "a tree",
-        ).body<ShaDto>().sha ?: throw IOException("GitHub gave no sha for a tree")
+        ).body<GitShaDto>().sha ?: throw IOException("GitHub gave no sha for a tree")
 
     override suspend fun createCommit(repo: String, message: String, tree: String, parent: String): String =
         checked(
@@ -61,7 +61,7 @@ class KtorGitDataApi(
                 setBody(CommitBody(message, tree, listOf(parent)))
             },
             "a commit",
-        ).body<ShaDto>().sha ?: throw IOException("GitHub gave no sha for a commit")
+        ).body<GitShaDto>().sha ?: throw IOException("GitHub gave no sha for a commit")
 
     override suspend fun moveBranch(repo: String, branch: String, commitSha: String) {
         val response = client.patch("$API/$repo/git/refs/heads/${GithubPaths.of(branch)}") {
@@ -103,13 +103,13 @@ internal object GithubPaths {
 }
 
 @Serializable
-private data class RefDto(@SerialName("object") val obj: ShaDto? = null)
+private data class RefDto(@SerialName("object") val obj: GitShaDto? = null)
 
 @Serializable
-private data class CommitDto(val tree: ShaDto? = null)
+private data class CommitDto(val tree: GitShaDto? = null)
 
 @Serializable
-private data class ShaDto(val sha: String? = null)
+private data class GitShaDto(val sha: String? = null)
 
 @Serializable
 private data class BlobBody(val content: String, val encoding: String)

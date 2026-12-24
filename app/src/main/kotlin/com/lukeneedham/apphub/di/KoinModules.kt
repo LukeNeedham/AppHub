@@ -89,7 +89,7 @@ object KoinModules {
         single<MergeSource> { KtorMergeApi(get(), get()) }
         single<WishlistSource> { WishlistRepository(get()) }
         single { WishlistCache() }
-        single<NotesStore> { AndroidNotesStore(androidContext().contentResolver) }
+        single<NotesStore> { AndroidNotesStore(androidContext()) }
         single<NotesRepository> { ProviderNotesRepository(get()) }
         viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get()) }
         single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
