@@ -1,7 +1,7 @@
 package com.lukeneedham.apphub.domain
 
 /**
- * The gate of the notes provider. The debug keystore is public, so the signature permission proves nothing: a caller is let in only when AppHub
+ * The gate of the notes provider. The debug keystores are public and one per app, so no permission could tell the apps apart: a caller is let in only when AppHub
  * installed it (or it is AppHub). There is no list of packages.
  */
 object NotesAccess {

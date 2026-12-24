@@ -15,8 +15,8 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * The notes of the debug builds installed by AppHub (docs/feedback-notes.md of ci-workflows), and the wishlist requests of the apps (docs/wishlist.md). Exported, with a signature permission, and every call
- * is checked by [NotesCallerGate]: the installer is the real gate, the debug keystore being public.
+ * The notes of the debug builds installed by AppHub (docs/feedback-notes.md of ci-workflows), and the wishlist requests of the apps (docs/wishlist.md). Exported with no permission, and every call
+ * is checked by [NotesCallerGate]: the installer is the only gate. A signature permission cannot work, as every app has a debug keystore of its own.
  */
 class NotesProvider : ContentProvider() {
     private lateinit var database: NotesDatabase
