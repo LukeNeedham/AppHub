@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "Each app only reaches its own feedback notes, and a note no longer says which repo it is for.\n\nUntil now the notes provider only checked that AppHub had installed the caller; the app named the repo itself, so one app could file notes under another's name, read them or delete them. Now:\n\n- the provider finds the caller's repo from what AppHub recorded when it downloaded that app (`PrefsInstallTracker`, by package);\n- **insert**: the repo of the note is the caller's, whatever the app sends (older builds still send one);\n- **query, update, delete**: an app only touches the rows of its own repo, whatever the URI or its own selection says;\n- **images**: an app can only open the images of its own notes;\n- AppHub itself sees every note.\n\nAn app that AppHub installed before it recorded packages is refused with the reason *install it again from AppHub*. Notes that are already stored are not changed.",
+  "testing": [
+    "Install this AppHub build and the build of an app that was downloaded through AppHub, add a note and Save: *Saved in AppHub*, and it is on that app's notes page.",
+    "Add notes in two different apps: each app's page lists only its own.",
+    "Install an app with `adb install` and Save a note: the bubble says *Saved on this phone* with the reason *The notes are only for the apps that AppHub installed*.",
+    "An app installed through AppHub before packages were recorded: the bubble says AppHub does not know which repo it is of; install it again from AppHub and it works."
+  ]
+}
