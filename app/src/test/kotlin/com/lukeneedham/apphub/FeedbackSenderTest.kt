@@ -67,7 +67,7 @@ class FeedbackSenderTest {
         val files = commits.commits.single().second
         assertEquals(3, files.size)
         val markdown = String(files.first().bytes)
-        assertTrue(markdown.contains("![](c1.png)"))
+        assertTrue(markdown.contains("![Button 'Save'](c1.png)"))
         assertFalse(markdown.contains("screen"))
     }
 
