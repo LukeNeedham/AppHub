@@ -1,0 +1,14 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26YBzRs6nDWTKfeJcz",
+  "description": "Search mode on Home now shows a button under the search box for each **stack** of the projects, exactly as `apps.json` of ci-workflows writes it (`kmp`, `next-js`, `web-toy`, `webview`), and filters the results by it.\n\n- The stack is read from `apps.json` with the production URLs (`GithubApi.stacks()`, `MainBuildSource.stack`), and kept on `RepoSection.stack`.\n- Tapping a button keeps only that stack in the icon row; several can be picked, none picked means every stack. The buttons appear only when there is more than one stack, and are reset when the search ends.\n- The search box and the buttons are their own stateless composable, `SearchBox`, with previews; `HomePageContent` can start in search mode, so the search mode of the page has previews with different mock data too.\n- `CLAUDE.md` now says to split every UI into small stateless composables with several previews.\n- Tester feedback item `0d5d9371` is answered and its directory deleted.\n- When a search finds no project, the icon row keeps its height and shows **No results** centred in it, so the search box stays where it is (`NoResults`).",
+  "testing": [
+    "Tap the search icon on Home: below the search box there is a button for each stack of your projects, such as kmp and next-js.",
+    "Tap next-js: only the projects with that stack stay in the icon row.",
+    "Tap web-toy as well: the projects of both stacks are shown.",
+    "Type part of a name with a stack picked: only matching projects of that stack are shown.",
+    "Type a name that matches no project: the icon row keeps its height, the search box stays in place and \"No results\" is centred in the row.",
+    "Tap the picked buttons again: every project is shown again.",
+    "Close the search and open it again: no stack is picked."
+  ]
+}

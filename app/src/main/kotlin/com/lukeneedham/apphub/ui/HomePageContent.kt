@@ -153,6 +153,9 @@ internal fun HomePageContent(
     onDeleteRepo: (String) -> Unit,
     appPage: @Composable (repo: String, onOpenMore: () -> Unit) -> Unit,
     newAppPage: @Composable () -> Unit,
+    startSearching: Boolean = false,
+    startQuery: String = "",
+    startTypes: Set<String> = emptySet(),
 ) {
     val background = AppTheme.current.colors.background
     val repos = state.repos.map { it.repo }
@@ -175,13 +178,16 @@ internal fun HomePageContent(
     // The app whose options sheet is open
     var optionsRepo by rememberSaveable { mutableStateOf<String?>(null) }
     // Search mode: the row shows only the apps matching the query, and everything under it is hidden
-    var searching by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(startSearching) }
+    var query by rememberSaveable { mutableStateOf(startQuery) }
+    // The types picked under the search box; none picked means every type
+    var pickedTypes by rememberSaveable { mutableStateOf(startTypes) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     fun endSearch() {
         searching = false
         query = ""
+        pickedTypes = emptySet()
         focusManager.clearFocus()
         keyboard?.hide()
     }
@@ -204,7 +210,13 @@ internal fun HomePageContent(
     LaunchedEffect(selectedIndex, pendingPick) {
         if (pendingPick == selectedIndex) pendingPick = null
     }
-    val shownRepos = if (searching) matchingRepos(repos, query) else repos
+    val stackOfRepo = state.repos.associate { it.repo to it.stack }
+    val typesPresent = stackOfRepo.values.filterNotNull().distinct().sorted()
+    val shownRepos = if (searching) {
+        matchingRepos(repos, query).filter { pickedTypes.isEmpty() || stackOfRepo[it] in pickedTypes }
+    } else {
+        repos
+    }
     optionsRepo?.let { repo ->
         ModalBottomSheet(onDismissRequest = { optionsRepo = null }, containerColor = AppTheme.current.colors.card) {
             Text(
@@ -283,7 +295,14 @@ internal fun HomePageContent(
                     },
                 )
                 if (searching) {
-                    SearchField(query = query, onQueryChange = { query = it }, onClose = ::endSearch)
+                    SearchBox(
+                        query = query,
+                        onQueryChange = { query = it },
+                        types = typesPresent,
+                        pickedTypes = pickedTypes,
+                        onToggleType = { type -> pickedTypes = if (type in pickedTypes) pickedTypes - type else pickedTypes + type },
+                        onClose = ::endSearch,
+                    )
                 }
             }
         },
@@ -328,6 +347,7 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
     val rowState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val itemSize = 44.dp
+    val rowVerticalPadding = 12.dp
     val gap = 14.dp
     val gapPx = with(LocalDensity.current) { gap.toPx() }
     var touched by remember { mutableStateOf(false) }
@@ -371,14 +391,15 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The row keeps this height with no icon in it, so what is under it does not move when a search finds nothing
+    BoxWithConstraints(Modifier.fillMaxWidth().height(itemSize + rowVerticalPadding * 2)) {
         // Padding of half the free width lets the first and the last icon reach the centre
         val edge = (maxWidth - itemSize) / 2
-        LazyRow(
+        if (searching && repos.isEmpty()) NoResults(Modifier.fillMaxSize()) else LazyRow(
             state = rowState,
             modifier = Modifier.fillMaxWidth(),
             flingBehavior = rememberSnapFlingBehavior(rowState, SnapPosition.Center),
-            contentPadding = PaddingValues(horizontal = edge, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = edge, vertical = rowVerticalPadding),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -457,50 +478,6 @@ private fun RepoNavigation(repos: List<String>, prCounts: List<Int>, searching: 
             }
         }
     }
-}
-
-/** The box that filters the icon row while searching; it takes the focus (and so the keyboard) as it appears. */
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    val colors = AppTheme.current.colors
-    val textStyle = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, color = colors.text.primary)
-    BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        textStyle = textStyle,
-        cursorBrush = SolidColor(colors.text.primary),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onClose() }),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus),
-        decorationBox = { field ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(colors.card)
-                    .border(1.dp, colors.border, RoundedCornerShape(24.dp))
-                    .padding(start = 16.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = colors.text.secondary)
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Search apps", style = textStyle.copy(color = colors.text.secondary))
-                    field()
-                }
-                // Leaves search mode, like the system back
-                Icon(
-                    painterResource(R.drawable.ic_close),
-                    contentDescription = "Close search",
-                    tint = colors.text.secondary,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).minimumInteractiveComponentSize(),
-                )
-            }
-        },
-    )
 }
 
 /** The key of the last item of the icon row, which is the page that creates a project; no repo is named so. */
@@ -1210,6 +1187,62 @@ private fun Preview() {
         )
     }
 }
+
+private fun previewSections() = listOf(
+    RepoSection("LukeNeedham/AppHub", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Bar", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Android-Dock", emptyList(), stack = "kmp"),
+    RepoSection("LukeNeedham/Portfolio", emptyList(), productionUrl = "https://portfolio.example", stack = "next-js"),
+    RepoSection("LukeNeedham/Blog", emptyList(), productionUrl = "https://blog.example", stack = "next-js"),
+    RepoSection("LukeNeedham/mum-oslo", emptyList(), stack = "web-toy"),
+    RepoSection("LukeNeedham/TigersGym", emptyList(), stack = "webview"),
+)
+
+@Composable
+private fun PreviewSearch(state: HomeUiState, query: String = "", types: Set<String> = emptySet()) {
+    AppTheme {
+        HomePageContent(
+            state = state,
+            initialRepo = null,
+            onRefresh = {},
+            onOpenSettings = {},
+            onOpenAllWishlists = {},
+            onDeleteRepo = {},
+            appPage = { _, _ -> },
+            newAppPage = {},
+            startSearching = true,
+            startQuery = query,
+            startTypes = types,
+        )
+    }
+}
+
+/** Search mode just opened, with the four stacks. */
+@Preview
+@Composable
+private fun PreviewSearching() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()))
+
+@Preview
+@Composable
+private fun PreviewSearchingKmp() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf("kmp"))
+
+@Preview
+@Composable
+private fun PreviewSearchingNextJsAndWebToy() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), types = setOf("next-js", "web-toy"))
+
+@Preview
+@Composable
+private fun PreviewSearchingQueryAndType() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "b", types = setOf("next-js", "web-toy"))
+
+/** Nothing matches the query. */
+@Preview
+@Composable
+private fun PreviewSearchingNoMatch() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections()), query = "zzz")
+
+/** Only one stack: no type buttons. */
+@Preview
+@Composable
+private fun PreviewSearchingOneStack() = PreviewSearch(HomeUiState(isLoading = false, repos = previewSections().take(3)))
 
 /** The home page of an app with several open PRs, the second of which merges itself: how a list of PRs and the auto merge icon look in context. */
 @Preview
