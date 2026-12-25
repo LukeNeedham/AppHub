@@ -43,6 +43,18 @@ class MainBuildRepository(
     override suspend fun productionUrl(repo: String): String? =
         normalizeProductionUrl(productionUrls()[repo.lowercase()])
 
+    private val stacksMutex = Mutex()
+    private var stacks: Map<String, String> = emptyMap()
+    private var stacksUntil = 0L
+
+    override suspend fun stack(repo: String): String? = stacksMutex.withLock {
+        if (stacksUntil <= now()) {
+            stacks = api.stacks()
+            stacksUntil = now() + RECHECK_MS
+        }
+        stacks[repo.lowercase()]
+    }
+
     private suspend fun productionUrls(): Map<String, String> = urlsMutex.withLock {
         if (urlsUntil <= now()) {
             urls = api.productionUrls()
