@@ -28,6 +28,46 @@ class NoteRowsTest {
     fun aNoteSurvivesItsRow() = assertEquals(note, NoteRows.fromRow(NoteRows.toRow(note)))
 
     @Test
+    fun theDeviceAndTheImageScalesSurviveTheRow() {
+        val withDevice = note.copy(
+            device = feedbackDevice(),
+            components = listOf(component.copy(screenImageScale = 0.53f, componentImageScale = 0.5f)),
+        )
+        assertEquals(withDevice, NoteRows.fromRow(NoteRows.toRow(withDevice)))
+    }
+
+    @Test
+    fun theImageTitlesSurviveTheRowAndAnOlderNoteGetsThemFromItsPath() {
+        val titled = note.copy(components = listOf(component.copy(componentImageTitle = "Button 'Save'", screenImageTitle = "Full screen with Button 'Save' highlighted")))
+        assertEquals(titled, NoteRows.fromRow(NoteRows.toRow(titled)))
+        // No stored title (a note of an older build): the same words, made from the path
+        assertEquals("Button 'Save'", component.componentTitle)
+        assertEquals("Full screen with Button 'Save' highlighted", component.screenTitle)
+        assertEquals("Button 'Save'", component.titleOf("n1-c1.png"))
+        assertEquals("Full screen with Button 'Save' highlighted", component.copy(screenImage = "c1-screen.png").titleOf("c1-screen.png"))
+        assertEquals("Component 3", component.copy(index = 3, path = emptyList()).name)
+    }
+
+    @Test
+    fun aRowOfAnOlderBuildHasNoDeviceAndFullSizeImages() {
+        val row = NoteRows.toRow(note).toMutableMap().apply {
+            remove(NoteColumns.device)
+            put(NoteColumns.components, "[{\"index\":1,\"path\":[],\"bounds\":{},\"componentImage\":\"c1.png\"}]")
+        }
+        val read = NoteRows.fromRow(row)!!
+        assertNull(read.device)
+        assertEquals(1f, read.components.single().screenImageScale)
+        assertEquals(1f, read.components.single().componentImageScale)
+    }
+
+    @Test
+    fun aDeviceThatCannotBeReadIsNoDeviceAndTheNoteStays() {
+        val row = NoteRows.toRow(note) + (NoteColumns.device to "{not json")
+        assertNull(NoteRows.fromRow(row)!!.device)
+        assertEquals(note.id, NoteRows.fromRow(row)!!.id)
+    }
+
+    @Test
     fun theMainBuildKeepsANullPr() {
         val main = note.copy(prNumber = null, branch = null, components = emptyList())
         assertEquals(main, NoteRows.fromRow(NoteRows.toRow(main)))

@@ -13,6 +13,7 @@ object NoteColumns {
     const val components = "components"
     const val createdAt = "createdAt"
     const val status = "status"
+    const val device = "device"
 
-    val all = listOf(id, appId, repo, prNumber, branch, build, route, text, components, createdAt, status)
+    val all = listOf(id, appId, repo, prNumber, branch, build, route, text, components, createdAt, status, device)
 }

@@ -3,6 +3,7 @@ package com.lukeneedham.apphub
 import com.lukeneedham.apphub.domain.FeedbackBounds
 import com.lukeneedham.apphub.domain.FeedbackCommitSource
 import com.lukeneedham.apphub.domain.FeedbackComponent
+import com.lukeneedham.apphub.domain.FeedbackDevice
 import com.lukeneedham.apphub.domain.FeedbackNote
 import com.lukeneedham.apphub.domain.FeedbackItemSource
 import com.lukeneedham.apphub.domain.FeedbackStatus
@@ -23,6 +24,13 @@ internal fun feedbackComponent(note: String, index: Int, withImages: Boolean = t
     screenImage = if (withImages) "c$index-screen.png" else null,
 )
 
+internal fun feedbackDevice() = FeedbackDevice(
+    densityDpi = 420, densityScale = 2.625f, fontScale = 1.3f,
+    screenWidthPx = 1080, screenHeightPx = 2400, screenWidthDp = 411, screenHeightDp = 914,
+    orientation = "portrait", theme = "dark", locale = "en-GB", layoutDirection = "ltr",
+    manufacturer = "Google", model = "Pixel 7", apiLevel = 34,
+)
+
 internal fun feedbackNote(
     id: String,
     number: Int? = 2,
@@ -31,9 +39,10 @@ internal fun feedbackNote(
     components: List<FeedbackComponent> = emptyList(),
     text: String = "The button is hidden",
     createdAt: Long = 1L,
+    device: FeedbackDevice? = null,
 ) = FeedbackNote(
     id = id, appId = "flagtutor", repo = "LukeNeedham/FlagTutor", prNumber = number, branch = if (number == null) null else branch,
-    build = "1.2.3", route = "HomePage", text = text, components = components, createdAt = createdAt, status = status,
+    build = "1.2.3", route = "HomePage", text = text, components = components, createdAt = createdAt, status = status, device = device,
 )
 
 internal class FakeNotes(
