@@ -1,5 +1,7 @@
 package com.lukeneedham.apphub
 
+import com.lukeneedham.apphub.data.FakeNotesRepository
+import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
@@ -91,6 +93,8 @@ class HomeViewModelTest {
             mainBuilds,
             display,
             NewAppCreations(FakeNewAppSource, CoroutineScope(dispatcher)),
+            FakeNotesRepository(),
+            WishlistCache(),
         )
     }
 
@@ -281,6 +285,7 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(
             source, downloader, ApkDownloads(downloader, FakeInstaller(), tracker, CoroutineScope(dispatcher)), tracker,
             FakeTokenStore(), FakeMainBuilds(), FakeDisplaySettings(), creations,
+            FakeNotesRepository(), WishlistCache(),
         )
         advanceUntilIdle()
         assertEquals(listOf("LukeNeedham/Other"), viewModel.uiState.value.repos.map { it.repo })
@@ -315,6 +320,7 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(
             source, downloader, ApkDownloads(downloader, FakeInstaller(), tracker, CoroutineScope(dispatcher)), tracker,
             FakeTokenStore(), FakeMainBuilds(listOf(apk("abc1234"))), FakeDisplaySettings(), creations,
+            FakeNotesRepository(), WishlistCache(),
         )
         advanceUntilIdle()
 

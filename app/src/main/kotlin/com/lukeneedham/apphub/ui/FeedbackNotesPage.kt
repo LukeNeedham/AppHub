@@ -2,6 +2,10 @@ package com.lukeneedham.apphub.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.lukeneedham.apphub.domain.FeedbackStatus
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.domain.FeedbackNote
 import org.koin.compose.viewmodel.koinViewModel
@@ -19,6 +23,7 @@ fun FeedbackNotesPage(
 ) {
     val viewModel = koinViewModel<FeedbackNotesViewModel>(parameters = { parametersOf(repo) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var status by rememberSaveable { mutableStateOf(FeedbackStatus.Open) }
     FeedbackNotesPageContent(
         repo = repo,
         state = state,
@@ -28,5 +33,7 @@ fun FeedbackNotesPage(
         onDelete = viewModel::delete,
         onBack = onBack,
         sendSlot = sendSlot,
+        selectedStatus = status,
+        onSelectedStatusChange = { status = it },
     )
 }

@@ -11,6 +11,7 @@ internal object FeedbackNotesMockData {
         FeedbackNoteItem(note("n3", "The score is not shown after the last question.", FeedbackStatus.Open, withComponent = false), selected = true),
         FeedbackNoteItem(note("n2", "The Save button is cut off on small screens.", FeedbackStatus.Open, withComponent = true), selected = false),
         FeedbackNoteItem(note("n1", "The flag of Chad looks like the flag of Romania.", FeedbackStatus.Sent, withComponent = false), selected = false),
+        FeedbackNoteItem(note("n0", "The timer keeps running on the results page.", FeedbackStatus.Done, withComponent = false), selected = false),
     )
 
     private fun note(id: String, text: String, status: FeedbackStatus, withComponent: Boolean) = FeedbackNote(
