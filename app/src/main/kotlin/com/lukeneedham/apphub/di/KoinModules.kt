@@ -24,7 +24,10 @@ import com.lukeneedham.apphub.data.PrefsInstallTracker
 import com.lukeneedham.apphub.data.PrefsTestProgress
 import com.lukeneedham.apphub.data.PrefsPullRequestCache
 import com.lukeneedham.apphub.data.PullRequestCache
+import com.lukeneedham.apphub.data.GithubAppRepoSource
+import com.lukeneedham.apphub.data.NotesDatabase
 import com.lukeneedham.apphub.data.ProviderNotesRepository
+import com.lukeneedham.apphub.data.SqlWishlistRequestStore
 import com.lukeneedham.apphub.data.PullRequestRepository
 import com.lukeneedham.apphub.data.WishlistRepository
 import com.lukeneedham.apphub.data.githubHttpClient
@@ -43,7 +46,12 @@ import com.lukeneedham.apphub.domain.TestProgress
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MergeSource
 import com.lukeneedham.apphub.domain.NewAppCreations
+import com.lukeneedham.apphub.domain.AppRepoSource
 import com.lukeneedham.apphub.domain.NotesRepository
+import com.lukeneedham.apphub.domain.PendingProcessor
+import com.lukeneedham.apphub.domain.WishlistRequestProcessor
+import com.lukeneedham.apphub.domain.WishlistRequestRunner
+import com.lukeneedham.apphub.domain.WishlistRequestStore
 import com.lukeneedham.apphub.domain.NotesStore
 import com.lukeneedham.apphub.domain.OverlayPermission
 import com.lukeneedham.apphub.domain.NewAppSource
@@ -91,6 +99,11 @@ object KoinModules {
         single { WishlistCache() }
         single<NotesStore> { AndroidNotesStore(androidContext()) }
         single<NotesRepository> { ProviderNotesRepository.create(get(), get()) }
+        single { NotesDatabase.of(androidContext()) }
+        single<WishlistRequestStore> { SqlWishlistRequestStore(get()) }
+        single<AppRepoSource> { GithubAppRepoSource(get()) }
+        single { WishlistRequestProcessor(get(), get(), get()) } bind PendingProcessor::class
+        single { WishlistRequestRunner(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModel { (repo: String) -> FeedbackNotesViewModel(repo, get(), get()) }
         single<FeedbackCommitSource> { GitFeedbackCommitter(KtorGitDataApi(get(), get())) }
         single<FeedbackItemSource> { KtorFeedbackItemApi(get(), get()) }
