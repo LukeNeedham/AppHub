@@ -130,7 +130,8 @@ class FeedbackRoundTest {
         assertEquals(
             "Work on these feedback items of this repo, one directory each:\n" +
                 "`PRs/claude/fix/feedback/n1/`\n`PRs/claude/fix/feedback/n2/`\n" +
-                "In each, read `note.md` and look at the images next to it, fix or answer it, and delete that item's directory in the same PR.",
+                "In each, read `note.md` and look at the images next to it, fix or answer it, and delete that item's directory in the same PR.\n" +
+                "These items are on the branch of an open PR: commit and push the changes directly to `claude/fix`. Do not create a new branch or a new PR for them.",
             FeedbackRound.prompt("claude/fix", listOf("n1", "n2")),
         )
     }

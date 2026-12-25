@@ -1,12 +1,13 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj23KoXWN5LtUDzjZ6QP",
-  "description": "Answers two feedback items of a tester.\n\n- **Badges**: the Feedback notes and Wishlist buttons of an app's card on Home show a count badge: the notes still open (not yet sent to Claude) and the items of the wishlist. Nothing shows at zero. `HomeViewModel` follows the notes of each app and the wishlist cache, and puts the counts in `RepoSection`.\n- **Status tabs**: the notes page has an Open / Sent / Done tab row at the top, each with its count, and lists only the notes of the tab picked (Open at first), instead of one list of all notes.",
+  "description": "Answers two feedback items of a tester.\n\n- **Badges**: the Feedback notes and Wishlist buttons of an app's card on Home show a count badge: the notes still open (not yet sent to Claude) and the items of the wishlist. Nothing shows at zero. `HomeViewModel` follows the notes of each app and the wishlist cache, and puts the counts in `RepoSection`.\n- **Status tabs**: the notes page has an Open / Sent / Done tab row at the top, each with its count, and lists only the notes of the tab picked (Open at first), instead of one list of all notes.\n- **Prompt for the notes**: the prompt sent to Claude for notes of a PR's test build now says to commit and push directly to that PR's branch and not to create a new branch or PR.",
   "testing": [
     "Open Home with an app that has open feedback notes: the Feedback notes button on its card shows a badge with the number of open notes, and none when there are none.",
     "Look at the Wishlist button of an app whose wishlist has items: it shows a badge with the number of items.",
     "Send the open notes of an app to Claude: the badge of its Feedback notes button goes down.",
     "Open the Feedback notes page of an app: Open, Sent and Done tabs with their counts are at the top, and only the notes of the Open tab are listed.",
-    "Tap the Sent tab, then the Done tab: the list changes to the notes of that status, and an empty tab says there are none."
+    "Tap the Sent tab, then the Done tab: the list changes to the notes of that status, and an empty tab says there are none.",
+    "Send a note of a PR's test build to Claude from AppHub: the prompt that opens in Claude Code says to push the changes directly to the PR's branch and not to create a new branch or PR."
   ]
 }

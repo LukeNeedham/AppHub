@@ -156,7 +156,8 @@ object FeedbackRound {
         (if (newBranch) "The feedback items are on the branch `$branch`, which is in no PR yet: work on that branch, and open the PR from it into `$DEFAULT_BRANCH`.\n" else "") +
             "Work on these feedback items of this repo, one directory each:\n" +
             noteIds.joinToString("\n") { "`${directory(branch, it)}`" } +
-            "\nIn each, read `note.md` and look at the images next to it, fix or answer it, and delete that item's directory in the same PR."
+            "\nIn each, read `note.md` and look at the images next to it, fix or answer it, and delete that item's directory in the same PR." +
+            (if (newBranch) "" else "\nThese items are on the branch of an open PR: commit and push the changes directly to `$branch`. Do not create a new branch or a new PR for them.")
 
     /** The link that opens Claude Code on the web on the items [noteIds] of [repo], with the prompt filled in. */
     fun url(repo: String, branch: String, noteIds: List<String>, newBranch: Boolean = false): String =
