@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.FeedbackNote
+import com.lukeneedham.apphub.domain.FeedbackStatus
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +38,8 @@ internal fun FeedbackNotesPageContent(
     onDelete: (key: String) -> Unit,
     onBack: () -> Unit,
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
+    selectedStatus: FeedbackStatus = FeedbackStatus.Open,
+    onSelectedStatusChange: (FeedbackStatus) -> Unit = {},
 ) {
     val background = AppTheme.current.colors.background
     Scaffold(
@@ -55,15 +60,22 @@ internal fun FeedbackNotesPageContent(
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
         ) {
-            if (state.items.isEmpty()) {
+            FeedbackStatusTabs(
+                selected = selectedStatus,
+                counts = state.items.groupingBy { it.note.status }.eachCount(),
+                onSelect = onSelectedStatusChange,
+            )
+            Spacer(Modifier.height(16.dp))
+            val shown = state.copy(items = state.items.filter { it.note.status == selectedStatus })
+            if (shown.items.isEmpty()) {
                 Text(
-                    "No feedback notes yet. Notes are taken in a debug build of the app.",
+                    if (state.items.isEmpty()) "No feedback notes yet. Notes are taken in a debug build of the app." else "No ${selectedStatus.name.lowercase()} notes.",
                     style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
                     color = AppTheme.current.colors.text.secondary,
                 )
             }
             FeedbackNotesSection(
-                state = state,
+                state = shown,
                 loadImage = loadImage,
                 onSelectedChange = onSelectedChange,
                 onEdit = onEdit,
@@ -72,6 +84,39 @@ internal fun FeedbackNotesPageContent(
                 sendSlot = sendSlot,
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDone() {
+    AppTheme {
+        FeedbackNotesPageContent(
+            repo = "LukeNeedham/FlagTutor",
+            state = FeedbackNotesUiState(FeedbackNotesMockData.items()),
+            loadImage = { _, _ -> null },
+            onSelectedChange = { _, _ -> },
+            onEdit = { _, _ -> },
+            onDelete = {},
+            onBack = {},
+            selectedStatus = FeedbackStatus.Done,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewEmpty() {
+    AppTheme {
+        FeedbackNotesPageContent(
+            repo = "LukeNeedham/FlagTutor",
+            state = FeedbackNotesUiState(),
+            loadImage = { _, _ -> null },
+            onSelectedChange = { _, _ -> },
+            onEdit = { _, _ -> },
+            onDelete = {},
+            onBack = {},
+        )
     }
 }
 

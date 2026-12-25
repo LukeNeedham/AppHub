@@ -12,7 +12,10 @@ import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.NewAppCreation
+import com.lukeneedham.apphub.domain.FeedbackStatus
 import com.lukeneedham.apphub.domain.NewAppCreations
+import com.lukeneedham.apphub.domain.NotesRepository
+import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.InvalidTokenException
@@ -33,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -57,6 +61,10 @@ data class RepoSection(
     val stack: String? = null,
     /** Set for a project that is being created (or failed to be): there may be no such repo yet, so it has nothing else. */
     val creation: NewAppCreation? = null,
+    /** The feedback notes of the app that are still open, not yet sent to Claude: the badge of its notes button. */
+    val unsentNotes: Int = 0,
+    /** The items of the app's wishlist: the badge of its wishlist button. Zero while not loaded. */
+    val wishlistItems: Int = 0,
 ) {
     val url: String get() = repoUrl(repo)
     val claudeUrl: String get() = newClaudeSessionUrl(repo)
@@ -71,6 +79,8 @@ class HomeViewModel(
     private val mainBuilds: MainBuildSource,
     private val displaySettings: DisplaySettings,
     private val creations: NewAppCreations,
+    private val notesRepository: NotesRepository,
+    private val wishlistCache: WishlistCache,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -85,6 +95,8 @@ class HomeViewModel(
     private var mainApks = emptyMap<String, MainApk>()
     private var productionUrls = emptyMap<String, String>()
     private var stacks = emptyMap<String, String>()
+    private var unsentNotes = emptyMap<String, Int>()
+    private val noteWatchers = mutableMapOf<String, Job>()
 
     init {
         pullRequests = source.cached()
@@ -116,6 +128,8 @@ class HomeViewModel(
                 }
             }
         }
+        // The badge of the wishlist button follows the wishlists the pages and the background load keep in the cache
+        viewModelScope.launch { wishlistCache.items.drop(1).collect { publish() } }
         // Showing or hiding auto merge PRs only changes the list, so there is nothing to load
         viewModelScope.launch { displaySettings.showAutoMergePrs.drop(1).collect { publish() } }
     }
@@ -289,8 +303,32 @@ class HomeViewModel(
             .map { RepoSection(repo = it.repo, pullRequests = emptyList(), creation = it) }
         val created = notListed.filter { it.isDone }
             .map { RepoSection(repo = it.repo, pullRequests = emptyList(), mainBuild = mainItem(it.repo), productionUrl = productionUrls[it.repo], stack = stacks[it.repo]) }
-        val sections = withPullRequests + withNone + created + creating
+        val sections = (withPullRequests + withNone + created + creating).map {
+            it.copy(unsentNotes = unsentNotes[it.repo] ?: 0, wishlistItems = wishlistCache.get(it.repo)?.size ?: 0)
+        }
+        watchNotes(sections.filter { it.creation == null }.map { it.repo })
         _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
+    }
+
+    /** Follows the notes of each app once, to count the open ones. A failure is logged and leaves the count at zero. */
+    private fun watchNotes(repos: List<String>) {
+        repos.filter { it !in noteWatchers }.forEach { repo ->
+            noteWatchers[repo] = viewModelScope.launch {
+                try {
+                    notesRepository.notesOfApp(repo).collect { notes ->
+                        val open = notes.count { it.status == FeedbackStatus.Open }
+                        if (unsentNotes[repo] != open) {
+                            unsentNotes = unsentNotes + (repo to open)
+                            publish()
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.e("Could not count the notes of $repo", e)
+                }
+            }
+        }
     }
 
     private fun describe(e: Exception): String =

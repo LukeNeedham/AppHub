@@ -582,11 +582,13 @@ internal fun RepoCard(
                             icon = R.drawable.ic_wishlist,
                             description = "Wishlist of ${section.repo}",
                             onClick = onOpenWishlist,
+                            badge = section.wishlistItems,
                         )
                         CircleIconButton(
                             icon = R.drawable.ic_feedback,
                             description = "Feedback notes of ${section.repo}",
                             onClick = onOpenFeedbackNotes,
+                            badge = section.unsentNotes,
                         )
                         CircleIconButton(
                             icon = R.drawable.ic_more_vert,
@@ -906,23 +908,28 @@ internal fun freshIconRequest(repo: String): ImageRequest {
     return remember(repo) { AppIconRequest.show(context, repo) }
 }
 
-/** A round outlined button holding just an icon. */
+/** A round outlined button holding just an icon. A [badge] above zero shows its count on the top right corner. */
 @Composable
-internal fun CircleIconButton(icon: Int, description: String, onClick: () -> Unit, size: Dp = 40.dp) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(size),
-        shape = CircleShape,
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, AppTheme.current.colors.border),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(icon),
-                contentDescription = description,
-                modifier = Modifier.size(20.dp),
-                tint = AppTheme.current.colors.text.primary,
-            )
+internal fun CircleIconButton(icon: Int, description: String, onClick: () -> Unit, size: Dp = 40.dp, badge: Int = 0) {
+    Box(Modifier.size(size)) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxSize(),
+            shape = CircleShape,
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, AppTheme.current.colors.border),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(icon),
+                    contentDescription = description,
+                    modifier = Modifier.size(20.dp),
+                    tint = AppTheme.current.colors.text.primary,
+                )
+            }
+        }
+        if (badge > 0) {
+            CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp))
         }
     }
 }
