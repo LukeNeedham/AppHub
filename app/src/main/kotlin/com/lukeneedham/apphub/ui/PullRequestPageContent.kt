@@ -40,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -91,6 +92,7 @@ internal fun PullRequestPageContent(
     val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     var confirmingMerge by remember { mutableStateOf(false) }
+    var openPreview by rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) }
     if (confirmingMerge) {
         AlertDialog(
             onDismissRequest = { confirmingMerge = false },
@@ -100,6 +102,7 @@ internal fun PullRequestPageContent(
             dismissButton = { TextButton(onClick = { confirmingMerge = false }) { Text("Cancel") } },
         )
     }
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = background,
         topBar = {
@@ -247,7 +250,7 @@ internal fun PullRequestPageContent(
 
                 if (pr.previewChanges.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.current.colors.border)
-                    PreviewChangesSection(pr.previewChanges)
+                    PreviewChangesSection(pr.previewChanges, onOpen = { index, page -> openPreview = index to page })
                 }
 
                 HorizontalDivider(color = AppTheme.current.colors.border)
@@ -265,6 +268,10 @@ internal fun PullRequestPageContent(
                 }
             }
         }
+    }
+    openPreview?.let { (index, page) ->
+        PreviewChangesViewer(state.item?.pr?.previewChanges.orEmpty(), index, page, onDismiss = { openPreview = null })
+    }
     }
 }
 

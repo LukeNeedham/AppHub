@@ -10,23 +10,13 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,8 +25,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PreviewChangeKind
@@ -44,21 +32,16 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
  * The previews a PR changes compared with main, taken from the CI's "Preview changes" comment: for each, the image
- * on main next to the image of the PR. A press opens the pressed one full size in a pager (previous, new). Draws nothing when nothing changed.
+ * on main next to the image of the PR. A press asks the page to open the pressed one in [PreviewChangesViewer]. Draws nothing when nothing changed.
  */
 @Composable
-internal fun PreviewChangesSection(changes: List<PreviewChange>, modifier: Modifier = Modifier) {
+internal fun PreviewChangesSection(changes: List<PreviewChange>, onOpen: (index: Int, page: Int) -> Unit, modifier: Modifier = Modifier) {
     if (changes.isEmpty()) return
-    var open by rememberSaveable { mutableStateOf<Int?>(null) }
-    var openPage by rememberSaveable { mutableStateOf(1) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Preview changes", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         changes.forEachIndexed { index, change ->
-            PreviewChangeCard(change, onOpen = { page -> openPage = page; open = index })
+            PreviewChangeCard(change, onOpen = { page -> onOpen(index, page) })
         }
-    }
-    changes.getOrNull(open ?: -1)?.let { change ->
-        PreviewChangeDialog(change, openPage, onDismiss = { open = null })
     }
 }
 
@@ -83,57 +66,6 @@ private fun PreviewChangeCard(change: PreviewChange, onOpen: (page: Int) -> Unit
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PreviewImage("Main", change.beforeUrl, Modifier.weight(1f).clickable { onOpen(0) })
                 PreviewImage("This PR", change.afterUrl, Modifier.weight(1f).clickable { onOpen(1) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreviewChangeDialog(change: PreviewChange, initialPage: Int, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.fillMaxSize(), color = AppTheme.current.colors.background) {
-            val pagerState = rememberPagerState(initialPage = initialPage) { 2 }
-            Column(
-                Modifier.fillMaxSize().systemBarsPadding().padding(vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(change.name, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp), modifier = Modifier.weight(1f))
-                    KindChip(change.kind)
-                }
-                HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-                    val title = if (page == 0) "Previous" else "New"
-                    val url = if (page == 0) change.beforeUrl else change.afterUrl
-                    Column(
-                        Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(title, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold))
-                        if (url != null) {
-                            AsyncImage(
-                                model = url,
-                                contentDescription = "$title preview",
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                contentScale = ContentScale.Fit,
-                            )
-                        } else {
-                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("None", style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp), color = AppTheme.current.colors.text.secondary)
-                            }
-                        }
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    repeat(2) { i ->
-                        val color = if (pagerState.currentPage == i) AppTheme.current.colors.accent.background else AppTheme.current.colors.border
-                        Box(Modifier.padding(4.dp).size(8.dp).clip(CircleShape).background(color))
-                    }
-                }
             }
         }
     }
@@ -169,7 +101,7 @@ private fun PreviewImage(caption: String, url: String?, modifier: Modifier = Mod
 }
 
 @Composable
-private fun KindChip(kind: PreviewChangeKind) {
+internal fun KindChip(kind: PreviewChangeKind) {
     val (text, color) = when (kind) {
         PreviewChangeKind.New -> "New" to AppTheme.current.colors.status.installed
         PreviewChangeKind.Modified -> "Modified" to AppTheme.current.colors.status.stale

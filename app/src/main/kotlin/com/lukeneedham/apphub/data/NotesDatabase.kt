@@ -23,17 +23,28 @@ class NotesDatabase(context: Context) : SQLiteOpenHelper(context, "notes.db", nu
                 ${NoteColumns.text} TEXT NOT NULL DEFAULT '',
                 ${NoteColumns.components} TEXT NOT NULL DEFAULT '[]',
                 ${NoteColumns.createdAt} INTEGER NOT NULL DEFAULT 0,
-                ${NoteColumns.status} TEXT NOT NULL DEFAULT 'open'
+                ${NoteColumns.status} TEXT NOT NULL DEFAULT 'open',
+                ${NoteColumns.device} TEXT
             )""",
         )
         db.execSQL("CREATE UNIQUE INDEX notes_key ON notes (${NoteColumns.repo}, IFNULL(${NoteColumns.prNumber}, -1), ${NoteColumns.id})")
         createWishlistRequests(db)
     }
 
-    /** Version 2 added the wishlist requests of the apps. */
+    /**
+     * Version 2 added the wishlist requests of the apps, version 3 the device of a note. Both steps can run again without harm: a build of a branch
+     * that was made before the other had version 2 with only one of them.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2) createWishlistRequests(db)
+        createWishlistRequests(db)
+        if (!hasColumn(db, "notes", NoteColumns.device)) db.execSQL("ALTER TABLE notes ADD COLUMN ${NoteColumns.device} TEXT")
     }
+
+    private fun hasColumn(db: SQLiteDatabase, table: String, column: String): Boolean =
+        db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            val name = cursor.getColumnIndexOrThrow("name")
+            generateSequence { if (cursor.moveToNext()) cursor.getString(name) else null }.any { it == column }
+        }
 
     private fun createWishlistRequests(db: SQLiteDatabase) {
         db.execSQL(
@@ -54,7 +65,7 @@ class NotesDatabase(context: Context) : SQLiteOpenHelper(context, "notes.db", nu
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     companion object {
-        private const val version = 2
+        private const val version = 3
 
         @Volatile
         private var instance: NotesDatabase? = null
