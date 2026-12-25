@@ -34,17 +34,21 @@ internal fun FeedbackNotesSection(
     if (state.items.isEmpty()) return
     val colors = AppTheme.current.colors
     val font = AppTheme.current.typefaces.body
+    // Only an open note can be sent: a list of sent or done notes has no ticks and no send button
+    val canSend = state.items.any { it.selectable }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Feedback notes", style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
-                Text(
-                    "${state.selectedNotes.size} of ${state.items.size} ticked to send",
-                    style = TextStyle(fontFamily = font, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-                    color = colors.text.secondary,
-                )
+                if (canSend) {
+                    Text(
+                        "${state.selectedNotes.size} of ${state.items.size} ticked to send",
+                        style = TextStyle(fontFamily = font, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
+                        color = colors.text.secondary,
+                    )
+                }
             }
-            sendSlot(state.selectedNotes)
+            if (canSend) sendSlot(state.selectedNotes)
         }
         state.items.forEach { item ->
             FeedbackNoteCard(
@@ -56,6 +60,20 @@ internal fun FeedbackNotesSection(
                 onDelete = { onDelete(item.key) },
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNothingToSend() {
+    AppTheme {
+        FeedbackNotesSection(
+            state = FeedbackNotesUiState(FeedbackNotesMockData.items().filter { !it.selectable }),
+            loadImage = { _, _ -> null },
+            onSelectedChange = { _, _ -> },
+            onEdit = { _, _ -> },
+            onDelete = {},
+        )
     }
 }
 
