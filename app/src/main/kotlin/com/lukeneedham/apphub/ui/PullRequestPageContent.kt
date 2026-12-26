@@ -248,7 +248,7 @@ internal fun PullRequestPageContent(
                         // The first demo is in the player from the start, loaded but not playing: nothing plays until the tester presses play or picks one
                         selectedIndex = selectedDemo ?: 0,
                         onSelect = { selectedDemo = it },
-                        onOpenTest = onOpenDemoTest,
+                        onOpenTest = { onOpenDemoTest(it.test) },
                         // One player for the page: the demo picked in the list is the one in it
                         player = { clip, modifier ->
                             demoVideo(clip, selectedDemo != null, { startMillis -> onOpenDemo(selectedDemo ?: 0, startMillis) }, modifier)
