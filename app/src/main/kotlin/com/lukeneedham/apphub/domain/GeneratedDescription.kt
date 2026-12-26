@@ -153,9 +153,9 @@ object GeneratedDescription {
         fun text(vararg keys: String): String? =
             keys.firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
         val url = text("url")?.takeIf(DemoUrls::isPlayable) ?: text("path", "file")?.let { DemoUrls.of(repo, it) } ?: return null
-        val seconds = listOf("durationSeconds", "duration", "seconds").firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.doubleOrNull }
+        val seconds = listOf("durationSec", "durationSeconds", "duration", "seconds").firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.doubleOrNull }
         val test = text("test") ?: ""
-        val title = text("title", "name") ?: test.ifEmpty { return null }
+        val title = text("demo", "title", "name") ?: test.ifEmpty { return null }
         return PullRequestDemo(test, title, url, seconds?.takeIf { it > 0 }?.let { Math.round(it).toInt() })
     }
 

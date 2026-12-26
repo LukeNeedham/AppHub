@@ -192,6 +192,24 @@ class GeneratedDescriptionTest {
     }
 
     @Test
+    fun theFormatOfCiWorkflowsIsRead() {
+        val data = """{"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlagToFavourites","demo":"Favourite a flag","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4","durationSec":12.4}]}"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(
+            listOf(
+                PullRequestDemo(
+                    "FavouritesFlowTest.addFlagToFavourites",
+                    "Favourite a flag",
+                    "https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4",
+                    12,
+                ),
+            ),
+            demos.clips,
+        )
+        assertTrue(!demos.recording)
+    }
+
+    @Test
     fun anObjectWithAStatusSaysWhetherCiStillRecords() {
         val data = """{"status":"recording","clips":[{"test":"A.b","title":"One","path":"demos/1/A.b/one.mp4"}]}"""
         val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
