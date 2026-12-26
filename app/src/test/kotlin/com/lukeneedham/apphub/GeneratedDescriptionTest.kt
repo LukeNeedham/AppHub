@@ -193,7 +193,7 @@ class GeneratedDescriptionTest {
 
     @Test
     fun theFormatOfCiWorkflowsIsRead() {
-        val data = """{"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlagToFavourites","demo":"Favourite a flag","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4","durationSec":12.4}]}"""
+        val data = """{"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlagToFavourites","demo":"Favourite a flag","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4","timeline":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.json","durationSec":12.4}]}"""
         val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
         assertEquals(
             listOf(
@@ -202,11 +202,20 @@ class GeneratedDescriptionTest {
                     "Favourite a flag",
                     "https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4",
                     12,
+                    "https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.json",
                 ),
             ),
             demos.clips,
         )
         assertTrue(!demos.recording)
+    }
+
+    @Test
+    fun aTimelineOnTheBranchIsGivenByItsPathAndAClipWithoutOneHasNone() {
+        val data = """[{"test":"A.b","title":"One","path":"demos/1/A.b/one.mp4","timeline":"demos/1/A.b/one.json"},{"test":"A.c","title":"Two","path":"demos/1/A.c/two.mp4"}]"""
+        val clips = GeneratedDescription.demos(withDemos(data), demoRepo).clips
+        assertEquals("https://raw.githubusercontent.com/$demoRepo/demos/demos/1/A.b/one.json", clips[0].timelineUrl)
+        assertNull(clips[1].timelineUrl)
     }
 
     @Test

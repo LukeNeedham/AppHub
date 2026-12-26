@@ -156,7 +156,8 @@ object GeneratedDescription {
         val seconds = listOf("durationSec", "durationSeconds", "duration", "seconds").firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.doubleOrNull }
         val test = text("test") ?: ""
         val title = text("demo", "title", "name") ?: test.ifEmpty { return null }
-        return PullRequestDemo(test, title, url, seconds?.takeIf { it > 0 }?.let { Math.round(it).toInt() })
+        val timeline = text("timeline")?.let { if (DemoUrls.isPlayable(it)) it else DemoUrls.of(repo, it) }
+        return PullRequestDemo(test, title, url, seconds?.takeIf { it > 0 }?.let { Math.round(it).toInt() }, timeline)
     }
 
     private inline fun <reified T> decode(text: String?): T? =

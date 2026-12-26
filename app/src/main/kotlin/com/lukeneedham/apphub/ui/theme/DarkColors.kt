@@ -22,4 +22,14 @@ internal val DarkColors = AppThemeValues.Colors(
         failed = Color(0xFFFF8A9B),
         idle = Color(0xFFB3A89C),
     ),
+    demo = AppThemeValues.Colors.Demo(
+        highlight = Color(0xFFFFC233),
+        caption = AppThemeValues.Colors.Demo.Caption(
+            text = Color(0xFFE6E0D9),
+            number = Color(0xFFB3A89C),
+            currentText = Color.White,
+            currentBackground = Color(0xFFFFC233).copy(alpha = 0.16f),
+            currentBorder = Color(0xFFFFC233).copy(alpha = 0.6f),
+        ),
+    ),
 )

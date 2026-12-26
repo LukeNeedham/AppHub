@@ -14,13 +14,14 @@ fun DemoPlayerPage(repo: String, number: Int, index: Int, startMillis: Long, onB
     DemoPlayerPageContent(
         state = state,
         video = { clip, modifier ->
-            val video = rememberDemoVideo(clip.url, startMillis, autoplay = true)
+            val video = rememberDemoVideo(clip.url, clip.timelineUrl, startMillis, autoplay = true)
             DemoVideoContent(
                 state = video.state,
+                timeline = video.timeline,
                 surface = { DemoSurface(video.playback.player) },
                 onPlayPause = { if (video.state.isPlaying) video.playback.pause() else video.playback.play() },
                 onSeek = video.playback::seekTo,
-                onRetry = video.playback::retry,
+                onRetry = video.retry,
                 onFullScreen = null,
                 modifier = modifier,
                 fillAvailableHeight = true,

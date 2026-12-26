@@ -22,6 +22,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
+import com.lukeneedham.apphub.domain.DemoBounds
+import com.lukeneedham.apphub.domain.DemoStep
+import com.lukeneedham.apphub.domain.DemoStepKind
+import com.lukeneedham.apphub.domain.DemoTimeline
 import com.lukeneedham.apphub.domain.PullRequestDemo
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
@@ -63,9 +67,18 @@ internal fun DemoPlayerPageContent(
     }
 }
 
+private val timeline = DemoTimeline(
+    test = "FavouritesTest.addFlag", title = "Add a flag to the favourites", videoWidth = 720, videoHeight = 1560, durationMillis = 21_000,
+    steps = listOf(
+        DemoStep(1_000, 7_000, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f)),
+        DemoStep(7_000, 21_000, DemoStepKind.Assert, "See: Favourite button"),
+    ),
+)
+
 private val frame: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifier ->
     DemoVideoContent(
         com.lukeneedham.apphub.domain.DemoPlaybackState(com.lukeneedham.apphub.domain.DemoPlaybackState.Status.Ready, true, 5_000, 21_000),
+        timeline = timeline,
         surface = { Box(Modifier.fillMaxSize().background(Color(0xFF2B3A4A))) },
         onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
         modifier = modifier,
