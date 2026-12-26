@@ -72,7 +72,7 @@
 - **Home is the only page of the apps**: the row of app icons on top and a horizontal pager below with one page per app (`AppPage`, no route and no view model of its own:
   `HomeViewModel` loads every app at once, so a refresh on any page refreshes all of them). Swiping the pager and the row both change the selected app; a link to an app opens `Route.Home(repo)`.
 - AppHub lists the open PRs of the owner's public repos with their APK and web deploy links (one `GET /repos/{repo}/pulls` per repo, revalidated by ETag: the search API lags behind a push), and downloads
-  and installs the APKs. Home polls every 5 s while a build or a website preview is on its way, every 30 s otherwise. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
+  and installs the APKs. Home polls every 5 s while a build or a website preview is on its way, every 10 s otherwise, and shows the pull requests as soon as they are listed; a poll asks for the main builds only on every third load. `domain/` is pure Kotlin (unit-tested); `data/` holds GitHub, download and install.
 - **AppHub reads the generated PR description, never the text a person reads** (`GeneratedDescription`): every part is a block between
   `<!-- name -->` and `<!-- /name -->` (`apphub-link`, `description`, `session`, `problem`, `build`, `previews-diff`, `screenshots`,
   `web-preview-link`, `testing`), and the build, the changed previews, a website's preview and the testing steps are a hidden `<!-- build-data: JSON -->`,

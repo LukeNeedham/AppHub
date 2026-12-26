@@ -23,6 +23,7 @@ import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.HomeViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -110,6 +111,16 @@ class HomeViewModelTest {
     private class FakeMainBuilds(var statuses: List<MainApk?> = listOf(null)) : MainBuildSource {
         var calls = 0
         override suspend fun status(repo: String) = statuses[minOf(calls++, statuses.size - 1)]
+    }
+
+    /** Answers at once until [hold] is set, then only once [release] is completed. */
+    private class HeldMainBuilds : MainBuildSource {
+        var hold = false
+        val release = CompletableDeferred<Unit>()
+        override suspend fun status(repo: String): MainApk? {
+            if (hold) release.await()
+            return null
+        }
     }
 
     private class FakeSource(var prs: List<PullRequest>, var repos: List<String> = emptyList()) : PullRequestSource {
@@ -233,6 +244,44 @@ class HomeViewModelTest {
         source.prs = listOf(pr(1), pr(2))
         advanceTimeBy(2_000)
         assertEquals(listOf(1), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+    }
+
+    @Test
+    fun aPollAsksForTheMainBuildsOnlyOnEveryThirdLoad() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds(listOf(apk("abc1234")))
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        advanceUntilIdle()
+        assertEquals(1, mainBuilds.calls)
+        backgroundScope.launch(dispatcher) { viewModel.watch(intervalMs = 1_000) }
+
+        // The polls at 1 s and 2 s leave the main builds alone
+        advanceTimeBy(2_500)
+        assertEquals(1, mainBuilds.calls)
+
+        // The third one, at 3 s, asks for them again
+        advanceTimeBy(1_000)
+        assertEquals(2, mainBuilds.calls)
+    }
+
+    @Test
+    fun aRefreshShowsTheChangedPullRequestsBeforeTheMainBuildsHaveLoaded() = runTest(dispatcher) {
+        val source = FakeSource(listOf(pr(1)))
+        val mainBuilds = HeldMainBuilds()
+        val viewModel = viewModel(source, FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        advanceUntilIdle()
+
+        mainBuilds.hold = true
+        source.prs = listOf(pr(1), pr(2))
+        viewModel.refresh()
+        advanceUntilIdle()
+
+        // The main builds are still loading, and the new pull request is already shown
+        assertTrue(viewModel.uiState.value.isLoading)
+        assertEquals(listOf(1, 2), viewModel.uiState.value.repos.single().pullRequests.map { it.pr.number })
+
+        mainBuilds.release.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(false, viewModel.uiState.value.isLoading)
     }
 
     @Test
