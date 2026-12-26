@@ -62,4 +62,11 @@ class DemoPlaybackTest {
         assertEquals(0f, DemoPlaybackState(positionMillis = 2_500, durationMillis = 0).progress, 0.0001f)
         assertEquals(1f, DemoPlaybackState(positionMillis = 20_000, durationMillis = 10_000).progress, 0.0001f)
     }
+
+    @Test
+    fun aClipIsPortraitUntilThePlayerKnowsItsShape() {
+        assertEquals(9f / 16f, DemoPlaybackState().aspectRatio, 0.0001f)
+        assertEquals(0.75f, DemoPlaybackState(aspectRatio = 0.75f).retrying().aspectRatio, 0.0001f)
+        assertEquals(0.75f, DemoPlaybackState(aspectRatio = 0.75f).failed(DemoFailure.Other).aspectRatio, 0.0001f)
+    }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,8 +69,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private val demoPlayerHeight = 300.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -250,7 +247,7 @@ internal fun PullRequestPageContent(
                         media = { index, clip ->
                             // Only the clip that was tapped has a player: the others are posters, so the page downloads nothing it was not asked to
                             if (playingDemo == index) {
-                                demoVideo(clip, { startMillis -> onOpenDemo(index, startMillis) }, Modifier.height(demoPlayerHeight))
+                                demoVideo(clip, { startMillis -> onOpenDemo(index, startMillis) }, Modifier)
                             } else {
                                 DemoPoster(clip.title, onPlay = { playingDemo = index })
                             }

@@ -69,6 +69,7 @@ private val frame: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifi
         surface = { Box(Modifier.fillMaxSize().background(Color(0xFF2B3A4A))) },
         onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
         modifier = modifier,
+        fillAvailableHeight = true,
     )
 }
 

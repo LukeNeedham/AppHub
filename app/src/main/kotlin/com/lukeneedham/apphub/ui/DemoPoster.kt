@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lukeneedham.apphub.R
+import com.lukeneedham.apphub.domain.DemoPlaybackState
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /** What a clip shows before it is tapped: a dark frame with a play button. Nothing is downloaded until then, so a long list costs no data. */
@@ -28,7 +29,7 @@ internal fun DemoPoster(title: String, onPlay: () -> Unit, modifier: Modifier = 
     val colors = AppTheme.current.colors
     val playLabel = stringResource(R.string.demos_play, title)
     Box(
-        modifier.fillMaxWidth().height(posterHeight).background(Color.Black).clickable(onClickLabel = playLabel, role = Role.Button, onClick = onPlay),
+        modifier.fillMaxWidth().aspectRatio(DemoPlaybackState.defaultAspectRatio).background(Color.Black).clickable(onClickLabel = playLabel, role = Role.Button, onClick = onPlay),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -39,8 +40,6 @@ internal fun DemoPoster(title: String, onPlay: () -> Unit, modifier: Modifier = 
         }
     }
 }
-
-private val posterHeight = 220.dp
 
 @Preview
 @Composable

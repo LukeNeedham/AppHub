@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +26,7 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
  * A playing clip: the [surface] with the picture, a spinner while it buffers, the controls under it, or the error with *Retry* when it failed. Tapping the
- * picture plays or pauses. The size is the caller's: the picture fills what it is given.
+ * picture plays or pauses. The width is the caller's; the height follows the shape of the video, unless [fillAvailableHeight] (full screen) takes what is left.
  */
 @Composable
 internal fun DemoVideoContent(
@@ -35,17 +37,20 @@ internal fun DemoVideoContent(
     onRetry: () -> Unit,
     onFullScreen: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    fillAvailableHeight: Boolean = false,
 ) {
     val loading = stringResource(R.string.demos_loading)
     Column(modifier.fillMaxWidth().background(Color.Black)) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // The picture wraps the video: as wide as the player, as tall as the shape of the video says. A full screen player takes the height it is given instead
+        val shape = if (fillAvailableHeight) Modifier.weight(1f) else Modifier.aspectRatio(state.aspectRatio)
+        Box(shape.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.fillMaxSize().clickable(enabled = state.failure == null, onClick = onPlayPause)) { surface() }
             when {
                 state.failure != null -> DemoErrorView(state.failure, onRetry = onRetry, modifier = Modifier.background(Color.Black.copy(alpha = 0.7f)))
                 state.status == DemoPlaybackState.Status.Buffering -> CircularProgressIndicator(Modifier.size(32.dp).semantics { contentDescription = loading })
             }
         }
-        DemoControls(state, onPlayPause, onSeek, onFullScreen)
+        DemoControls(state, onPlayPause, onSeek, onFullScreen, compact = !fillAvailableHeight)
     }
 }
 
@@ -60,7 +65,7 @@ private fun Preview() {
         DemoVideoContent(
             DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 4_000, durationMillis = 12_000),
             surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
-            modifier = Modifier.size(width = 360.dp, height = 280.dp),
+            modifier = Modifier.width(180.dp),
         )
     }
 }
@@ -69,7 +74,7 @@ private fun Preview() {
 @Composable
 private fun PreviewBuffering() {
     AppTheme {
-        DemoVideoContent(DemoPlaybackState(), surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}, modifier = Modifier.size(width = 360.dp, height = 280.dp))
+        DemoVideoContent(DemoPlaybackState(), surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}, modifier = Modifier.width(180.dp))
     }
 }
 
@@ -80,7 +85,7 @@ private fun PreviewFailed() {
         DemoVideoContent(
             DemoPlaybackState().failed(DemoFailure.NotFound),
             surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
-            modifier = Modifier.size(width = 360.dp, height = 280.dp),
+            modifier = Modifier.width(180.dp),
         )
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -48,6 +49,8 @@ class ExoDemoPlayback(
 
     private val listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) = publish()
+
+        override fun onVideoSizeChanged(videoSize: VideoSize) = publish()
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             publish()
@@ -108,6 +111,10 @@ class ExoDemoPlayback(
         }
     }
 
+    /** The shape of the picture as it is shown (the pixel shape counted); null until the player knows the size. */
+    private fun aspectRatioOf(size: VideoSize): Float? =
+        if (size.width > 0 && size.height > 0) size.width * size.pixelWidthHeightRatio / size.height else null
+
     private fun publish() {
         if (_state.value.status == DemoPlaybackState.Status.Failed) return
         val duration = player.duration.takeIf { it > 0 } ?: 0L
@@ -120,6 +127,7 @@ class ExoDemoPlayback(
             isPlaying = player.isPlaying,
             positionMillis = player.currentPosition.coerceAtLeast(0),
             durationMillis = duration,
+            aspectRatio = aspectRatioOf(player.videoSize) ?: _state.value.aspectRatio,
         )
     }
 

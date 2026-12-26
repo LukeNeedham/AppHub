@@ -23,6 +23,7 @@ fun DemoPlayerPage(repo: String, number: Int, index: Int, startMillis: Long, onB
                 onRetry = video.playback::retry,
                 onFullScreen = null,
                 modifier = modifier,
+                fillAvailableHeight = true,
             )
         },
         onBack = onBack,

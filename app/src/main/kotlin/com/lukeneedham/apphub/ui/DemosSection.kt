@@ -2,9 +2,14 @@ package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -38,11 +43,24 @@ internal fun DemosSection(
                 color = AppTheme.current.colors.status.building,
             )
         }
-        demos.clips.forEachIndexed { index, clip ->
-            DemoClipCard(clip, media = { media(index, clip) })
+        // The demos are portrait: two to a row, each card as wide as it can be up to [maxCardWidth] and centered in its half of the row
+        demos.clips.withIndex().chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                row.forEach { (index, clip) ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                        DemoClipCard(clip, media = { media(index, clip) }, modifier = Modifier.widthIn(max = maxCardWidth))
+                    }
+                }
+                // A last clip alone keeps the width of one column
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }
+
+private const val columns = 2
+
+private val maxCardWidth = 220.dp
 
 private val clips = listOf(
     PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21),
@@ -82,7 +100,6 @@ private fun PreviewFailedToLoad() {
             DemoVideoContent(
                 com.lukeneedham.apphub.domain.DemoPlaybackState().failed(com.lukeneedham.apphub.domain.DemoFailure.NotFound),
                 surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
-                modifier = Modifier.height(220.dp),
             )
         })
     }
