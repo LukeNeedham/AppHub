@@ -154,6 +154,25 @@ class PullRequestViewModelTest {
     }
 
     @Test
+    fun theDemosOfThePullRequestAreOnThePage() = runTest(dispatcher) {
+        val clip = com.lukeneedham.apphub.domain.PullRequestDemo("A.b", "One", "https://x/1.mp4", 5)
+        val ready = pr(1).copy(demos = com.lukeneedham.apphub.domain.PullRequestDemos(listOf(clip)))
+        val recording = pr(2).copy(demos = com.lukeneedham.apphub.domain.PullRequestDemos(recording = true))
+        val source = FakeSource(listOf(ready, recording, pr(3)))
+
+        val withClip = viewModel(1, source)
+        val whileRecording = viewModel(2, source)
+        val without = viewModel(3, source)
+        advanceUntilIdle()
+
+        assertEquals(listOf(clip), withClip.uiState.value.demos.clips)
+        assertTrue(!withClip.uiState.value.demos.recording)
+        assertTrue(whileRecording.uiState.value.demos.recording)
+        assertTrue(whileRecording.uiState.value.demos.clips.isEmpty())
+        assertTrue(without.uiState.value.demos.isEmpty)
+    }
+
+    @Test
     fun theSavedPullRequestShowsWhileTheListLoads() = runTest(dispatcher) {
         val viewModel = viewModel(2, FakeSource(listOf(pr(2)), saved = listOf(pr(2))))
         assertEquals(2, viewModel.uiState.value.item?.pr?.number)

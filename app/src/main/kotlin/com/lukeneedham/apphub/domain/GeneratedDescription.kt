@@ -3,6 +3,12 @@ package com.lukeneedham.apphub.domain
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 
 /**
  * Reads the description of a pull request that CI generates (`scripts/pr_description.py`, `docs/pr-description.md` in
@@ -114,6 +120,43 @@ object GeneratedDescription {
             data.state == "not-ready" -> WebsitePreview.NotReady(data.vercel)
             else -> null
         }
+    }
+
+    /**
+     * The demo videos of the PR, from the hidden `demos-data` line of the `demos` block (`docs/ui-tests.md` in ci-workflows), for the PR of [repo]
+     * (`owner/name`, where the clips live on the branch `demos`). The data is either a list of clips or an object with the list under `clips` (or
+     * `demos`) and a `status`; a clip names its file by `url`, or by `path` on the branch. Read leniently: a clip that is not usable is dropped, and
+     * anything unexpected, or no block, is [PullRequestDemos.none].
+     */
+    fun demos(body: String?, repo: String): PullRequestDemos {
+        val root = dataOf(blockOf(body, "demos"), "demos-data")
+            ?.let { runCatching { json.parseToJsonElement(it) }.getOrNull() } ?: return PullRequestDemos.none
+        val list: JsonArray?
+        var recording = false
+        when (root) {
+            is JsonArray -> list = root
+            is JsonObject -> {
+                list = (root["clips"] ?: root["demos"]) as? JsonArray
+                recording = isRecording(root["status"] ?: root["state"]) || (root["recording"] as? JsonPrimitive)?.contentOrNull == "true"
+            }
+            else -> return PullRequestDemos.none
+        }
+        val clips = list.orEmpty().mapNotNull { clipOf(it, repo) }
+        return PullRequestDemos(clips, recording)
+    }
+
+    private fun isRecording(status: JsonElement?): Boolean =
+        (status as? JsonPrimitive)?.contentOrNull?.lowercase() in setOf("recording", "pending", "running", "in_progress", "in-progress", "building")
+
+    private fun clipOf(element: JsonElement, repo: String): PullRequestDemo? {
+        val clip = element as? JsonObject ?: return null
+        fun text(vararg keys: String): String? =
+            keys.firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
+        val url = text("url")?.takeIf(DemoUrls::isPlayable) ?: text("path", "file")?.let { DemoUrls.of(repo, it) } ?: return null
+        val seconds = listOf("durationSeconds", "duration", "seconds").firstNotNullOfOrNull { (clip[it] as? JsonPrimitive)?.doubleOrNull }
+        val test = text("test") ?: ""
+        val title = text("title", "name") ?: test.ifEmpty { return null }
+        return PullRequestDemo(test, title, url, seconds?.takeIf { it > 0 }?.let { Math.round(it).toInt() })
     }
 
     private inline fun <reified T> decode(text: String?): T? =

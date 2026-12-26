@@ -3,6 +3,7 @@ package com.lukeneedham.apphub
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.GeneratedDescription
 import com.lukeneedham.apphub.domain.PreviewChange
+import com.lukeneedham.apphub.domain.PullRequestDemo
 import com.lukeneedham.apphub.domain.PreviewChangeKind
 import com.lukeneedham.apphub.domain.WebsitePreview
 import org.junit.Assert.assertEquals
@@ -161,5 +162,61 @@ class GeneratedDescriptionTest {
         assertTrue(GeneratedDescription.testSteps(withTesting("not json")).isEmpty())
         assertTrue(GeneratedDescription.testSteps(withTesting("""{"a":1}""")).isEmpty())
         assertTrue(GeneratedDescription.testSteps(null).isEmpty())
+    }
+
+    private fun withDemos(data: String?) = """
+        <!-- apphub-link -->
+        📦 x
+        <!-- /apphub-link -->
+
+        <!-- demos -->
+        ## 🎬 Demos
+        ${data?.let { "<!-- demos-data: $it -->" } ?: ""}
+        <!-- /demos -->
+    """.trimIndent()
+
+    private val demoRepo = "LukeNeedham/FlagTutor"
+
+    @Test
+    fun theDemosAreTheHiddenListOfTheDemosBlock() {
+        val data = """[{"test":"FavouritesTest.addFlag","title":"Add a flag","path":"demos/12/FavouritesTest.addFlag/add-a-flag.mp4","duration":20.6,"captions":3},{"test":"B.c","title":"Other","url":"https://example.com/o.mp4","durationSeconds":9}]"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(
+            listOf(
+                PullRequestDemo("FavouritesTest.addFlag", "Add a flag", "https://raw.githubusercontent.com/$demoRepo/demos/demos/12/FavouritesTest.addFlag/add-a-flag.mp4", 21),
+                PullRequestDemo("B.c", "Other", "https://example.com/o.mp4", 9),
+            ),
+            demos.clips,
+        )
+        assertTrue(!demos.recording)
+    }
+
+    @Test
+    fun anObjectWithAStatusSaysWhetherCiStillRecords() {
+        val data = """{"status":"recording","clips":[{"test":"A.b","title":"One","path":"demos/1/A.b/one.mp4"}]}"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertTrue(demos.recording)
+        assertEquals(1, demos.clips.size)
+        assertNull(demos.clips[0].durationSeconds)
+        assertTrue(GeneratedDescription.demos(withDemos("""{"status":"recording"}"""), demoRepo).recording)
+        assertTrue(!GeneratedDescription.demos(withDemos("""{"status":"ready","clips":[]}"""), demoRepo).recording)
+    }
+
+    @Test
+    fun aClipWithoutAFileOrANameIsLeftOutAndTheTitleFallsBackToTheTest() {
+        val data = """[{"title":"No file"},{"test":"A.b","path":"demos/1/A.b/x.mp4"},{"path":"demos/1/y.mp4"},"text",7,null,{"title":"Bad url","url":"javascript:1"}]"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(listOf("A.b"), demos.clips.map { it.title })
+    }
+
+    @Test
+    fun aDescriptionWithoutDemosOrWithBadDataHasNone() {
+        assertTrue(GeneratedDescription.demos(description(), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos(null), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("not json"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("[]"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("42"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("""{"clips":"x"}"""), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(null, demoRepo).isEmpty)
     }
 }

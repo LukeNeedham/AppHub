@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,12 +63,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.DownloadState
+import com.lukeneedham.apphub.domain.PullRequestDemo
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lukeneedham.apphub.ui.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+private val demoPlayerHeight = 300.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,8 +91,11 @@ internal fun PullRequestPageContent(
     onEditNote: (key: String, text: String) -> Unit = { _, _ -> },
     onDeleteNote: (key: String) -> Unit = {},
     onBack: () -> Unit,
+    onOpenDemo: (index: Int, startMillis: Long) -> Unit = { _, _ -> },
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
+    demoVideo: @Composable (clip: PullRequestDemo, onFullScreen: (startMillis: Long) -> Unit, modifier: Modifier) -> Unit = { _, _, _ -> },
 ) {
+    var playingDemo by rememberSaveable { mutableStateOf<Int?>(null) }
     val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     var confirmingMerge by remember { mutableStateOf(false) }
@@ -234,6 +241,21 @@ internal fun PullRequestPageContent(
                 if (state.testSteps.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.current.colors.border)
                     TestStepsSection(state.testSteps, onTestStepChecked)
+                }
+
+                if (!state.demos.isEmpty) {
+                    HorizontalDivider(color = AppTheme.current.colors.border)
+                    DemosSection(
+                        demos = state.demos,
+                        media = { index, clip ->
+                            // Only the clip that was tapped has a player: the others are posters, so the page downloads nothing it was not asked to
+                            if (playingDemo == index) {
+                                demoVideo(clip, { startMillis -> onOpenDemo(index, startMillis) }, Modifier.height(demoPlayerHeight))
+                            } else {
+                                DemoPoster(clip.title, onPlay = { playingDemo = index })
+                            }
+                        },
+                    )
                 }
 
                 if (state.feedbackNotes.items.isNotEmpty()) {

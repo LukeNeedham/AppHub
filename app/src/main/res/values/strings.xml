@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demos_title">Demo videos</string>
+    <string name="demos_recording">Recording demos. They appear here when CI has finished.</string>
+    <string name="demos_clip_meta">%1$s · %2$s</string>
+    <string name="demos_play">Play %1$s</string>
+    <string name="demos_pause">Pause</string>
+    <string name="demos_resume">Play</string>
+    <string name="demos_fullscreen">Full screen</string>
+    <string name="demos_back">Back</string>
+    <string name="demos_retry">Retry</string>
+    <string name="demos_loading">Loading the video</string>
+    <string name="demos_seek">Position in the video</string>
+    <string name="demos_not_found">This video is gone. CI removes the demos when the pull request closes.</string>
+    <string name="demos_failed">The video could not be played.</string>
+    <string name="demos_player_missing">This demo is not on the pull request any more.</string>
+</resources>

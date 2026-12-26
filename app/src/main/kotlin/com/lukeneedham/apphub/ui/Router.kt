@@ -48,7 +48,20 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
                 onOpenSettings = { navigateTo(Route.Settings) },
             )
 
-            is Route.PullRequest -> PullRequestPage(repo = route.repo, number = route.number, onBack = ::onBack, sendSlot = { selected -> SendFeedbackButton(selected) })
+            is Route.DemoPlayer -> DemoPlayerPage(
+                repo = route.repo,
+                number = route.number,
+                index = route.index,
+                startMillis = route.startMillis,
+                onBack = ::onBack,
+            )
+
+            is Route.PullRequest -> PullRequestPage(
+                repo = route.repo,
+                number = route.number,
+                onBack = ::onBack,
+                onOpenDemo = { index, startMillis -> navigateTo(Route.DemoPlayer(route.repo, route.number, index, startMillis)) },
+                sendSlot = { selected -> SendFeedbackButton(selected) })
 
             Route.Settings -> SettingsPage(
                 onBack = ::onBack,
