@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -110,5 +112,5 @@ private fun PreviewLongCaption() {
 @Preview
 @Composable
 private fun PreviewNoSteps() {
-    AppTheme { DemoCaptions(emptyList(), currentIndex = null, onSeek = {}) }
+    AppTheme { Box(Modifier.background(Color.Black).size(120.dp, 24.dp)) { DemoCaptions(emptyList(), currentIndex = null, onSeek = {}) } }
 }
