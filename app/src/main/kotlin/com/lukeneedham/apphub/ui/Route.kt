@@ -21,6 +21,13 @@ sealed interface Route : NavKey {
     @Serializable
     data class PullRequest(val repo: String, val number: Int, val openedAt: Long = 0) : Route
 
+    /**
+     * One demo clip of a pull request full screen: [index] is its place in the demos of PR [number] of [repo], and [startMillis] where the inline
+     * player was, so the clip goes on from there.
+     */
+    @Serializable
+    data class DemoPlayer(val repo: String, val number: Int, val index: Int, val startMillis: Long = 0) : Route
+
     /** The wishlist of one app, by its repo `owner/name`: the Markdown files of its `wishlist/` directory. */
     @Serializable
     data class Wishlist(val repo: String) : Route

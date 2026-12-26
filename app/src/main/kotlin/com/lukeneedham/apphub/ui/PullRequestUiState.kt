@@ -6,6 +6,7 @@ import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
 import com.lukeneedham.apphub.domain.PullRequest
+import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.RateLimitException
 import com.lukeneedham.apphub.domain.TestStepItem
@@ -37,6 +38,8 @@ data class PullRequestUiState(
     val closed: Boolean = false,
     /** The testing steps of the PR, each with whether the tester ticked it. */
     val testSteps: List<TestStepItem> = emptyList(),
+    /** The demo videos CI recorded for this PR; none for a PR without. */
+    val demos: PullRequestDemos = PullRequestDemos.none,
     /** The feedback notes of this PR, with which are ticked for the next round. */
     val feedbackNotes: FeedbackNotesUiState = FeedbackNotesUiState(),
 )

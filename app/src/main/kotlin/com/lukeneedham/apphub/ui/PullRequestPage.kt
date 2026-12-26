@@ -44,6 +44,7 @@ fun PullRequestPage(
     repo: String,
     number: Int,
     onBack: () -> Unit,
+    onOpenDemo: (index: Int, startMillis: Long) -> Unit,
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
 ) {
     val viewModel = koinViewModel<PullRequestViewModel>(parameters = { parametersOf(repo, number) })
@@ -65,6 +66,22 @@ fun PullRequestPage(
         onEditNote = viewModel::editNote,
         onDeleteNote = viewModel::deleteNote,
         onBack = onBack,
+        onOpenDemo = onOpenDemo,
         sendSlot = sendSlot,
+        demoVideo = { clip, autoplay, onFullScreen, modifier ->
+            val video = rememberDemoVideo(clip.url, startMillis = 0, autoplay = autoplay)
+            DemoVideoContent(
+                state = video.state,
+                surface = { DemoSurface(video.playback.player) },
+                onPlayPause = { if (video.state.isPlaying) video.playback.pause() else video.playback.play() },
+                onSeek = video.playback::seekTo,
+                onRetry = video.playback::retry,
+                onFullScreen = {
+                    video.playback.pause()
+                    onFullScreen(video.state.positionMillis)
+                },
+                modifier = modifier,
+            )
+        },
     )
 }

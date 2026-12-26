@@ -62,6 +62,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.DownloadState
+import com.lukeneedham.apphub.domain.PullRequestDemo
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -87,8 +88,11 @@ internal fun PullRequestPageContent(
     onEditNote: (key: String, text: String) -> Unit = { _, _ -> },
     onDeleteNote: (key: String) -> Unit = {},
     onBack: () -> Unit,
+    onOpenDemo: (index: Int, startMillis: Long) -> Unit = { _, _ -> },
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
+    demoVideo: @Composable (clip: PullRequestDemo, autoplay: Boolean, onFullScreen: (startMillis: Long) -> Unit, modifier: Modifier) -> Unit = { _, _, _, _ -> },
 ) {
+    var selectedDemo by rememberSaveable { mutableStateOf<Int?>(null) }
     val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     var confirmingMerge by remember { mutableStateOf(false) }
@@ -234,6 +238,20 @@ internal fun PullRequestPageContent(
                 if (state.testSteps.isNotEmpty()) {
                     HorizontalDivider(color = AppTheme.current.colors.border)
                     TestStepsSection(state.testSteps, onTestStepChecked)
+                }
+
+                if (!state.demos.isEmpty) {
+                    HorizontalDivider(color = AppTheme.current.colors.border)
+                    DemosSection(
+                        demos = state.demos,
+                        // The first demo is in the player from the start, loaded but not playing: nothing plays until the tester presses play or picks one
+                        selectedIndex = selectedDemo ?: 0,
+                        onSelect = { selectedDemo = it },
+                        // One player for the page: the demo picked in the list is the one in it
+                        player = { clip, modifier ->
+                            demoVideo(clip, selectedDemo != null, { startMillis -> onOpenDemo(selectedDemo ?: 0, startMillis) }, modifier)
+                        },
+                    )
                 }
 
                 if (state.feedbackNotes.items.isNotEmpty()) {

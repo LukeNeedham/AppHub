@@ -13,6 +13,7 @@ import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.FeedbackNote
 import com.lukeneedham.apphub.domain.NotesRepository
 import com.lukeneedham.apphub.domain.PullRequest
+import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.PullRequestState
 import com.lukeneedham.apphub.domain.RateLimitException
@@ -209,6 +210,7 @@ class PullRequestViewModel(
             closed = pr?.state == PullRequestState.Closed,
             ci = ci,
             feedbackNotes = notes.state.value,
+            demos = pr?.demos ?: PullRequestDemos.none,
             testSteps = pr?.let { testStepItems(it.testSteps, progress.doneSteps(repo, number)) }.orEmpty(),
         )
     }
