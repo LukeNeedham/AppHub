@@ -210,6 +210,34 @@ class GeneratedDescriptionTest {
     }
 
     @Test
+    fun theDemosBlockAsCiWorkflowsRendersItIsRead() {
+        val body = """
+            <!-- apphub-link -->
+            📦 x
+            <!-- /apphub-link -->
+
+            <!-- demos -->
+            ### 🎬 Demos
+
+            Recordings of the code of the PR at [`abc1234`](https://github.com/o/app/commit/abc1234abc1234abc1234abc1234abc1234abc12).
+            ⚠️ The head of the PR is now [`def5678`](https://github.com/o/app/commit/def5678): the videos may be out of date.
+
+            - 🎬 [FavouritesFlowTest.addFlag: Favourite a flag](https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4) (12 s)
+
+            <!-- demos-data: {"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlag","demo":"Favourite a flag \u003e now","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4","durationSec":12.4}]} -->
+            <!-- /demos -->
+
+            <!-- screenshots -->
+            <img src="https://x/shot.png" alt="01-Home.png">
+            <!-- /screenshots -->
+        """.trimIndent()
+        val clip = GeneratedDescription.demos(body, demoRepo).clips.single()
+        assertEquals("Favourite a flag > now", clip.title)
+        assertEquals(12, clip.durationSeconds)
+        assertEquals("https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4", clip.url)
+    }
+
+    @Test
     fun anObjectWithAStatusSaysWhetherCiStillRecords() {
         val data = """{"status":"recording","clips":[{"test":"A.b","title":"One","path":"demos/1/A.b/one.mp4"}]}"""
         val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
