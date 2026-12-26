@@ -17,6 +17,7 @@ Use it to install a PR's build in a tap, open its web preview, jump to the PR or
 whether the build you have installed is the latest, and install the latest `main` build of any repo.
 It installs the way an app store does, through Android's package installer sessions, so the apps it installs are not treated as restricted sideloads (which would grey out their accessibility switch on Android 13 and newer).
 A PR's testing steps (written by CI from the PR's `pr.json`) are a checklist on its page: tick each step as you try it, and a tick is kept until the step's text changes.
+When CI recorded demo videos of a PR's UI tests (the `demos` branch of the app's repo), the PR page lists them: tap a clip to play it in place, seek, or open it full screen.
 Every PR also has a link of its own, `https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>` that opens it
 in the app.
 Every app has one too, `https://www.lukeneedham.com/applink/apphub/app/<id>`, with the stable `id` of its entry in ci-workflows' `apps.json`.

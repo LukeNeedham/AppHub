@@ -5,7 +5,9 @@ import com.lukeneedham.apphub.data.AndroidNotesStore
 import com.lukeneedham.apphub.data.AppIconPreloader
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
+import com.lukeneedham.apphub.data.ExoDemoPlayerFactory
 import com.lukeneedham.apphub.data.GithubApi
+import com.lukeneedham.apphub.data.GithubDemoTests
 import com.lukeneedham.apphub.data.GitFeedbackCommitter
 import com.lukeneedham.apphub.data.KtorFeedbackItemApi
 import com.lukeneedham.apphub.data.KtorGitDataApi
@@ -35,6 +37,7 @@ import com.lukeneedham.apphub.domain.ApkDownloader
 import com.lukeneedham.apphub.domain.ApkInstaller
 import com.lukeneedham.apphub.domain.DownloadNotifier
 import com.lukeneedham.apphub.domain.CiStatusSource
+import com.lukeneedham.apphub.domain.DemoTestSource
 import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.FeedbackCommitSource
 import com.lukeneedham.apphub.domain.FeedbackItemChecker
@@ -61,6 +64,7 @@ import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.domain.WishlistCache
 import com.lukeneedham.apphub.domain.WishlistSource
 import com.lukeneedham.apphub.ui.ApkDownloads
+import com.lukeneedham.apphub.ui.DemoPlayerViewModel
 import com.lukeneedham.apphub.ui.FeedbackNotesViewModel
 import com.lukeneedham.apphub.ui.HomeViewModel
 import com.lukeneedham.apphub.ui.NewAppViewModel
@@ -109,6 +113,8 @@ object KoinModules {
         single<FeedbackItemSource> { KtorFeedbackItemApi(get(), get()) }
         single { FeedbackSender(get(), get(), Clock.systemUTC()) }
         single { FeedbackItemChecker(get(), get()) }
+        single<DemoTestSource> { GithubDemoTests(get()) }
+        single { ExoDemoPlayerFactory(androidContext(), get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
@@ -121,8 +127,9 @@ object KoinModules {
         single { ApkDownloads(get(), get(), get(), get(named(KoinQualifier.APPLICATION_SCOPE)), get()) }
         single { NewAppCreations(get(), get(named(KoinQualifier.APPLICATION_SCOPE))) }
         viewModelOf(::HomeViewModel)
-        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { (repo: String, number: Int) -> PullRequestViewModel(repo, number, get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { SettingsViewModel(get(), get(), get(named(KoinQualifier.REPO_CREATION_TOKEN)), get(), get()) }
+        viewModel { (repo: String, number: Int, index: Int) -> DemoPlayerViewModel(repo, number, index, get()) }
         viewModel { (repo: String) -> WishlistViewModel(repo, get(), get()) }
         viewModel { AllWishlistsViewModel(get(), get(), get()) }
         viewModel { (repo: String) -> RemoveAppViewModel(repo, get(), get()) }

@@ -3,6 +3,7 @@ package com.lukeneedham.apphub
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.GeneratedDescription
 import com.lukeneedham.apphub.domain.PreviewChange
+import com.lukeneedham.apphub.domain.PullRequestDemo
 import com.lukeneedham.apphub.domain.PreviewChangeKind
 import com.lukeneedham.apphub.domain.WebsitePreview
 import org.junit.Assert.assertEquals
@@ -161,5 +162,107 @@ class GeneratedDescriptionTest {
         assertTrue(GeneratedDescription.testSteps(withTesting("not json")).isEmpty())
         assertTrue(GeneratedDescription.testSteps(withTesting("""{"a":1}""")).isEmpty())
         assertTrue(GeneratedDescription.testSteps(null).isEmpty())
+    }
+
+    private fun withDemos(data: String?) = """
+        <!-- apphub-link -->
+        📦 x
+        <!-- /apphub-link -->
+
+        <!-- demos -->
+        ## 🎬 Demos
+        ${data?.let { "<!-- demos-data: $it -->" } ?: ""}
+        <!-- /demos -->
+    """.trimIndent()
+
+    private val demoRepo = "LukeNeedham/FlagTutor"
+
+    @Test
+    fun theDemosAreTheHiddenListOfTheDemosBlock() {
+        val data = """[{"test":"FavouritesTest.addFlag","title":"Add a flag","path":"demos/12/FavouritesTest.addFlag/add-a-flag.mp4","duration":20.6,"captions":3},{"test":"B.c","title":"Other","url":"https://example.com/o.mp4","durationSeconds":9}]"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(
+            listOf(
+                PullRequestDemo("FavouritesTest.addFlag", "Add a flag", "https://raw.githubusercontent.com/$demoRepo/demos/demos/12/FavouritesTest.addFlag/add-a-flag.mp4", 21),
+                PullRequestDemo("B.c", "Other", "https://example.com/o.mp4", 9),
+            ),
+            demos.clips,
+        )
+        assertTrue(!demos.recording)
+    }
+
+    @Test
+    fun theFormatOfCiWorkflowsIsRead() {
+        val data = """{"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlagToFavourites","demo":"Favourite a flag","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4","durationSec":12.4}]}"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(
+            listOf(
+                PullRequestDemo(
+                    "FavouritesFlowTest.addFlagToFavourites",
+                    "Favourite a flag",
+                    "https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlagToFavourites/favourite-a-flag.mp4",
+                    12,
+                ),
+            ),
+            demos.clips,
+        )
+        assertTrue(!demos.recording)
+    }
+
+    @Test
+    fun theDemosBlockAsCiWorkflowsRendersItIsRead() {
+        val body = """
+            <!-- apphub-link -->
+            📦 x
+            <!-- /apphub-link -->
+
+            <!-- demos -->
+            ### 🎬 Demos
+
+            Recordings of the code of the PR at [`abc1234`](https://github.com/o/app/commit/abc1234abc1234abc1234abc1234abc1234abc12).
+            ⚠️ The head of the PR is now [`def5678`](https://github.com/o/app/commit/def5678): the videos may be out of date.
+
+            - 🎬 [FavouritesFlowTest.addFlag: Favourite a flag](https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4) (12 s)
+
+            <!-- demos-data: {"version":1,"pr":42,"commit":"abc1234abc1234abc1234abc1234abc1234abc12","clips":[{"test":"FavouritesFlowTest.addFlag","demo":"Favourite a flag \u003e now","url":"https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4","durationSec":12.4}]} -->
+            <!-- /demos -->
+
+            <!-- screenshots -->
+            <img src="https://x/shot.png" alt="01-Home.png">
+            <!-- /screenshots -->
+        """.trimIndent()
+        val clip = GeneratedDescription.demos(body, demoRepo).clips.single()
+        assertEquals("Favourite a flag > now", clip.title)
+        assertEquals(12, clip.durationSeconds)
+        assertEquals("https://github.com/o/app/raw/demos/demos/42/FavouritesFlowTest.addFlag/favourite-a-flag.mp4", clip.url)
+    }
+
+    @Test
+    fun anObjectWithAStatusSaysWhetherCiStillRecords() {
+        val data = """{"status":"recording","clips":[{"test":"A.b","title":"One","path":"demos/1/A.b/one.mp4"}]}"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertTrue(demos.recording)
+        assertEquals(1, demos.clips.size)
+        assertNull(demos.clips[0].durationSeconds)
+        assertTrue(GeneratedDescription.demos(withDemos("""{"status":"recording"}"""), demoRepo).recording)
+        assertTrue(!GeneratedDescription.demos(withDemos("""{"status":"ready","clips":[]}"""), demoRepo).recording)
+    }
+
+    @Test
+    fun aClipWithoutAFileOrANameIsLeftOutAndTheTitleFallsBackToTheTest() {
+        val data = """[{"title":"No file"},{"test":"A.b","path":"demos/1/A.b/x.mp4"},{"path":"demos/1/y.mp4"},"text",7,null,{"title":"Bad url","url":"javascript:1"}]"""
+        val demos = GeneratedDescription.demos(withDemos(data), demoRepo)
+        assertEquals(listOf("A.b"), demos.clips.map { it.title })
+    }
+
+    @Test
+    fun aDescriptionWithoutDemosOrWithBadDataHasNone() {
+        assertTrue(GeneratedDescription.demos(description(), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos(null), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("not json"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("[]"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("42"), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(withDemos("""{"clips":"x"}"""), demoRepo).isEmpty)
+        assertTrue(GeneratedDescription.demos(null, demoRepo).isEmpty)
     }
 }

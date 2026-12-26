@@ -53,7 +53,7 @@ class PullRequestViewModelTest {
 
     private val repo = "LukeNeedham/FlagTutor"
 
-    private fun pr(number: Int, testSteps: List<String> = emptyList()) = PullRequest(
+    private fun pr(number: Int, testSteps: List<String> = emptyList(), branch: String? = null) = PullRequest(
         repo = repo,
         number = number,
         title = "PR $number",
@@ -64,6 +64,7 @@ class PullRequestViewModelTest {
         webUrl = null,
         description = "About PR $number",
         testSteps = testSteps,
+        branch = branch,
     )
 
     private class FakeSource(
@@ -126,6 +127,10 @@ class PullRequestViewModelTest {
         override fun confirmPending() = Unit
     }
 
+    private class FakeDemoTests : com.lukeneedham.apphub.domain.DemoTestSource {
+        override suspend fun urlOf(repo: String, branch: String, test: String) = "https://github.com/$repo/blob/$branch/$test"
+    }
+
     private fun viewModel(
         number: Int,
         source: PullRequestSource,
@@ -138,7 +143,7 @@ class PullRequestViewModelTest {
     ): PullRequestViewModel {
         val tracker = FakeTracker()
         val downloads = ApkDownloads(downloader, installer, tracker, CoroutineScope(dispatcher))
-        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, com.lukeneedham.apphub.data.FakeNotesRepository(), feedbackItems)
+        return PullRequestViewModel(repo, number, source, downloads, tracker, merger, ci, progress, com.lukeneedham.apphub.data.FakeNotesRepository(), feedbackItems, FakeDemoTests())
     }
 
     @Test
@@ -151,6 +156,35 @@ class PullRequestViewModelTest {
         assertEquals("About PR 2", state.item?.pr?.description)
         assertTrue(!state.isLoading)
         assertTrue(!state.notFound)
+    }
+
+    @Test
+    fun theDemosOfThePullRequestAreOnThePage() = runTest(dispatcher) {
+        val clip = com.lukeneedham.apphub.domain.PullRequestDemo("A.b", "One", "https://x/1.mp4", 5)
+        val ready = pr(1).copy(demos = com.lukeneedham.apphub.domain.PullRequestDemos(listOf(clip)))
+        val recording = pr(2).copy(demos = com.lukeneedham.apphub.domain.PullRequestDemos(recording = true))
+        val source = FakeSource(listOf(ready, recording, pr(3)))
+
+        val withClip = viewModel(1, source)
+        val whileRecording = viewModel(2, source)
+        val without = viewModel(3, source)
+        advanceUntilIdle()
+
+        assertEquals(listOf(clip), withClip.uiState.value.demos.clips)
+        assertTrue(!withClip.uiState.value.demos.recording)
+        assertTrue(whileRecording.uiState.value.demos.recording)
+        assertTrue(whileRecording.uiState.value.demos.clips.isEmpty())
+        assertTrue(without.uiState.value.demos.isEmpty)
+    }
+
+    @Test
+    fun theTestOfADemoIsLookedUpOnTheBranchOfThePr() = runTest(dispatcher) {
+        val withBranch = viewModel(1, FakeSource(listOf(pr(1, branch = "claude/demo"))))
+        val withoutBranch = viewModel(2, FakeSource(listOf(pr(2))))
+        advanceUntilIdle()
+
+        assertEquals("https://github.com/$repo/blob/claude/demo/A.b", withBranch.demoTestUrl("A.b"))
+        assertEquals("https://github.com/$repo/pull/2", withoutBranch.demoTestUrl("A.b"))
     }
 
     @Test

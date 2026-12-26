@@ -3,6 +3,7 @@ package com.lukeneedham.apphub.data
 import com.lukeneedham.apphub.domain.ApkBuild
 import com.lukeneedham.apphub.domain.CommentParser
 import com.lukeneedham.apphub.domain.GeneratedDescription
+import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.domain.PreviewChange
 import com.lukeneedham.apphub.domain.PrFile
 import com.lukeneedham.apphub.domain.PullRequest
@@ -139,6 +140,8 @@ class PullRequestRepository(
                 website = website,
                 state = issue.state,
                 autoMerge = autoMerge,
+                branch = issue.headRef,
+                demos = if (generated) GeneratedDescription.demos(issue.body, repo) else PullRequestDemos.none,
             ),
         )
     }

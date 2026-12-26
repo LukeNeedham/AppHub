@@ -93,6 +93,10 @@ data class PullRequest(
     val state: PullRequestState = PullRequestState.Open,
     /** CI merges this PR itself once every job has passed: `"automerge": true` in its `pr.json`. */
     val autoMerge: Boolean = false,
+    /** The demo videos CI recorded with the UI tests of the PR, from the `demos` block of its generated description; none for a PR without. */
+    val demos: PullRequestDemos = PullRequestDemos.none,
+    /** The branch the PR comes from (its head ref); null when not known. */
+    val branch: String? = null,
 ) {
     val key: String get() = "$repo#$number"
 

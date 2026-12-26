@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.CiStatusSource
+import com.lukeneedham.apphub.domain.DemoTestSource
 import com.lukeneedham.apphub.domain.FeedbackItemChecker
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
@@ -13,6 +14,7 @@ import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.FeedbackNote
 import com.lukeneedham.apphub.domain.NotesRepository
 import com.lukeneedham.apphub.domain.PullRequest
+import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.domain.PullRequestSource
 import com.lukeneedham.apphub.domain.PullRequestState
 import com.lukeneedham.apphub.domain.RateLimitException
@@ -41,6 +43,7 @@ class PullRequestViewModel(
     private val progress: TestProgress,
     notesRepository: NotesRepository,
     private val feedbackItems: FeedbackItemChecker,
+    private val demoTests: DemoTestSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -192,6 +195,13 @@ class PullRequestViewModel(
 
     suspend fun readNoteImage(note: FeedbackNote, fileName: String): ByteArray? = notes.readImage(note, fileName)
 
+    /** The GitHub page of the UI test [test] of a demo, as it is on the branch of this PR; the PR itself when its branch is not known. */
+    suspend fun demoTestUrl(test: String): String {
+        val pr = pullRequest ?: return ""
+        val branch = pr.branch ?: return pr.url
+        return demoTests.urlOf(repo, branch, test)
+    }
+
     fun open() {
         pullRequest?.let(downloads::open)
     }
@@ -209,6 +219,7 @@ class PullRequestViewModel(
             closed = pr?.state == PullRequestState.Closed,
             ci = ci,
             feedbackNotes = notes.state.value,
+            demos = pr?.demos ?: PullRequestDemos.none,
             testSteps = pr?.let { testStepItems(it.testSteps, progress.doneSteps(repo, number)) }.orEmpty(),
         )
     }
