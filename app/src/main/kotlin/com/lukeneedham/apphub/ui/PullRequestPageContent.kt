@@ -89,6 +89,7 @@ internal fun PullRequestPageContent(
     onDeleteNote: (key: String) -> Unit = {},
     onBack: () -> Unit,
     onOpenDemo: (index: Int, startMillis: Long) -> Unit = { _, _ -> },
+    onOpenDemoTest: (test: String) -> Unit = {},
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
     demoVideo: @Composable (clip: PullRequestDemo, autoplay: Boolean, onFullScreen: (startMillis: Long) -> Unit, modifier: Modifier) -> Unit = { _, _, _, _ -> },
 ) {
@@ -247,6 +248,7 @@ internal fun PullRequestPageContent(
                         // The first demo is in the player from the start, loaded but not playing: nothing plays until the tester presses play or picks one
                         selectedIndex = selectedDemo ?: 0,
                         onSelect = { selectedDemo = it },
+                        onOpenTest = onOpenDemoTest,
                         // One player for the page: the demo picked in the list is the one in it
                         player = { clip, modifier ->
                             demoVideo(clip, selectedDemo != null, { startMillis -> onOpenDemo(selectedDemo ?: 0, startMillis) }, modifier)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.apphub.domain.CiStatus
 import com.lukeneedham.apphub.domain.CiStatusSource
+import com.lukeneedham.apphub.domain.DemoTestSource
 import com.lukeneedham.apphub.domain.FeedbackItemChecker
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.InvalidTokenException
@@ -42,6 +43,7 @@ class PullRequestViewModel(
     private val progress: TestProgress,
     notesRepository: NotesRepository,
     private val feedbackItems: FeedbackItemChecker,
+    private val demoTests: DemoTestSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PullRequestUiState())
@@ -192,6 +194,13 @@ class PullRequestViewModel(
     fun deleteNote(key: String) = notes.delete(key)
 
     suspend fun readNoteImage(note: FeedbackNote, fileName: String): ByteArray? = notes.readImage(note, fileName)
+
+    /** The GitHub page of the UI test [test] of a demo, as it is on the branch of this PR; the PR itself when its branch is not known. */
+    suspend fun demoTestUrl(test: String): String {
+        val pr = pullRequest ?: return ""
+        val branch = pr.branch ?: return pr.url
+        return demoTests.urlOf(repo, branch, test)
+    }
 
     fun open() {
         pullRequest?.let(downloads::open)

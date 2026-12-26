@@ -140,6 +140,7 @@ class PullRequestRepository(
                 website = website,
                 state = issue.state,
                 autoMerge = autoMerge,
+                branch = issue.headRef,
                 demos = if (generated) GeneratedDescription.demos(issue.body, repo) else PullRequestDemos.none,
             ),
         )

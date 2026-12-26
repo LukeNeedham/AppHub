@@ -76,6 +76,9 @@ interface GithubApi {
     /** The text of [path] on the branch [branch] of [repo]; null when the file is not there. */
     suspend fun fileOnBranch(repo: String, path: String, branch: String): String? = null
 
+    /** The path of every file of [repo] at [ref] (a branch); empty when there is no such ref. */
+    suspend fun filePaths(repo: String, ref: String): List<String> = emptyList()
+
     /** Creates the file [path] of [repo] with [content] on its default branch. Throws [FileExistsException] when there is one. */
     suspend fun createFile(repo: String, path: String, content: String, message: String) {
         throw UnsupportedOperationException("createFile")
@@ -217,6 +220,14 @@ class KtorGithubApi(
             String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
         } catch (e: NotFoundException) {
             null
+        }
+
+    override suspend fun filePaths(repo: String, ref: String): List<String> =
+        try {
+            get<TreeDto>("https://api.github.com/repos/$repo/git/trees/${URLEncoder.encode(ref, "UTF-8")}?recursive=1", forceNetwork = true)
+                .tree.orEmpty().filter { it.type == "blob" }.mapNotNull { it.path }
+        } catch (e: NotFoundException) {
+            emptyList()
         }
 
     override suspend fun createFile(repo: String, path: String, content: String, message: String) =
@@ -417,3 +428,10 @@ data class AssetDto(
     /** ISO-8601 instant the asset was uploaded, which is when its build finished. */
     @SerialName("created_at") val createdAt: String? = null,
 )
+
+/** The files of a repo at a ref, as the Git Trees API lists them. */
+@kotlinx.serialization.Serializable
+internal class TreeDto(val tree: List<TreeItemDto>? = null)
+
+@kotlinx.serialization.Serializable
+internal class TreeItemDto(val path: String? = null, val type: String? = null)

@@ -21,6 +21,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -50,6 +52,8 @@ fun PullRequestPage(
     val viewModel = koinViewModel<PullRequestViewModel>(parameters = { parametersOf(repo, number) })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
+    val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
     PullRequestPageContent(
         repo = repo,
         number = number,
@@ -67,6 +71,7 @@ fun PullRequestPage(
         onDeleteNote = viewModel::deleteNote,
         onBack = onBack,
         onOpenDemo = onOpenDemo,
+        onOpenDemoTest = { test -> scope.launch { uriHandler.openUri(viewModel.demoTestUrl(test)) } },
         sendSlot = sendSlot,
         demoVideo = { clip, autoplay, onFullScreen, modifier ->
             val video = rememberDemoVideo(clip.url, startMillis = 0, autoplay = autoplay)
