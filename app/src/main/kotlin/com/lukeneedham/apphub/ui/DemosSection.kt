@@ -1,10 +1,8 @@
 package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
@@ -18,22 +16,29 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
+import com.lukeneedham.apphub.domain.DemoFailure
+import com.lukeneedham.apphub.domain.DemoPlaybackState
 import com.lukeneedham.apphub.domain.PullRequestDemo
 import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
- * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows), one [DemoClipCard] each, with a note while CI still records. Draws nothing
- * for a PR without demos. [media] draws the top of the card of the clip at the index: the poster or the player.
+ * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player, centered and as wide as a portrait video needs, and under it
+ * the list of demos. Only one demo can be watched at a time, so tapping one in the list ([onSelect]) puts it in the player. [selectedIndex] is the demo in
+ * the player (none yet: the idle frame), and [player] draws the player of that clip into the space it is given. Draws nothing for a PR without demos, and
+ * says so while CI still records.
  */
 @Composable
 internal fun DemosSection(
     demos: PullRequestDemos,
-    media: @Composable (index: Int, clip: PullRequestDemo) -> Unit,
+    selectedIndex: Int?,
+    onSelect: (index: Int) -> Unit,
+    player: @Composable (clip: PullRequestDemo, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (demos.isEmpty) return
     val font = AppTheme.current.typefaces.body
+    val selected = selectedIndex?.let(demos.clips::getOrNull)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.demos_title), style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         if (demos.recording) {
@@ -43,24 +48,20 @@ internal fun DemosSection(
                 color = AppTheme.current.colors.status.building,
             )
         }
-        // The demos are portrait: two to a row, each card as wide as it can be up to [maxCardWidth] and centered in its half of the row
-        demos.clips.withIndex().chunked(columns).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                row.forEach { (index, clip) ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                        DemoClipCard(clip, media = { media(index, clip) }, modifier = Modifier.widthIn(max = maxCardWidth))
-                    }
-                }
-                // A last clip alone keeps the width of one column
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        if (demos.clips.isNotEmpty()) {
+            // The one player, wrapping the video and centered. Another clip is another player, so the one before is released
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                val playerModifier = Modifier.widthIn(max = maxPlayerWidth)
+                if (selected != null) player(selected, playerModifier) else DemoIdlePlayer(playerModifier)
             }
+        }
+        demos.clips.forEachIndexed { index, clip ->
+            DemoListItem(clip, selected = index == selectedIndex, onClick = { onSelect(index) })
         }
     }
 }
 
-private const val columns = 2
-
-private val maxCardWidth = 220.dp
+private val maxPlayerWidth = 280.dp
 
 private val clips = listOf(
     PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21),
@@ -68,38 +69,53 @@ private val clips = listOf(
     PullRequestDemo("SearchTest.findsAFlag", "Search for a flag by its country", "https://example.com/c.mp4", 38),
 )
 
-@Preview
-@Composable
-private fun Preview() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), media = { _, clip -> DemoPoster(clip.title, onPlay = {}) }) }
+private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifier ->
+    DemoVideoContent(
+        DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 6_000, durationMillis = 21_000),
+        surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
+        modifier = modifier,
+    )
 }
 
 @Preview
 @Composable
-private fun PreviewMany() {
-    AppTheme { DemosSection(PullRequestDemos(clips), media = { _, clip -> DemoPoster(clip.title, onPlay = {}) }) }
+private fun Preview() {
+    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = null, onSelect = {}, player = playing) }
+}
+
+@Preview
+@Composable
+private fun PreviewPlaying() {
+    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 1, onSelect = {}, player = playing) }
+}
+
+@Preview
+@Composable
+private fun PreviewOneClip() {
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), selectedIndex = null, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecording() {
-    AppTheme { DemosSection(PullRequestDemos(recording = true), media = { _, _ -> }) }
+    AppTheme { DemosSection(PullRequestDemos(recording = true), selectedIndex = null, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecordingWithClips() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), media = { _, clip -> DemoPoster(clip.title, onPlay = {}) }) }
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), selectedIndex = null, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewFailedToLoad() {
     AppTheme {
-        DemosSection(PullRequestDemos(clips.take(2)), media = { _, _ ->
+        DemosSection(PullRequestDemos(clips.take(2)), selectedIndex = 0, onSelect = {}, player = { _, modifier ->
             DemoVideoContent(
-                com.lukeneedham.apphub.domain.DemoPlaybackState().failed(com.lukeneedham.apphub.domain.DemoFailure.NotFound),
+                DemoPlaybackState().failed(DemoFailure.NotFound),
                 surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
+                modifier = modifier,
             )
         })
     }

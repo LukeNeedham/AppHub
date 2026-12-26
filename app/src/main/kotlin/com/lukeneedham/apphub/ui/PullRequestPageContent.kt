@@ -92,7 +92,7 @@ internal fun PullRequestPageContent(
     sendSlot: @Composable (selected: List<FeedbackNote>) -> Unit = {},
     demoVideo: @Composable (clip: PullRequestDemo, onFullScreen: (startMillis: Long) -> Unit, modifier: Modifier) -> Unit = { _, _, _ -> },
 ) {
-    var playingDemo by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedDemo by rememberSaveable { mutableStateOf<Int?>(null) }
     val background = AppTheme.current.colors.background
     val uriHandler = LocalUriHandler.current
     var confirmingMerge by remember { mutableStateOf(false) }
@@ -244,13 +244,11 @@ internal fun PullRequestPageContent(
                     HorizontalDivider(color = AppTheme.current.colors.border)
                     DemosSection(
                         demos = state.demos,
-                        media = { index, clip ->
-                            // Only the clip that was tapped has a player: the others are posters, so the page downloads nothing it was not asked to
-                            if (playingDemo == index) {
-                                demoVideo(clip, { startMillis -> onOpenDemo(index, startMillis) }, Modifier)
-                            } else {
-                                DemoPoster(clip.title, onPlay = { playingDemo = index })
-                            }
+                        selectedIndex = selectedDemo,
+                        onSelect = { selectedDemo = it },
+                        // One player for the page: the demo picked in the list is the one in it
+                        player = { clip, modifier ->
+                            demoVideo(clip, { startMillis -> selectedDemo?.let { onOpenDemo(it, startMillis) } }, modifier)
                         },
                     )
                 }

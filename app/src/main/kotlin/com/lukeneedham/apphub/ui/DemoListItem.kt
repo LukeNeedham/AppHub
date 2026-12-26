@@ -1,16 +1,22 @@
 package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,22 +28,21 @@ import com.lukeneedham.apphub.domain.DemoDuration
 import com.lukeneedham.apphub.domain.PullRequestDemo
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
-/**
- * One demo clip as a card: the [media] on top (the poster, or the player once it was tapped), under it the title, then the length and the test that recorded it.
- */
+/** One demo in the list: a thumbnail, its title, and under it its length and the test that recorded it. Tapping it puts the demo in the player; the one in the player is [selected]. */
 @Composable
-internal fun DemoClipCard(clip: PullRequestDemo, media: @Composable () -> Unit, modifier: Modifier = Modifier) {
+internal fun DemoListItem(clip: PullRequestDemo, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.current.colors
     val font = AppTheme.current.typefaces.body
+    val shape = RoundedCornerShape(12.dp)
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        modifier = modifier.fillMaxWidth().clip(shape).clickable(onClickLabel = stringResource(R.string.demos_play, clip.title), role = Role.Button, onClick = onClick),
+        shape = shape,
+        color = if (selected) colors.accent.background.copy(alpha = 0.12f) else colors.card,
+        border = BorderStroke(1.dp, if (selected) colors.accent.background else colors.border),
     ) {
-        Column {
-            Column(Modifier.clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))) { media() }
-            Column(Modifier.padding(12.dp)) {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            DemoThumbnail(clip.url, Modifier.size(width = 54.dp, height = 96.dp).clip(RoundedCornerShape(8.dp)))
+            Column(Modifier.weight(1f)) {
                 Text(
                     clip.title,
                     style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
@@ -65,7 +70,15 @@ internal fun DemoClipCard(clip: PullRequestDemo, media: @Composable () -> Unit, 
 @Composable
 private fun Preview() {
     AppTheme {
-        DemoClipCard(PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21), media = { DemoPoster("Add", onPlay = {}) })
+        DemoListItem(PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21), selected = false, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSelected() {
+    AppTheme {
+        DemoListItem(PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21), selected = true, onClick = {})
     }
 }
 
@@ -73,14 +86,15 @@ private fun Preview() {
 @Composable
 private fun PreviewLongTitle() {
     AppTheme {
-        DemoClipCard(
+        DemoListItem(
             PullRequestDemo(
                 "SettingsPageTest.changingTheLanguageWhileTheDownloadOfTheFlagPackIsStillRunningKeepsTheDownload",
                 "Change the language while the download of the flag pack is still running and check that the download carries on in the new language",
                 "https://example.com/b.mp4",
                 125,
             ),
-            media = { DemoPoster("Change", onPlay = {}) },
+            selected = false,
+            onClick = {},
         )
     }
 }
@@ -88,5 +102,5 @@ private fun PreviewLongTitle() {
 @Preview
 @Composable
 private fun PreviewNoLength() {
-    AppTheme { DemoClipCard(PullRequestDemo("", "Open the app", "https://example.com/c.mp4"), media = { DemoPoster("Open", onPlay = {}) }) }
+    AppTheme { DemoListItem(PullRequestDemo("", "Open the app", "https://example.com/c.mp4"), selected = false, onClick = {}) }
 }
