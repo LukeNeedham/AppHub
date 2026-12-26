@@ -39,7 +39,6 @@ internal fun DemosSection(
     val font = AppTheme.current.typefaces.body
     val selected = demos.clips.getOrNull(selectedIndex)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.demos_title), style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         if (demos.recording) {
             Text(
                 stringResource(R.string.demos_recording),

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="demos_title">Demo videos</string>
     <string name="demos_recording">Recording demos. They appear here when CI has finished.</string>
     <string name="demos_view_test">View test</string>
     <string name="demos_open_test">Open the test on GitHub</string>
