@@ -51,6 +51,20 @@ class DemoTimelineTest {
     }
 
     @Test
+    fun theFileWrittenByTheRealCiScriptIsRead() {
+        val text = javaClass.classLoader!!.getResource("demo_timeline_from_ci.json")!!.readText()
+        val t = DemoTimelineReader.read(text)!!
+        assertEquals(5, t.steps.size)
+        assertEquals(7_667L, t.durationMillis)
+        assertEquals(DemoStepKind.Tap, t.steps[0].kind)
+        assertNotNull(t.steps[0].bounds)
+        assertEquals(DemoStepKind.Assert, t.steps[1].kind)
+        assertNull(t.steps[2].bounds)
+        assertEquals(DemoStepKind.Note, t.steps[3].kind)
+        assertEquals(DemoStepKind.Back, t.steps[4].kind)
+    }
+
+    @Test
     fun anUnknownKindIsAPlainStep() {
         assertEquals(DemoStepKind.Unknown, timeline().steps[2].kind)
         assertEquals(DemoStepKind.LongPress, DemoStepKind.of("longPress"))
