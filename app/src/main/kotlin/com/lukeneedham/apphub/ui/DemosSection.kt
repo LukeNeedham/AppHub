@@ -25,20 +25,20 @@ import com.lukeneedham.apphub.ui.theme.AppTheme
 /**
  * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player, centered and as wide as a portrait video needs, and under it
  * the list of demos. Only one demo can be watched at a time, so tapping one in the list ([onSelect]) puts it in the player. [selectedIndex] is the demo in
- * the player (none yet: the idle frame), and [player] draws the player of that clip into the space it is given. Draws nothing for a PR without demos, and
+ * the player (the first one until another is picked), and [player] draws the player of that clip into the space it is given. Draws nothing for a PR without demos, and
  * says so while CI still records.
  */
 @Composable
 internal fun DemosSection(
     demos: PullRequestDemos,
-    selectedIndex: Int?,
+    selectedIndex: Int,
     onSelect: (index: Int) -> Unit,
     player: @Composable (clip: PullRequestDemo, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (demos.isEmpty) return
     val font = AppTheme.current.typefaces.body
-    val selected = selectedIndex?.let(demos.clips::getOrNull)
+    val selected = demos.clips.getOrNull(selectedIndex)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.demos_title), style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.15.sp))
         if (demos.recording) {
@@ -52,7 +52,7 @@ internal fun DemosSection(
             // The one player, wrapping the video and centered. Another clip is another player, so the one before is released
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 val playerModifier = Modifier.widthIn(max = maxPlayerWidth)
-                if (selected != null) player(selected, playerModifier) else DemoIdlePlayer(playerModifier)
+                if (selected != null) player(selected, playerModifier)
             }
         }
         demos.clips.forEachIndexed { index, clip ->
@@ -80,7 +80,7 @@ private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modi
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = null, onSelect = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
@@ -92,19 +92,19 @@ private fun PreviewPlaying() {
 @Preview
 @Composable
 private fun PreviewOneClip() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), selectedIndex = null, onSelect = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecording() {
-    AppTheme { DemosSection(PullRequestDemos(recording = true), selectedIndex = null, onSelect = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(recording = true), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecordingWithClips() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), selectedIndex = null, onSelect = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview

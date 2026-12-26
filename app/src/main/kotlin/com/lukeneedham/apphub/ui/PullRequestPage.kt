@@ -68,8 +68,8 @@ fun PullRequestPage(
         onBack = onBack,
         onOpenDemo = onOpenDemo,
         sendSlot = sendSlot,
-        demoVideo = { clip, onFullScreen, modifier ->
-            val video = rememberDemoVideo(clip.url, startMillis = 0, autoplay = true)
+        demoVideo = { clip, autoplay, onFullScreen, modifier ->
+            val video = rememberDemoVideo(clip.url, startMillis = 0, autoplay = autoplay)
             DemoVideoContent(
                 state = video.state,
                 surface = { DemoSurface(video.playback.player) },

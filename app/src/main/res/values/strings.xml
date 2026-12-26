@@ -3,7 +3,6 @@
     <string name="demos_title">Demo videos</string>
     <string name="demos_recording">Recording demos. They appear here when CI has finished.</string>
     <string name="demos_clip_meta">%1$s · %2$s</string>
-    <string name="demos_pick">Pick a demo below to watch it here.</string>
     <string name="demos_play">Play %1$s</string>
     <string name="demos_pause">Pause</string>
     <string name="demos_resume">Play</string>

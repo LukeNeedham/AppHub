@@ -22,14 +22,15 @@ internal class DemoVideoHandle(val playback: ExoDemoPlayback, val state: DemoPla
 
 /**
  * Makes the player of the clip at [url] while the caller is on screen, and releases it when it leaves. It starts at [startMillis] and plays at once when
- * [autoplay]. The position and whether it played are saved, so the clip goes on from there after the screen is turned; the app going to the background pauses it.
+ * [autoplay]; without it the clip is loaded and waits. The position and whether it played are saved, so the clip goes on from there after the screen is turned; the app going to the background pauses it.
  */
 @Composable
 internal fun rememberDemoVideo(url: String, startMillis: Long, autoplay: Boolean): DemoVideoHandle {
     val factory = koinInject<ExoDemoPlayerFactory>()
     var savedPosition by rememberSaveable(url) { mutableLongStateOf(startMillis) }
     var savedPlaying by rememberSaveable(url) { mutableStateOf(autoplay) }
-    val playback = remember(url) { factory.create(url, savedPosition, savedPlaying) }
+    // A clip that was only loaded (not playing) and is then picked is made again, now to play
+    val playback = remember(url, autoplay) { factory.create(url, savedPosition, autoplay || savedPlaying) }
     DisposableEffect(playback) { onDispose { playback.release() } }
     val state by playback.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.positionMillis, state.isPlaying, state.status) {
