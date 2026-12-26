@@ -26,6 +26,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -151,7 +153,23 @@ class KtorGithubApi(
         }
     }
 
-    override suspend fun commonApps(): Set<String> {
+    private val commonAppsMutex = Mutex()
+    private var commonAppsKept: Set<String> = emptySet()
+    private var commonAppsKeptUntil = 0L
+
+    /**
+     * Read at most once in [commonAppsKeptMs]: a poll asks for it in `openPullRequests` and again in the repository that calls it, and the list
+     * of apps changes by a commit to `apps.json`, rarely. A failed read leaves what was kept and fails the caller.
+     */
+    override suspend fun commonApps(): Set<String> = commonAppsMutex.withLock {
+        if (commonAppsKeptUntil <= System.currentTimeMillis()) {
+            commonAppsKept = readCommonApps()
+            commonAppsKeptUntil = System.currentTimeMillis() + commonAppsKeptMs
+        }
+        commonAppsKept
+    }
+
+    private suspend fun readCommonApps(): Set<String> {
         val file = get<ContentDto>("https://api.github.com/repos/$COMMON_REPO/contents/$COMMON_APPS_FILE", forceNetwork = true)
         val json = String(Base64.getMimeDecoder().decode(file.content.orEmpty()))
         return apiJson.decodeFromString<List<CommonAppDto>>(json)
@@ -279,6 +297,7 @@ class KtorGithubApi(
         const val COMMON_REPO = "LukeNeedham/ci-workflows"
         const val COMMON_APPS_FILE = "apps.json"
         const val REPOS_PER_PAGE = 100
+        const val commonAppsKeptMs = 30_000L
     }
 
     private suspend inline fun <reified T> get(
