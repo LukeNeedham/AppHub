@@ -119,7 +119,7 @@ class PullRequestRepository(
             previewChanges = CommentParser.parsePreviewChanges(bodies)
         }
         val apk = parsed.withPreviousBuildTime(repo)
-        val autoMerge = autoMergeOf(issue, known)
+        val flags = prFlagsOf(issue, known)
         return CachedPullRequest(
             updatedAt = issue.updatedAt,
             pr = PullRequest(
@@ -139,7 +139,8 @@ class PullRequestRepository(
                 testSteps = if (generated) GeneratedDescription.testSteps(issue.body) else emptyList(),
                 website = website,
                 state = issue.state,
-                autoMerge = autoMerge,
+                autoMerge = flags.autoMerge,
+                libraryPreview = flags.libraryPreview,
                 branch = issue.headRef,
                 demos = if (generated) GeneratedDescription.demos(issue.body, repo) else PullRequestDemos.none,
             ),
@@ -147,20 +148,21 @@ class PullRequestRepository(
     }
 
     /**
-     * Whether `PRs/<branch>/pr.json` says `"automerge": true`. The file changes only with a push, which changes `updated_at`, so the answer
-     * of an earlier refresh stands while that is the same; a failed read keeps the earlier answer (or false) instead of failing the refresh.
+     * What `PRs/<branch>/pr.json` says about the PR (`"automerge": true`, `"libraryPreview": true`). The file changes only with a push, which changes
+     * `updated_at`, so the answer of an earlier refresh stands while that is the same; a failed read keeps the earlier answer (or none) instead of failing the refresh.
      */
-    private suspend fun autoMergeOf(issue: OpenIssue, known: CachedPullRequest?): Boolean {
-        if (known != null && known.updatedAt == issue.updatedAt) return known.pr.autoMerge
-        val branch = issue.headRef ?: return known?.pr?.autoMerge ?: false
+    private suspend fun prFlagsOf(issue: OpenIssue, known: CachedPullRequest?): PrFile.Flags {
+        val earlier = known?.pr?.let { PrFile.Flags(it.autoMerge, it.libraryPreview) } ?: PrFile.Flags()
+        if (known != null && known.updatedAt == issue.updatedAt) return earlier
+        val branch = issue.headRef ?: return earlier
         return try {
-            PrFile.isAutoMerge(api.fileOnBranch(issue.repo, PrFile.pathOf(branch), branch))
+            PrFile.flags(api.fileOnBranch(issue.repo, PrFile.pathOf(branch), branch))
         } catch (e: CancellationException) {
             throw e
         } catch (e: RateLimitException) {
             throw e
         } catch (e: Exception) {
-            known?.pr?.autoMerge ?: false
+            earlier
         }
     }
 
