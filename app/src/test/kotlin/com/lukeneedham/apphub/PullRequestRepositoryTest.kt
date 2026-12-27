@@ -1,5 +1,6 @@
 package com.lukeneedham.apphub
 
+import com.lukeneedham.apphub.domain.PrFile
 import com.lukeneedham.apphub.data.CachedPullRequest
 import com.lukeneedham.apphub.data.CommentDto
 import com.lukeneedham.apphub.data.GithubApi
@@ -93,6 +94,37 @@ class PullRequestRepositoryTest {
         api.prFile = """{"type":"llm"}"""
         api.issues = listOf(issue(1, "t2").copy(head = HeadDto("bump/common")))
         assertFalse(repository.openPullRequests().single().autoMerge)
+    }
+
+    @Test
+    fun libraryPreviewComesFromThePrJsonOfTheBranch() = runTest {
+        val api = FakeApi(listOf(issue(1, "t1").copy(head = HeadDto("common-preview/pr-42"))), comment)
+        api.prFile = """{"type":"ci","automerge":false,"libraryPreview":true,"description":"x"}"""
+        val repository = PullRequestRepository(api, MemoryCache())
+
+        val pr = repository.openPullRequests().single()
+        assertTrue(pr.libraryPreview)
+        assertFalse(pr.autoMerge)
+        assertEquals(listOf("PRs/common-preview/pr-42/pr.json@common-preview/pr-42"), api.fileCalls)
+
+        // Nothing pushed since: the file is not read again, and the answer stands
+        assertTrue(repository.openPullRequests().single().libraryPreview)
+        assertEquals(1, api.fileCalls.size)
+    }
+
+    @Test
+    fun aPrThatDoesNotSayLibraryPreviewIsNotOne() = runTest {
+        val api = FakeApi(listOf(issue(1, "t1").copy(head = HeadDto("fix"))), comment)
+        api.prFile = """{"type":"llm","libraryPreview":false}"""
+        assertFalse(PullRequestRepository(api, MemoryCache()).openPullRequests().single().libraryPreview)
+    }
+
+    @Test
+    fun theFlagsOfAFileThatIsMissingOrWrongAreNone() {
+        assertEquals(PrFile.Flags(), PrFile.flags(null))
+        assertEquals(PrFile.Flags(), PrFile.flags("not json"))
+        assertEquals(PrFile.Flags(autoMerge = true, libraryPreview = false), PrFile.flags("""{"automerge":true}"""))
+        assertEquals(PrFile.Flags(autoMerge = false, libraryPreview = true), PrFile.flags("""{"libraryPreview":true,"extra":1}"""))
     }
 
     @Test

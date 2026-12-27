@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj27EnWCEsVxYe1jija1",
+  "description": "A new icon, a lab flask, shows next to the title of the draft PR that tries a pre-release of the `common` library in the guinea-pig app, beside where the auto-merge icon sits (Home list and PR page). It is read from `\"libraryPreview\": true` in the PR's `pr.json`, the same way as `automerge`: one file read per PR, cached while `updated_at` is the same. Such a PR is never merged. The flask is a new vector `ic_library_preview`, in the same colour as the auto-merge icon. Not built here (Gradle cannot run in the sandbox): CI is the check.",
+  "testing": [
+    "Open Home with a draft PR whose `pr.json` says `libraryPreview: true` (a `common-preview/pr-<N>` PR of Bar).",
+    "Check that a flask icon shows next to its title, in the list and on its PR page, and that no auto-merge icon shows with it.",
+    "Check that other PRs show no flask, and that a PR that merges itself still shows the auto-merge icon."
+  ]
+}
