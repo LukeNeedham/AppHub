@@ -1,0 +1,12 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj27DS9Nnjh53DUyQ7St",
+  "description": "Home showed changes late: a new PR, a push that started a build or a merge took up to 30 s to appear, and a poll waited for the main build of every app before anything was shown. Home now polls every 10 s (5 s while a build is on its way, as before), shows the pull requests as soon as they are listed, and asks for the main builds only on every third quiet poll (a pull to refresh still does). `apps.json` is read once per 30 s instead of up to three times per poll, and the HTTP client allows 16 requests to GitHub at once instead of OkHttp's 5, so the request for every app goes out in one wave. Unchanged apps still cost a free `304`. This is a change of timing only: nothing on screen looks different.",
+  "testing": [
+    "Open AppHub with a GitHub token set, on Home, and leave it on screen.",
+    "Open a pull request in one of the apps (or push to an open one) and check that it shows on Home within about 10 seconds, without pulling to refresh.",
+    "While a PR build is in progress, check that its pill changes to the finished build within a few seconds of CI finishing.",
+    "Check that each app still shows its main build, and that a new main build shows within about 30 seconds of the release being replaced.",
+    "In Settings, note the token's remaining allowance, leave Home open for a couple of minutes, and check that the allowance has barely dropped (unchanged requests cost nothing)."
+  ]
+}

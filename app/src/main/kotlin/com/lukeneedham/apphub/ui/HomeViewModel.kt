@@ -92,6 +92,7 @@ class HomeViewModel(
     private var error: String? = null
     private var repositories = emptyList<String>()
     private var repositoriesLoadedAt = 0L
+    private var loadsSinceMainBuilds = 0
     private var mainApks = emptyMap<String, MainApk>()
     private var productionUrls = emptyMap<String, String>()
     private var stacks = emptyMap<String, String>()
@@ -166,6 +167,8 @@ class HomeViewModel(
             pullRequests = source.openPullRequests()
             error = null
             listed = true
+            // Shown at once: the main builds below cost a request per app, and a change to a pull request must not wait for them
+            publish()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -173,12 +176,23 @@ class HomeViewModel(
             if (!quiet) error = describe(e)
         }
         repositoriesJob?.join()
-        refreshMainBuilds(allRepos())
+        if (mainBuildsAreDue(quiet)) refreshMainBuilds(allRepos())
         // After the main builds, whose downloads must be kept as well
         if (listed) forgetClosedPullRequests()
         if (!quiet) isLoading = false
         publish()
         return listed
+    }
+
+    /**
+     * Whether this load asks for the main builds. A load the user asked for always does; a quiet one only every [mainBuildsEveryLoads]th time, as a main
+     * build changes with a push to `main` (and then takes CI minutes), not with every poll.
+     */
+    private fun mainBuildsAreDue(quiet: Boolean): Boolean {
+        loadsSinceMainBuilds = if (quiet) loadsSinceMainBuilds + 1 else mainBuildsEveryLoads
+        if (loadsSinceMainBuilds < mainBuildsEveryLoads) return false
+        loadsSinceMainBuilds = 0
+        return true
     }
 
     /**
@@ -343,7 +357,11 @@ class HomeViewModel(
         }
 
     private companion object {
-        const val POLL_INTERVAL_MS = 30_000L
+        /** A poll of unchanged apps costs `304`s, which are free of the rate limit, so a change shows within this long. */
+        const val POLL_INTERVAL_MS = 10_000L
+
+        /** A quiet load asks for the main builds only every this many loads (30 s at the slow interval). */
+        const val mainBuildsEveryLoads = 3
 
         /** How old the list of apps may get before a quiet load fetches it anew. */
         const val REPOSITORIES_MAX_AGE_MS = 10 * 60_000L
