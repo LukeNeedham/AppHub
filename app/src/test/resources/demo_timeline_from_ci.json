@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "test": "FavouritesFlowTest.addFlagToFavourites",
+  "demo": "Favourite a flag",
+  "video": {
+    "width": 720,
+    "height": 1560,
+    "durationMs": 7667
+  },
+  "steps": [
+    {
+      "startMs": 900,
+      "endMs": 2400,
+      "kind": "tap",
+      "caption": "Tap: France flag card",
+      "tag": "FlagListPage.flagCard.fr",
+      "bounds": {
+        "left": 0.05,
+        "top": 0.31,
+        "right": 0.95,
+        "bottom": 0.42
+      }
+    },
+    {
+      "startMs": 2400,
+      "endMs": 3900,
+      "kind": "assert",
+      "caption": "See: Favourite star",
+      "tag": "FlagDetailPage.star",
+      "bounds": {
+        "left": 0.82,
+        "top": 0.06,
+        "right": 0.96,
+        "bottom": 0.1
+      }
+    },
+    {
+      "startMs": 3900,
+      "endMs": 5500,
+      "kind": "system",
+      "caption": "System: Network offline"
+    },
+    {
+      "startMs": 5500,
+      "endMs": 6900,
+      "kind": "note",
+      "caption": "Back online later"
+    },
+    {
+      "startMs": 6900,
+      "endMs": 7667,
+      "kind": "back",
+      "caption": "Go back"
+    }
+  ]
+}

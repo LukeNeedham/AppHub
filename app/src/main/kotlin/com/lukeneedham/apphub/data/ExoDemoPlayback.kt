@@ -132,6 +132,7 @@ class ExoDemoPlayback(
     }
 
     private companion object {
-        const val tickMillis = 250L
+        /** Finer than the controls need, so a highlight and a caption change within a tenth of a second of their time. */
+        const val tickMillis = 100L
     }
 }

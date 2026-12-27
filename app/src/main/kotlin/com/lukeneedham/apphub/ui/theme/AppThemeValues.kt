@@ -31,6 +31,7 @@ data class AppThemeValues(
         /** An APK is ready and you can act on it (Ready, Update ready). Purple. See docs/status-colors.md. */
         val action: Color,
         val status: Status,
+        val demo: Demo,
     ) {
         @Immutable
         data class Text(
@@ -45,6 +46,27 @@ data class AppThemeValues(
             /** Text and icons on the [accent]. */
             val text: Color,
         )
+
+        /** The overlay of a demo video, which is always on black, so it is the same in light and dark. */
+        @Immutable
+        data class Demo(
+            /** The rectangle over the component a step is about, on the picture: drawn as a translucent fill with a border of this colour. */
+            val highlight: Color,
+            val caption: Caption,
+        ) {
+            @Immutable
+            data class Caption(
+                /** The text of a step. */
+                val text: Color,
+                /** The number of a step. */
+                val number: Color,
+                /** The text of the step in force. */
+                val currentText: Color,
+                /** The fill and the border of the step in force. */
+                val currentBackground: Color,
+                val currentBorder: Color,
+            )
+        }
 
         @Immutable
         data class Status(

@@ -14,6 +14,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
+import com.lukeneedham.apphub.domain.DemoBounds
+import com.lukeneedham.apphub.domain.DemoStep
+import com.lukeneedham.apphub.domain.DemoStepKind
+import com.lukeneedham.apphub.domain.DemoTimeline
 import com.lukeneedham.apphub.domain.DemoFailure
 import com.lukeneedham.apphub.domain.DemoPlaybackState
 import com.lukeneedham.apphub.domain.PullRequestDemo
@@ -65,6 +69,14 @@ internal fun DemosSection(
     }
 }
 
+private val timeline = DemoTimeline(
+    test = "FavouritesTest.addFlag", title = "Add a flag to the favourites", videoWidth = 720, videoHeight = 1560, durationMillis = 21_000,
+    steps = listOf(
+        DemoStep(1_000, 7_000, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f)),
+        DemoStep(7_000, 21_000, DemoStepKind.Assert, "See: Favourite button"),
+    ),
+)
+
 private val clips = listOf(
     PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21),
     PullRequestDemo("SettingsPageTest.changeTheme", "Switch to the dark theme", "https://example.com/b.mp4", 9),
@@ -74,6 +86,7 @@ private val clips = listOf(
 private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifier ->
     DemoVideoContent(
         DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 6_000, durationMillis = 21_000),
+        timeline = timeline,
         surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
         modifier = modifier,
     )
@@ -116,6 +129,7 @@ private fun PreviewFailedToLoad() {
         DemosSection(PullRequestDemos(clips.take(2)), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = { _, modifier ->
             DemoVideoContent(
                 DemoPlaybackState().failed(DemoFailure.NotFound),
+                timeline = null,
                 surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
                 modifier = modifier,
             )

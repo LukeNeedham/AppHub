@@ -5,6 +5,7 @@ import com.lukeneedham.apphub.data.AndroidNotesStore
 import com.lukeneedham.apphub.data.AppIconPreloader
 import com.lukeneedham.apphub.data.AndroidDownloadNotifier
 import com.lukeneedham.apphub.data.AndroidOverlayPermission
+import com.lukeneedham.apphub.data.DemoTimelineLoader
 import com.lukeneedham.apphub.data.ExoDemoPlayerFactory
 import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.GithubDemoTests
@@ -115,6 +116,7 @@ object KoinModules {
         single { FeedbackItemChecker(get(), get()) }
         single<DemoTestSource> { GithubDemoTests(get()) }
         single { ExoDemoPlayerFactory(androidContext(), get()) }
+        single { DemoTimelineLoader(get()) }
         single { AppIconPreloader(androidContext(), get()) }
         single(named(KoinQualifier.APK_DIRECTORY)) { AppDirectories.apks(androidContext()) }
         single<ApkDownloader> { KtorApkDownloader(get(), get(named(KoinQualifier.APK_DIRECTORY))) }
