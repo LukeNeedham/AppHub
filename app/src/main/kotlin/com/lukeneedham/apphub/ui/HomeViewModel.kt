@@ -11,6 +11,7 @@ import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildItem
 import com.lukeneedham.apphub.domain.MainBuildSource
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.NewAppCreation
 import com.lukeneedham.apphub.domain.FeedbackStatus
 import com.lukeneedham.apphub.domain.NewAppCreations
@@ -94,6 +95,7 @@ class HomeViewModel(
     private var repositoriesLoadedAt = 0L
     private var loadsSinceMainBuilds = 0
     private var mainApks = emptyMap<String, MainApk>()
+    private var mainRuns = emptyMap<String, MainRun>()
     private var productionUrls = emptyMap<String, String>()
     private var stacks = emptyMap<String, String>()
     private var unsentNotes = emptyMap<String, Int>()
@@ -211,13 +213,15 @@ class HomeViewModel(
         }
     }
 
-    /** Whether a pull request is waiting for CI: its APK is being built, or the preview of its website is not ready. */
+    /** Whether something is waiting for CI: a build of main or of a pull request's APK, or the preview of a website that is not ready. */
     private fun somethingIsOnItsWay(): Boolean =
-        pullRequests.any { it.apk is ApkBuild.InProgress || it.website is WebsitePreview.NotReady }
+        pullRequests.any { it.apk is ApkBuild.InProgress || it.website is WebsitePreview.NotReady } ||
+            mainRuns.keys.any { mainItem(it)?.building != null }
 
     fun downloadMain(repo: String) {
         val item = mainItem(repo) ?: return
-        downloads.download(item.offer) { item.apk.downloadUrl }
+        val apk = item.apk ?: return
+        item.offer?.let { offer -> downloads.download(offer) { apk.downloadUrl } }
     }
 
     fun retryCreation(name: String) = creations.retry(name)
@@ -225,7 +229,7 @@ class HomeViewModel(
     fun cancelMain(repo: String) = downloads.cancel(mainKey(repo))
 
     fun installMain(repo: String) {
-        mainItem(repo)?.let { downloads.install(it.offer) }
+        mainItem(repo)?.offer?.let(downloads::install)
     }
 
     fun openMain(repo: String) = downloads.open(repo)
@@ -262,9 +266,13 @@ class HomeViewModel(
     private fun allRepos() = (pullRequests.map { it.repo } + repositories + creations.all.value.filter { it.isDone }.map { it.repo }).distinct()
 
     private fun mainItem(repo: String): MainBuildItem? {
-        val apk = mainApks[repo] ?: return null
-        val item = MainBuildItem(repo, apk, DownloadState.Idle, InstallStatus.Unknown)
-        return item.copy(download = downloads.stateOf(item.offer), install = tracker.statusFor(item.offer))
+        val apk = mainApks[repo]
+        // A run goes on after it has published the APK: that one is not being built any more
+        val run = mainRuns[repo]?.takeIf { it.commit == null || it.commit != apk?.commit }
+        if (apk == null && run == null) return null
+        val item = MainBuildItem(repo, apk, DownloadState.Idle, InstallStatus.Unknown, run)
+        val offer = item.offer ?: return item
+        return item.copy(download = downloads.stateOf(offer), install = tracker.statusFor(offer))
     }
 
     /** Loads the main build of every repo in [repos]; one that fails keeps what it showed. */
@@ -274,8 +282,9 @@ class HomeViewModel(
             repos.map { repo ->
                 async {
                     try {
+                        val run = limit.withPermit { mainBuilds.running(repo) }
                         val (apk, production) = limit.withPermit { mainBuilds.status(repo) to mainBuilds.productionUrl(repo) }
-                        applyMain(repo, apk, production, limit.withPermit { mainBuilds.stack(repo) })
+                        applyMain(repo, run, apk, production, limit.withPermit { mainBuilds.stack(repo) })
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -286,9 +295,15 @@ class HomeViewModel(
         }
     }
 
-    private fun applyMain(repo: String, apk: MainApk?, productionUrl: String?, stack: String?) {
+    private fun applyMain(repo: String, run: MainRun?, apk: MainApk?, productionUrl: String?, stack: String?) {
         stacks = if (stack == null) stacks - repo else stacks + (repo to stack)
-        mainApks = if (apk == null) mainApks - repo else mainApks + (repo to apk)
+        mainRuns = if (run == null) mainRuns - repo else mainRuns + (repo to run)
+        mainApks = when {
+            apk != null -> mainApks + (repo to apk)
+            // CI replaces the APK of the release while it runs: for that moment the one already known stays
+            run != null -> mainApks
+            else -> mainApks - repo
+        }
         productionUrls = if (productionUrl == null) productionUrls - repo else productionUrls + (repo to productionUrl)
     }
 

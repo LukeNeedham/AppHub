@@ -2,10 +2,13 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildSource
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.domain.normalizeProductionUrl
+import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -21,6 +24,27 @@ class MainBuildRepository(
 
     /** Repos without the release, until when to leave them alone: a repo gains it by a commit, rarely. */
     private val withoutBuild = ConcurrentHashMap<String, Long>()
+
+    /** Repos seen building, so that their release is read anew once the build has finished too. */
+    private val building = ConcurrentHashMap.newKeySet<String>()
+
+    override suspend fun running(repo: String): MainRun? {
+        if (tokenStore.token.value == null) return null
+        val run = try {
+            if (stack(repo) in websiteStacks) null else api.mainRuns(repo).firstOrNull()?.toMainRun()
+        } catch (e: IOException) {
+            // A token without the Actions permission still shows the published build
+            Logger.w("Could not read the main build runs of $repo", e)
+            null
+        }
+        if (run != null) {
+            building.add(repo)
+            withoutBuild.remove(repo)
+        } else if (building.remove(repo)) {
+            withoutBuild.remove(repo)
+        }
+        return run
+    }
 
     override suspend fun status(repo: String): MainApk? {
         if (tokenStore.token.value == null) return null
@@ -65,5 +89,6 @@ class MainBuildRepository(
 
     private companion object {
         const val RECHECK_MS = 10 * 60 * 1000L
+        val websiteStacks = setOf("next-js", "web-toy")
     }
 }

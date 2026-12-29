@@ -12,6 +12,7 @@ import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildSource
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.NewAppCreations
@@ -110,7 +111,9 @@ class HomeViewModelTest {
     /** Answers with [statuses] in turn, repeating the last; null stands for a repo without a main build. */
     private class FakeMainBuilds(var statuses: List<MainApk?> = listOf(null)) : MainBuildSource {
         var calls = 0
+        var run: MainRun? = null
         override suspend fun status(repo: String) = statuses[minOf(calls++, statuses.size - 1)]
+        override suspend fun running(repo: String) = run
     }
 
     /** Answers at once until [hold] is set, then only once [release] is completed. */
@@ -379,7 +382,7 @@ class HomeViewModelTest {
         val section = viewModel.uiState.value.repos.single { it.repo == "LukeNeedham/LyricTutor" }
         assertNull(section.creation)
         assertTrue(section.pullRequests.isEmpty())
-        assertEquals("abc1234", section.mainBuild!!.apk.commit)
+        assertEquals("abc1234", section.mainBuild!!.apk!!.commit)
     }
 
     @Test
@@ -492,6 +495,37 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun aRepoWhoseFirstMainBuildIsRunningShowsItWithNoApk() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds().apply { run = MainRun("new5678", "https://example.com/run") }
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+
+        val main = viewModel.uiState.value.repos.single().mainBuild!!
+        assertEquals(null, main.apk)
+        assertEquals("new5678", main.building!!.commit)
+    }
+
+    @Test
+    fun theMainBuildStaysWhileCiReplacesItsApk() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds(listOf(apk("old1234"), null))
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        mainBuilds.run = MainRun("new5678", null)
+
+        viewModel.refresh()
+
+        val main = viewModel.uiState.value.repos.single().mainBuild!!
+        assertEquals("old1234", main.apk!!.commit)
+        assertEquals("new5678", main.building!!.commit)
+    }
+
+    @Test
+    fun aRunThatHasPublishedItsApkIsNoLongerBuilding() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds(listOf(apk("new5678"))).apply { run = MainRun("new5678", null) }
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+
+        assertEquals(null, viewModel.uiState.value.repos.single().mainBuild!!.building)
+    }
+
+    @Test
     fun aRepoWithAMainBuildShowsItsLatestBuild() = runTest(dispatcher) {
         val mainBuilds = FakeMainBuilds(listOf(apk("abc1234")))
         val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
@@ -507,12 +541,12 @@ class HomeViewModelTest {
         val mainBuilds = FakeMainBuilds(listOf(apk("old1234"), apk("new5678")))
         val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
         advanceUntilIdle()
-        assertEquals("old1234", viewModel.uiState.value.repos.single().mainBuild!!.apk.commit)
+        assertEquals("old1234", viewModel.uiState.value.repos.single().mainBuild!!.apk!!.commit)
 
         viewModel.refresh()
         advanceUntilIdle()
 
-        assertEquals("new5678", viewModel.uiState.value.repos.single().mainBuild!!.apk.commit)
+        assertEquals("new5678", viewModel.uiState.value.repos.single().mainBuild!!.apk!!.commit)
     }
 
     @Test
