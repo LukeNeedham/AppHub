@@ -12,6 +12,7 @@ import com.lukeneedham.apphub.domain.InstallStatus
 import com.lukeneedham.apphub.domain.InstallTracker
 import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildSource
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.MainPhase
 import com.lukeneedham.apphub.domain.PullRequest
 import com.lukeneedham.apphub.domain.NewAppCreations
@@ -23,6 +24,7 @@ import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.HomeViewModel
+import com.lukeneedham.apphub.ui.MainLookup
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +112,9 @@ class HomeViewModelTest {
     /** Answers with [statuses] in turn, repeating the last; null stands for a repo without a main build. */
     private class FakeMainBuilds(var statuses: List<MainApk?> = listOf(null)) : MainBuildSource {
         var calls = 0
+        var run: MainRun? = null
         override suspend fun status(repo: String) = statuses[minOf(calls++, statuses.size - 1)]
+        override suspend fun running(repo: String) = run
     }
 
     /** Answers at once until [hold] is set, then only once [release] is completed. */
@@ -379,7 +383,7 @@ class HomeViewModelTest {
         val section = viewModel.uiState.value.repos.single { it.repo == "LukeNeedham/LyricTutor" }
         assertNull(section.creation)
         assertTrue(section.pullRequests.isEmpty())
-        assertEquals("abc1234", section.mainBuild!!.apk.commit)
+        assertEquals("abc1234", section.mainBuild!!.apk!!.commit)
     }
 
     @Test
@@ -485,10 +489,54 @@ class HomeViewModelTest {
 
     @Test
     fun aRepoWithoutAMainBuildHasNone() = runTest(dispatcher) {
-        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore("github_pat_x"))
         advanceUntilIdle()
 
         assertEquals(null, viewModel.uiState.value.repos.single().mainBuild)
+        assertEquals(MainLookup.Done, viewModel.uiState.value.repos.single().mainLookup)
+    }
+
+    @Test
+    fun withoutATokenAnAppSaysItNeedsOne() = runTest(dispatcher) {
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+
+        assertEquals(MainLookup.NoToken, viewModel.uiState.value.repos.single().mainLookup)
+    }
+
+    @Test
+    fun aRepoWhoseFirstMainBuildIsRunningShowsItWithNoApk() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds().apply { run = MainRun("new5678", "https://example.com/run") }
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        advanceUntilIdle()
+
+        val main = viewModel.uiState.value.repos.single().mainBuild!!
+        assertEquals(null, main.apk)
+        assertEquals("new5678", main.building!!.commit)
+    }
+
+    @Test
+    fun theMainBuildStaysWhileCiReplacesItsApk() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds(listOf(apk("old1234"), null))
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        advanceUntilIdle()
+        mainBuilds.run = MainRun("new5678", null)
+
+        viewModel.refresh()
+        advanceUntilIdle()
+
+        val main = viewModel.uiState.value.repos.single().mainBuild!!
+        assertEquals("old1234", main.apk!!.commit)
+        assertEquals("new5678", main.building!!.commit)
+    }
+
+    @Test
+    fun aRunThatHasPublishedItsApkIsNoLongerBuilding() = runTest(dispatcher) {
+        val mainBuilds = FakeMainBuilds(listOf(apk("new5678"))).apply { run = MainRun("new5678", null) }
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
+        advanceUntilIdle()
+
+        assertEquals(null, viewModel.uiState.value.repos.single().mainBuild!!.building)
     }
 
     @Test
@@ -499,7 +547,7 @@ class HomeViewModelTest {
 
         val main = viewModel.uiState.value.repos.single().mainBuild!!
         assertEquals(MainPhase.Ready, main.phase)
-        assertEquals("LukeNeedham_FlagTutor-main-abc1234.apk", main.offer.fileName)
+        assertEquals("LukeNeedham_FlagTutor-main-abc1234.apk", main.offer!!.fileName)
     }
 
     @Test
@@ -507,12 +555,12 @@ class HomeViewModelTest {
         val mainBuilds = FakeMainBuilds(listOf(apk("old1234"), apk("new5678")))
         val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore(), mainBuilds)
         advanceUntilIdle()
-        assertEquals("old1234", viewModel.uiState.value.repos.single().mainBuild!!.apk.commit)
+        assertEquals("old1234", viewModel.uiState.value.repos.single().mainBuild!!.apk!!.commit)
 
         viewModel.refresh()
         advanceUntilIdle()
 
-        assertEquals("new5678", viewModel.uiState.value.repos.single().mainBuild!!.apk.commit)
+        assertEquals("new5678", viewModel.uiState.value.repos.single().mainBuild!!.apk!!.commit)
     }
 
     @Test

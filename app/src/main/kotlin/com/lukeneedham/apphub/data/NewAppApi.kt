@@ -159,4 +159,5 @@ data class WorkflowRunDto(
     @SerialName("html_url") val htmlUrl: String? = null,
     /** The `run-name` of the workflow. */
     @SerialName("display_title") val displayTitle: String? = null,
+    @SerialName("head_sha") val headSha: String? = null,
 )

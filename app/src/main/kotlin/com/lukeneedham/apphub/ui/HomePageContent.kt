@@ -596,42 +596,7 @@ internal fun RepoCard(
                             onClick = onOpenMore,
                         )
                     }
-                    // The build of main has a row of its own: it does not fit beside the buttons
-                    if (section.mainBuild != null || section.productionUrl != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                if (section.mainBuild != null) "Main" else "Production",
-                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                                fontWeight = FontWeight.Medium,
-                                color = AppTheme.current.colors.text.secondary,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            section.mainBuild?.let { item ->
-                                StatusControl(
-                                    controlOf(item),
-                                    onDownload = { mainBuild.download(item.repo) },
-                                    onCancel = { mainBuild.cancelDownload(item.repo) },
-                                    onInstall = { mainBuild.install(item.repo) },
-                                    onOpen = { mainBuild.open(item.repo) },
-                                )
-                            }
-                            // A website has no APK: its pill opens the production deployment
-                            section.productionUrl?.let { url ->
-                                StatusControl(
-                                    productionControl(AppTheme.current.colors),
-                                    onDownload = {},
-                                    onCancel = {},
-                                    onInstall = {},
-                                    onOpen = {},
-                                    onOpenPreview = { uriHandler.openUri(url) },
-                                )
-                            }
-                        }
-                    }
-                    section.mainBuild?.let { item -> MainBuildErrors(item) }
+                    MainBuildRow(section, mainBuild)
                 }
             }
         }
@@ -733,22 +698,6 @@ private fun PullRequestRow(
                 color = AppTheme.current.colors.status.failed,
             )
         }
-    }
-}
-
-/** The failed download of the main build, under the row of buttons. */
-@Composable
-private fun MainBuildErrors(item: MainBuildItem) {
-    val downloadFailed = item.download as? DownloadState.Failed ?: return
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            "Download failed: ${downloadFailed.message}",
-            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-            color = AppTheme.current.colors.status.failed,
-        )
     }
 }
 
@@ -1032,14 +981,25 @@ internal fun controlOf(item: PullRequestItem): Control {
 internal fun controlOf(item: MainBuildItem): Control {
     val colors = AppTheme.current.colors
     val installed = item.install == InstallStatus.Installed
+    val openRun = if (item.building?.url != null) OpenRunAction else null
+    // The published APK is older than what is being built
+    val isStale = item.building != null && item.apk != null
     val build = when {
+        item.building != null -> Control("Building", colors.status.building, openRun)
         installed -> Control("Installed", colors.status.installed)
         item.install == InstallStatus.DifferentBuild -> Control("Update ready", colors.action)
         else -> Control("Ready", colors.action)
     }
-    val built = ApkDetail(item.apk.builtAtMillis, item.apk.builtAtMillis?.let(::formatTimestamp))
-    return transferControl(item.download, build, build, installed, hasApk = true, isStale = false, colors = colors)
+    val offered = if (isStale) Control(STALE_BUILD, colors.status.stale) else build
+    val built = item.apk?.let { apk -> ApkDetail(apk.builtAtMillis, apk.builtAtMillis?.let(::formatTimestamp)) }
+    val control = transferControl(item.download, build, offered, installed, hasApk = item.apk != null, isStale = isStale, colors = colors)
         .aboutApk(built)
+    // As for a PR: the first action takes the stale build, the second opens the run that is replacing it
+    return if (control.text == STALE_BUILD && control.trailing is Trailing.Action && openRun != null) {
+        control.copy(secondary = openRun)
+    } else {
+        control
+    }
 }
 
 /** [build] with what a press does next, given the state of the download of the APK on offer ([offered]). */

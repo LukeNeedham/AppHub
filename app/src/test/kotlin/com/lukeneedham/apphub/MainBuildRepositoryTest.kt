@@ -6,7 +6,9 @@ import com.lukeneedham.apphub.data.GithubApi
 import com.lukeneedham.apphub.data.IssueDto
 import com.lukeneedham.apphub.data.MainBuildRepository
 import com.lukeneedham.apphub.data.ReleaseDto
+import com.lukeneedham.apphub.data.WorkflowRunDto
 import com.lukeneedham.apphub.domain.MainApk
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.RateLimitInfo
 import com.lukeneedham.apphub.domain.TokenStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +27,8 @@ class MainBuildRepositoryTest {
         var stackMap: Map<String, String> = emptyMap(),
     ) : GithubApi {
         var releaseCalls = 0
+        var runs: List<WorkflowRunDto> = emptyList()
+        override suspend fun mainRuns(repo: String) = runs
         var urlCalls = 0
         override suspend fun productionUrls(): Map<String, String> {
             urlCalls++
@@ -95,6 +99,29 @@ class MainBuildRepositoryTest {
 
         api.release = release()
         clock += 11 * 60 * 1000
+
+        assertEquals(sha, repository.status("o/r")!!.commit)
+    }
+
+    @Test
+    fun `a run of the main build that has not completed is running`() = runTest {
+        val api = FakeApi().apply { runs = listOf(WorkflowRunDto(status = "queued", htmlUrl = "https://x", headSha = sha)) }
+        assertEquals(MainRun(sha, "https://x"), MainBuildRepository(api, FakeTokenStore()).running("o/r"))
+
+        api.runs = listOf(WorkflowRunDto(status = "completed", htmlUrl = "https://x", headSha = sha))
+        assertNull(MainBuildRepository(api, FakeTokenStore()).running("o/r"))
+    }
+
+    @Test
+    fun `the release of a repo that was building is read again at once`() = runTest {
+        val api = FakeApi(release = null).apply { runs = listOf(WorkflowRunDto(status = "in_progress", headSha = sha)) }
+        val repository = MainBuildRepository(api, FakeTokenStore()) { 0L }
+        repository.running("o/r")
+        assertNull(repository.status("o/r"))
+
+        api.release = release()
+        api.runs = emptyList()
+        repository.running("o/r")
 
         assertEquals(sha, repository.status("o/r")!!.commit)
     }

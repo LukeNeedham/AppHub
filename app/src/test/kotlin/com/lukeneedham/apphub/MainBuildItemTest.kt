@@ -30,7 +30,7 @@ class MainBuildItemTest {
 
     @Test
     fun `the offer is named after the repo and the commit`() {
-        val offer = item().offer
+        val offer = item().offer!!
         assertEquals("LukeNeedham/FlagTutor@main", offer.key)
         assertEquals("abcdef1234567", offer.buildId)
         assertEquals("LukeNeedham_FlagTutor-main-abcdef1234567.apk", offer.fileName)

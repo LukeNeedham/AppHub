@@ -6,6 +6,9 @@ const val MAIN_BRANCH = "main"
 /** The rolling pre-release every app's main build publishes the debug APK to (ci-workflows `android_main_build.yml`). */
 const val MAIN_RELEASE_TAG = "main-build"
 
+/** The stacks of `apps.json` that are websites: they have no APK. */
+val WEBSITE_STACKS = setOf("next-js", "web-toy")
+
 /** The one asset of [MAIN_RELEASE_TAG]: the APK. */
 const val MAIN_APK_ASSET = "app-debug.apk"
 
@@ -16,10 +19,19 @@ const val MAIN_APK_ASSET = "app-debug.apk"
  */
 data class MainApk(val commit: String, val downloadUrl: String, val builtAtMillis: Long? = null)
 
+/** A build of main that CI is running: of [commit], with its run on GitHub at [url]. */
+data class MainRun(val commit: String?, val url: String?)
+
 /** Where the builds of main come from. */
 interface MainBuildSource {
     /** The latest main build of the repo; null when it has none (no such release), or when there is no token to ask with. */
     suspend fun status(repo: String): MainApk?
+
+    /**
+     * The build of main that is queued or running now; null when there is none, when it cannot be read, or for a website, which has
+     * no APK. Ask before [status], so that the release of a repo that is building is read anew.
+     */
+    suspend fun running(repo: String): MainRun? = null
 
     /**
      * The production deployment of a website (stack `next-js`): the `productionUrl` of its entry in `apps.json` of the common repo.
@@ -46,17 +58,21 @@ data class ApkOffer(val key: String, val repo: String, val buildId: String, val 
 
 enum class MainPhase { Ready, Installed }
 
-/** The latest main build of one repo as the home screen shows it. */
+/**
+ * The latest main build of one repo as the home screen shows it. [apk] is the published one, null when there is none to offer yet;
+ * [building] is the run that is making a newer one, if any.
+ */
 data class MainBuildItem(
     val repo: String,
-    val apk: MainApk,
+    val apk: MainApk?,
     val download: DownloadState,
     val install: InstallStatus,
+    val building: MainRun? = null,
 ) {
     val key: String get() = mainKey(repo)
 
-    val offer: ApkOffer
-        get() = ApkOffer(key, repo, apk.commit, "${repo.replace('/', '_')}-main-${apk.commit}.apk")
+    val offer: ApkOffer?
+        get() = apk?.let { ApkOffer(key, repo, it.commit, "${repo.replace('/', '_')}-main-${it.commit}.apk") }
 
     val phase: MainPhase
         get() = if (install == InstallStatus.Installed) MainPhase.Installed else MainPhase.Ready

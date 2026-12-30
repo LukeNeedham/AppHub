@@ -2,6 +2,7 @@ package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.MAIN_APK_ASSET
 import com.lukeneedham.apphub.domain.MainApk
+import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.PullRequestState
 import java.time.Instant
 
@@ -66,6 +67,12 @@ internal fun ReleaseDto.toMainApk(): MainApk? {
     val commit = COMMIT_LINE.find(body.orEmpty())?.groupValues?.get(1) ?: return null
     val builtAt = asset.createdAt?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
     return MainApk(commit, downloadUrl, builtAt)
+}
+
+/** Null unless the run is still to finish: `queued`, `in_progress`, `waiting` and the like. */
+internal fun WorkflowRunDto.toMainRun(): MainRun? {
+    if (status == null || status == "completed") return null
+    return MainRun(headSha, htmlUrl)
 }
 
 /** A run of the New App workflow with the fields it is followed by. */

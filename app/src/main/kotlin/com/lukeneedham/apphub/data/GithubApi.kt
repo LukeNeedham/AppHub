@@ -1,6 +1,7 @@
 package com.lukeneedham.apphub.data
 
 import com.lukeneedham.apphub.domain.InvalidTokenException
+import com.lukeneedham.apphub.domain.MAIN_BRANCH
 import com.lukeneedham.apphub.domain.MAIN_RELEASE_TAG
 import com.lukeneedham.apphub.domain.MissingPermissionException
 import com.lukeneedham.apphub.domain.RateLimitException
@@ -68,6 +69,9 @@ interface GithubApi {
 
     /** The release `main-build` (the latest main build, replaced by CI on every push to main); null when the repo has none. */
     suspend fun mainRelease(repo: String): ReleaseDto?
+
+    /** The runs of the main build workflow (`build_main.yml`) on main, newest first; empty when the repo has none. */
+    suspend fun mainRuns(repo: String): List<WorkflowRunDto> = emptyList()
 
     /** The ISO-8601 instant the release tagged [tag] was published; null when there is no such release. */
     suspend fun releasePublishedAt(repo: String, tag: String): String?
@@ -216,6 +220,17 @@ class KtorGithubApi(
             null
         }
 
+    override suspend fun mainRuns(repo: String): List<WorkflowRunDto> =
+        try {
+            // Revalidated every time: a run starts with any push, and a 304 is free of the rate limit
+            get<WorkflowRunsDto>(
+                "https://api.github.com/repos/$repo/actions/workflows/$MAIN_WORKFLOW/runs?branch=$MAIN_BRANCH&per_page=1",
+                forceNetwork = true,
+            ).runs.orEmpty()
+        } catch (e: NotFoundException) {
+            emptyList()
+        }
+
     override suspend fun releasePublishedAt(repo: String, tag: String): String? =
         try {
             // A release does not change once published, so the HTTP cache may keep it
@@ -307,6 +322,7 @@ class KtorGithubApi(
     private companion object {
         const val COMMON_REPO = "LukeNeedham/ci-workflows"
         const val COMMON_APPS_FILE = "apps.json"
+        const val MAIN_WORKFLOW = "build_main.yml"
         const val REPOS_PER_PAGE = 100
         const val commonAppsKeptMs = 30_000L
     }
