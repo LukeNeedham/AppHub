@@ -59,16 +59,13 @@ private fun Steps(creation: NewAppCreation) {
     val labels = listOf("Create the repo", "Start its setup", "Wait for the run to appear", "Set the project up")
     NewAppCard {
         labels.forEachIndexed { index, label ->
-            val mark = when {
-                index < reached -> "✓"
-                index == reached && !creation.isFailed -> "…"
-                index == reached -> "✕"
-                else -> "·"
+            val state = when {
+                index < reached -> NewAppStepState.Done
+                index == reached && !creation.isFailed -> NewAppStepState.Running
+                index == reached -> NewAppStepState.Failed
+                else -> NewAppStepState.Pending
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(mark, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp), color = AppTheme.current.colors.text.secondary)
-                Text(label, style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp))
-            }
+            NewAppStepRow(label, state)
         }
     }
 }
