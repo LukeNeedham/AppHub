@@ -489,11 +489,19 @@ class HomeViewModelTest {
 
     @Test
     fun aRepoWithoutAMainBuildHasNone() = runTest(dispatcher) {
-        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore("github_pat_x"))
         advanceUntilIdle()
 
         assertEquals(null, viewModel.uiState.value.repos.single().mainBuild)
         assertEquals(MainLookup.Done, viewModel.uiState.value.repos.single().mainLookup)
+    }
+
+    @Test
+    fun withoutATokenAnAppSaysItNeedsOne() = runTest(dispatcher) {
+        val viewModel = viewModel(FakeSource(listOf(pr(1))), FakeDownloader(), FakeInstaller(), FakeTokenStore())
+        advanceUntilIdle()
+
+        assertEquals(MainLookup.NoToken, viewModel.uiState.value.repos.single().mainLookup)
     }
 
     @Test
