@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj27F6rP5rpiRqWTxzZz",
+  "description": "New project now offers **Blank** (`blank`): a repo with only a README, with no builds and no CI.\n\nMerge after LukeNeedham/ci-workflows#191, which adds the option to `new_app.yml`; until then a dispatch with `blank` is refused.",
+  "testing": [
+    "Open the New project page and check that Blank is offered under Built with.",
+    "Choose Blank and type a project name: no package name is shown under it.",
+    "After the ci-workflows PR is merged, create a public blank project and check that the repo holds only a README and the project shows in AppHub."
+  ]
+}

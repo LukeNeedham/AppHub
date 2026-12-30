@@ -11,8 +11,8 @@ class NewAppStackTest {
 
     @Test
     fun `the ids are the ones the workflow takes as its stack input`() {
-        // `stack` of `.github/workflows/new_app.yml` in ci-workflows: options [kmp, webview, next-js, web-toy]
-        assertEquals(listOf("kmp", "webview", "next-js", "web-toy"), NewAppStack.entries.map { it.id })
+        // `stack` of `.github/workflows/new_app.yml` in ci-workflows: options [kmp, webview, next-js, web-toy, blank]
+        assertEquals(listOf("kmp", "webview", "next-js", "web-toy", "blank"), NewAppStack.entries.map { it.id })
     }
 
     @Test
@@ -32,6 +32,7 @@ class NewAppStackTest {
         assertTrue(NewAppStack.Webview.hasAndroidPackage)
         assertFalse(NewAppStack.NextJs.hasAndroidPackage)
         assertFalse(NewAppStack.WebToy.hasAndroidPackage)
+        assertFalse(NewAppStack.Blank.hasAndroidPackage)
     }
 
     @Test
@@ -46,6 +47,7 @@ class NewAppStackTest {
         assertEquals("MySite, a website", NewAppStack.NextJs.repoDescription("MySite"))
         assertEquals("MyWrapper, an Android app that wraps a web page", NewAppStack.Webview.repoDescription("MyWrapper"))
         assertEquals("MyToy, a web toy", NewAppStack.WebToy.repoDescription("MyToy"))
+        assertEquals("MyNotes, a blank project", NewAppStack.Blank.repoDescription("MyNotes"))
     }
 
     @Test
