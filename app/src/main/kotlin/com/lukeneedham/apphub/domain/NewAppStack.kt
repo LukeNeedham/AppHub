@@ -26,6 +26,11 @@ enum class NewAppStack(val id: String, val title: String, val description: Strin
         title = "Web toy",
         description = "A cheap, disposable web app with no architecture to follow. Only a preview on Vercel for every pull request.",
     ),
+    Blank(
+        id = "blank",
+        title = "Blank",
+        description = "Only a repo with a README, for something that is not code. No builds and no CI.",
+    ),
     ;
 
     /** Whether the project has an Android package (`com.lukeneedham.<name>`): a website has none. */
@@ -40,5 +45,6 @@ enum class NewAppStack(val id: String, val title: String, val description: Strin
         Webview -> "$name, an Android app that wraps a web page"
         NextJs -> "$name, a website"
         WebToy -> "$name, a web toy"
+        Blank -> "$name, a blank project"
     }
 }
