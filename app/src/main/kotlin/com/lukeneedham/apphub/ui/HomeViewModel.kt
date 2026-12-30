@@ -50,12 +50,16 @@ data class PullRequestItem(
     val install: InstallStatus,
 )
 
+/** How far the look up of an app's main build has got, which is what its row says while it has no build to show. */
+enum class MainLookup { Loading, Done, Failed, NoToken }
+
 /** One repo and its open pull requests, of which there may be none. */
 data class RepoSection(
     val repo: String,
     val pullRequests: List<PullRequestItem>,
     /** Null when the repo has no main build (no `main-build` release), or there is no token to look it up with. */
     val mainBuild: MainBuildItem? = null,
+    val mainLookup: MainLookup = MainLookup.Loading,
     /** The production deployment of a website; null for an app, or a website with no URL set. */
     val productionUrl: String? = null,
     /** The `stack` of the app in `apps.json` (`kmp`, `next-js`, `web-toy`, `webview`); null while unknown. */
@@ -96,6 +100,7 @@ class HomeViewModel(
     private var loadsSinceMainBuilds = 0
     private var mainApks = emptyMap<String, MainApk>()
     private var mainRuns = emptyMap<String, MainRun>()
+    private var mainLookups = emptyMap<String, MainLookup>()
     private var productionUrls = emptyMap<String, String>()
     private var stacks = emptyMap<String, String>()
     private var unsentNotes = emptyMap<String, Int>()
@@ -110,7 +115,12 @@ class HomeViewModel(
         // Downloads and installs started here or on a PR's own page
         viewModelScope.launch { downloads.changes.drop(1).collect { publish() } }
         // A new or removed token changes what GitHub allows and shows: load again
-        viewModelScope.launch { tokenStore.token.drop(1).collect { refresh() } }
+        viewModelScope.launch {
+            tokenStore.token.drop(1).collect {
+                mainLookups = emptyMap()
+                refresh()
+            }
+        }
         // A PR merged from its page is gone from the lists at once, with no load
         viewModelScope.launch {
             source.merges.collect { key ->
@@ -289,6 +299,8 @@ class HomeViewModel(
                         throw e
                     } catch (e: Exception) {
                         Logger.e("Could not load the main build of $repo", e)
+                        // What an earlier look up found still stands
+                        if (mainLookups[repo] != MainLookup.Done) mainLookups = mainLookups + (repo to MainLookup.Failed)
                     }
                 }
             }.awaitAll()
@@ -296,6 +308,7 @@ class HomeViewModel(
     }
 
     private fun applyMain(repo: String, run: MainRun?, apk: MainApk?, productionUrl: String?, stack: String?) {
+        mainLookups = mainLookups + (repo to MainLookup.Done)
         stacks = if (stack == null) stacks - repo else stacks + (repo to stack)
         mainRuns = if (run == null) mainRuns - repo else mainRuns + (repo to run)
         mainApks = when {
@@ -333,11 +346,18 @@ class HomeViewModel(
         val created = notListed.filter { it.isDone }
             .map { RepoSection(repo = it.repo, pullRequests = emptyList(), mainBuild = mainItem(it.repo), productionUrl = productionUrls[it.repo], stack = stacks[it.repo]) }
         val sections = (withPullRequests + withNone + created + creating).map {
-            it.copy(unsentNotes = unsentNotes[it.repo] ?: 0, wishlistItems = wishlistCache.get(it.repo)?.size ?: 0)
+            it.copy(
+                mainLookup = mainLookupOf(it.repo),
+                unsentNotes = unsentNotes[it.repo] ?: 0,
+                wishlistItems = wishlistCache.get(it.repo)?.size ?: 0,
+            )
         }
         watchNotes(sections.filter { it.creation == null }.map { it.repo })
         _uiState.value = HomeUiState(isLoading = isLoading, error = error, repos = sections)
     }
+
+    private fun mainLookupOf(repo: String): MainLookup =
+        if (tokenStore.token.value == null) MainLookup.NoToken else mainLookups[repo] ?: MainLookup.Loading
 
     /** Follows the notes of each app once, to count the open ones. A failure is logged and leaves the count at zero. */
     private fun watchNotes(repos: List<String>) {

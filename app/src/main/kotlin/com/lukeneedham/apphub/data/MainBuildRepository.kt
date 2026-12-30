@@ -4,6 +4,7 @@ import com.lukeneedham.apphub.domain.MainApk
 import com.lukeneedham.apphub.domain.MainBuildSource
 import com.lukeneedham.apphub.domain.MainRun
 import com.lukeneedham.apphub.domain.TokenStore
+import com.lukeneedham.apphub.domain.WEBSITE_STACKS
 import com.lukeneedham.apphub.domain.normalizeProductionUrl
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.sync.Mutex
@@ -31,7 +32,7 @@ class MainBuildRepository(
     override suspend fun running(repo: String): MainRun? {
         if (tokenStore.token.value == null) return null
         val run = try {
-            if (stack(repo) in websiteStacks) null else api.mainRuns(repo).firstOrNull()?.toMainRun()
+            if (stack(repo) in WEBSITE_STACKS) null else api.mainRuns(repo).firstOrNull()?.toMainRun()
         } catch (e: IOException) {
             // A token without the Actions permission still shows the published build
             Logger.w("Could not read the main build runs of $repo", e)
@@ -89,6 +90,5 @@ class MainBuildRepository(
 
     private companion object {
         const val RECHECK_MS = 10 * 60 * 1000L
-        val websiteStacks = setOf("next-js", "web-toy")
     }
 }

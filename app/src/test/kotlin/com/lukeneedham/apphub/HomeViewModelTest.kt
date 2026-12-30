@@ -24,6 +24,7 @@ import com.lukeneedham.apphub.domain.DisplaySettings
 import com.lukeneedham.apphub.domain.TokenStore
 import com.lukeneedham.apphub.ui.ApkDownloads
 import com.lukeneedham.apphub.ui.HomeViewModel
+import com.lukeneedham.apphub.ui.MainLookup
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -492,6 +493,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(null, viewModel.uiState.value.repos.single().mainBuild)
+        assertEquals(MainLookup.Done, viewModel.uiState.value.repos.single().mainLookup)
     }
 
     @Test

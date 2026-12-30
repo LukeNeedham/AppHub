@@ -1,10 +1,11 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj25yBckyqiNfB6j4S4J",
-  "description": "The main build pill now shows while a build of `main` is running, instead of sometimes showing nothing.\n\n- **Building** when there is no APK to offer yet, with a button that opens the run.\n- **Stale build** when an older APK is published and not installed: download it, or open the run.\n- **Building** with *Open* when the published build is the installed one.\n\nThe pill could vanish because it only existed when the `main-build` release had an APK. CI replaces that APK during a build, and a check that landed in that moment hid the pill for 10 minutes.\n\nReading the runs needs the Actions permission on the token. Without it the pill works as before.",
+  "description": "The main build pill now shows while a build of `main` is running, instead of sometimes showing nothing.\n\n- **Building** when there is no APK to offer yet, with a button that opens the run.\n- **Stale build** when an older APK is published and not installed: download it, or open the run.\n- **Building** with *Open* when the published build is the installed one.\n\nAn app's card now always has its Main row, so it no longer appears late: the pill reads *Loading…* until the build is known, then *No build*, *Not loaded* or *Token needed* when there is nothing to offer.\n\nThe pill could vanish because it only existed when the `main-build` release had an APK. CI replaces that APK during a build, and a check that landed in that moment hid the pill for 10 minutes.\n\nReading the runs needs the Actions permission on the token. Without it the pill works as before.",
   "testing": [
     "With a token in Settings that has the Actions permission, push or merge a change to the main branch of an app, then pull to refresh that app on Home: its Main pill reads Building or Stale build.",
     "Press the Open icon next to the running build: the GitHub Actions run opens.",
-    "Wait for the build to finish with Home open: the Main pill changes to Ready, Update ready or Installed without a manual refresh."
+    "Wait for the build to finish with Home open: the Main pill changes to Ready, Update ready or Installed without a manual refresh.",
+    "Close AppHub and open it again: each app card has its Main row at once, reading Loading… and then changing to the build's status without the card changing height."
   ]
 }

@@ -596,43 +596,7 @@ internal fun RepoCard(
                             onClick = onOpenMore,
                         )
                     }
-                    // The build of main has a row of its own: it does not fit beside the buttons
-                    if (section.mainBuild != null || section.productionUrl != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                if (section.mainBuild != null) "Main" else "Production",
-                                style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
-                                fontWeight = FontWeight.Medium,
-                                color = AppTheme.current.colors.text.secondary,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            section.mainBuild?.let { item ->
-                                StatusControl(
-                                    controlOf(item),
-                                    onDownload = { mainBuild.download(item.repo) },
-                                    onCancel = { mainBuild.cancelDownload(item.repo) },
-                                    onInstall = { mainBuild.install(item.repo) },
-                                    onOpen = { mainBuild.open(item.repo) },
-                                    onOpenRun = { item.building?.url?.let(uriHandler::openUri) },
-                                )
-                            }
-                            // A website has no APK: its pill opens the production deployment
-                            section.productionUrl?.let { url ->
-                                StatusControl(
-                                    productionControl(AppTheme.current.colors),
-                                    onDownload = {},
-                                    onCancel = {},
-                                    onInstall = {},
-                                    onOpen = {},
-                                    onOpenPreview = { uriHandler.openUri(url) },
-                                )
-                            }
-                        }
-                    }
-                    section.mainBuild?.let { item -> MainBuildErrors(item) }
+                    MainBuildRow(section, mainBuild)
                 }
             }
         }
@@ -734,22 +698,6 @@ private fun PullRequestRow(
                 color = AppTheme.current.colors.status.failed,
             )
         }
-    }
-}
-
-/** The failed download of the main build, under the row of buttons. */
-@Composable
-private fun MainBuildErrors(item: MainBuildItem) {
-    val downloadFailed = item.download as? DownloadState.Failed ?: return
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            "Download failed: ${downloadFailed.message}",
-            style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp),
-            color = AppTheme.current.colors.status.failed,
-        )
     }
 }
 

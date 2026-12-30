@@ -6,6 +6,9 @@ const val MAIN_BRANCH = "main"
 /** The rolling pre-release every app's main build publishes the debug APK to (ci-workflows `android_main_build.yml`). */
 const val MAIN_RELEASE_TAG = "main-build"
 
+/** The stacks of `apps.json` that are websites: they have no APK. */
+val WEBSITE_STACKS = setOf("next-js", "web-toy")
+
 /** The one asset of [MAIN_RELEASE_TAG]: the APK. */
 const val MAIN_APK_ASSET = "app-debug.apk"
 

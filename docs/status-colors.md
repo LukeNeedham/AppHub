@@ -81,7 +81,7 @@ they have, if any. The pill's own action icons still run their action with one p
 
 The main build of a repo sits in the row of buttons at the top of its card, after the GitHub and Claude buttons. It is the
 **latest build of `main`**: the APK of the release `main-build`, which the CI of the repo replaces on every push to `main`. A
-repo without that release, and with no build of `main` running, shows nothing. AppHub never starts a build. While the newest run of
+An app always has the row: with no build to show its grey pill reads **Loading…** while it is looked up, then **No build**, **Not loaded** (the look up failed) or **Token needed**. A website has no such pill. AppHub never starts a build. While the newest run of
 `build_main.yml` on `main` has not completed (read with the token, which needs the Actions permission), the pill says so, as a PR's
 does. A website is not asked. It uses the same pill, from `controlOf(MainBuildItem)`, with these states:
 

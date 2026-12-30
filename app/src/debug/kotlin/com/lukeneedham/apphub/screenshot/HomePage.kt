@@ -18,6 +18,7 @@ import com.lukeneedham.apphub.ui.AppPageContent
 import com.lukeneedham.apphub.ui.HomePageContent
 import com.lukeneedham.apphub.ui.HomeUiState
 import com.lukeneedham.apphub.ui.MainBuildActions
+import com.lukeneedham.apphub.ui.MainLookup
 import com.lukeneedham.apphub.ui.PullRequestItem
 import com.lukeneedham.apphub.ui.RepoSection
 import com.lukeneedham.apphub.ui.theme.AppTheme
@@ -87,6 +88,7 @@ private fun HomePageScreenshot() {
             ),
             RepoSection(
                 repo = "LukeNeedham/VideoDiary",
+                mainLookup = MainLookup.Done,
                 pullRequests = listOf(
                     PullRequestItem(
                         pr = PullRequest(
