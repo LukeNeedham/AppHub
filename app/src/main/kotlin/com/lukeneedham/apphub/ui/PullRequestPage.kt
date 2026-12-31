@@ -75,7 +75,7 @@ fun PullRequestPage(
         sendSlot = sendSlot,
         demoVideo = { clip, autoplay, onFullScreen, modifier ->
             val video = rememberDemoVideo(clip.url, clip.timelineUrl, startMillis = 0, autoplay = autoplay)
-            DemoVideoContent(
+            DemoInlinePlayer(
                 state = video.state,
                 timeline = video.timeline,
                 surface = { DemoSurface(video.playback.player) },

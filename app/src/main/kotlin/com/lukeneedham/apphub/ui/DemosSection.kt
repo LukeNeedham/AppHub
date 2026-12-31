@@ -1,9 +1,10 @@
 package com.lukeneedham.apphub.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,8 +26,8 @@ import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
- * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player on the left, half the width, the list of demos on the right, and
- * under the player the link to the test of the demo in it ([onOpenTest]). Only one demo can be watched at a time, so tapping one in the list ([onSelect]) puts it in the player. [selectedIndex] is the demo in
+ * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player across the page, under it the demos in a row that scrolls
+ * sideways, and under them the link to the test of the demo in the player ([onOpenTest]). Only one demo can be watched at a time, so tapping one in the row ([onSelect]) puts it in the player. [selectedIndex] is the demo in
  * the player (the first one until another is picked), and [player] draws the player of that clip into the space it is given. Draws nothing for a PR without demos, and
  * says so while CI still records.
  */
@@ -51,20 +52,14 @@ internal fun DemosSection(
             )
         }
         if (demos.clips.isNotEmpty()) {
-            // The player takes the left half and the list is on the right; the link to the test of the playing demo is under the player
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    if (selected != null) {
-                        player(selected, Modifier)
-                        DemoTestLink(selected.test, onOpen = { onOpenTest(selected) })
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    demos.clips.forEachIndexed { index, clip ->
-                        DemoListItem(clip, selected = index == selectedIndex, onClick = { onSelect(index) })
-                    }
+            // The player with its steps across the page, under it the demos to pick from, and the link to the test of the one playing
+            if (selected != null) player(selected, Modifier)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(demos.clips) { index, clip ->
+                    DemoListItem(clip, selected = index == selectedIndex, onClick = { onSelect(index) }, modifier = Modifier.width(160.dp))
                 }
             }
+            if (selected != null) DemoTestLink(selected.test, onOpen = { onOpenTest(selected) })
         }
     }
 }
@@ -84,7 +79,7 @@ private val clips = listOf(
 )
 
 private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifier ->
-    DemoVideoContent(
+    DemoInlinePlayer(
         DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 6_000, durationMillis = 21_000),
         timeline = timeline,
         surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
@@ -127,10 +122,10 @@ private fun PreviewRecordingWithClips() {
 private fun PreviewFailedToLoad() {
     AppTheme {
         DemosSection(PullRequestDemos(clips.take(2)), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = { _, modifier ->
-            DemoVideoContent(
+            DemoInlinePlayer(
                 DemoPlaybackState().failed(DemoFailure.NotFound),
                 timeline = null,
-                surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
+                surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
                 modifier = modifier,
             )
         })

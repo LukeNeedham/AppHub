@@ -22,9 +22,7 @@ fun DemoPlayerPage(repo: String, number: Int, index: Int, startMillis: Long, onB
                 onPlayPause = { if (video.state.isPlaying) video.playback.pause() else video.playback.play() },
                 onSeek = video.playback::seekTo,
                 onRetry = video.retry,
-                onFullScreen = null,
                 modifier = modifier,
-                fillAvailableHeight = true,
             )
         },
         onBack = onBack,
