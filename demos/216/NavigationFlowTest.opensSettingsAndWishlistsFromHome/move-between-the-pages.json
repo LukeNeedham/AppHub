@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "test": "NavigationFlowTest.opensSettingsAndWishlistsFromHome",
+  "demo": "Move between the pages",
+  "video": {
+    "width": 720,
+    "height": 1600,
+    "durationMs": 19867
+  },
+  "steps": [
+    {
+      "startMs": 503,
+      "endMs": 4028,
+      "kind": "tap",
+      "caption": "Tap: Settings button",
+      "tag": "HomePage.settingsButton",
+      "bounds": {
+        "left": 0.7667,
+        "top": 0.0667,
+        "right": 0.8639,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 4028,
+      "endMs": 5594,
+      "kind": "assert",
+      "caption": "See: Settings title",
+      "tag": "SettingsPage.title",
+      "bounds": {
+        "left": 0.137,
+        "top": 0.0729,
+        "right": 0.3333,
+        "bottom": 0.1038
+      }
+    },
+    {
+      "startMs": 5594,
+      "endMs": 7629,
+      "kind": "tap",
+      "caption": "Tap: Back button",
+      "tag": "SettingsPage.backButton",
+      "bounds": {
+        "left": 0.0204,
+        "top": 0.0667,
+        "right": 0.1176,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 7629,
+      "endMs": 9195,
+      "kind": "assert",
+      "caption": "See: All wishlists button",
+      "tag": "HomePage.wishlistsButton",
+      "bounds": {
+        "left": 0.65,
+        "top": 0.0667,
+        "right": 0.7472,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 9195,
+      "endMs": 11045,
+      "kind": "tap",
+      "caption": "Tap: All wishlists button",
+      "tag": "HomePage.wishlistsButton",
+      "bounds": {
+        "left": 0.65,
+        "top": 0.0667,
+        "right": 0.7472,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 11045,
+      "endMs": 12712,
+      "kind": "assert",
+      "caption": "See: All wishlists title",
+      "tag": "AllWishlistsPage.title",
+      "bounds": {
+        "left": 0.137,
+        "top": 0.0729,
+        "right": 0.4213,
+        "bottom": 0.1038
+      }
+    },
+    {
+      "startMs": 12712,
+      "endMs": 14878,
+      "kind": "tap",
+      "caption": "Tap: Back button",
+      "tag": "AllWishlistsPage.backButton",
+      "bounds": {
+        "left": 0.0204,
+        "top": 0.0667,
+        "right": 0.1176,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 14878,
+      "endMs": 16483,
+      "kind": "assert",
+      "caption": "See: Settings button",
+      "tag": "HomePage.settingsButton",
+      "bounds": {
+        "left": 0.7667,
+        "top": 0.0667,
+        "right": 0.8639,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 16483,
+      "endMs": 18428,
+      "kind": "tap",
+      "caption": "Tap: Settings button",
+      "tag": "HomePage.settingsButton",
+      "bounds": {
+        "left": 0.7667,
+        "top": 0.0667,
+        "right": 0.8639,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 18428,
+      "endMs": 19867,
+      "kind": "assert",
+      "caption": "See: Settings title",
+      "tag": "SettingsPage.title",
+      "bounds": {
+        "left": 0.137,
+        "top": 0.0729,
+        "right": 0.3333,
+        "bottom": 0.1038
+      }
+    }
+  ]
+}

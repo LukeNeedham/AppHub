@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "pr": 216,
+  "commit": "275cf182829c8ecd1f640c1578cb3820c92b5296",
+  "repo": "LukeNeedham/AppHub",
+  "clips": [
+    {
+      "test": "NavigationFlowTest.opensSettingsAndWishlistsFromHome",
+      "testId": "com.lukeneedham.apphub.uitest.flows.NavigationFlowTest#opensSettingsAndWishlistsFromHome",
+      "demo": "Move between the pages",
+      "file": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/move-between-the-pages.mp4",
+      "timeline": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/move-between-the-pages.json",
+      "durationSec": 19.87,
+      "steps": 10
+    },
+    {
+      "test": "NavigationFlowTest.opensSettingsAndWishlistsFromHome",
+      "testId": "com.lukeneedham.apphub.uitest.flows.NavigationFlowTest#opensSettingsAndWishlistsFromHome",
+      "demo": "Open all wishlists",
+      "file": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/open-all-wishlists.mp4",
+      "timeline": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/open-all-wishlists.json",
+      "durationSec": 4.87,
+      "steps": 2
+    }
+  ]
+}
