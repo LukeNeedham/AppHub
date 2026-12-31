@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 216,
-  "commit": "275cf182829c8ecd1f640c1578cb3820c92b5296",
+  "commit": "833a2c6b295c3e308c0e03d1c7d09195f6b2c8d8",
   "repo": "LukeNeedham/AppHub",
   "clips": [
     {
@@ -10,7 +10,7 @@
       "demo": "Move between the pages",
       "file": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/move-between-the-pages.mp4",
       "timeline": "NavigationFlowTest.opensSettingsAndWishlistsFromHome/move-between-the-pages.json",
-      "durationSec": 19.87,
+      "durationSec": 18.37,
       "steps": 10
     },
     {
