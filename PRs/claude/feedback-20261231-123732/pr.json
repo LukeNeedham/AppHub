@@ -1,16 +1,17 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj233U1kqjsDhx6vdfK7",
-  "description": "New layout for the demo videos on the PR page (feedback item `a3a7260b`).\n\n- The player spans the page: the video and its controls on the left, exactly as wide as the video, and the steps in all the width that is left.\n- Each step shows its name and the time it starts at; tapping one jumps to it. The list is as tall as the player, scrolls with a fade at the top and bottom while there is more, and scrolls to the step being played.\n- The demos to pick from are a row under the player that scrolls sideways, with title and length; the one in the player is highlighted. *View test* is under the row.\n- Full screen keeps the steps under the picture, now with times and the same fades.\n\n**Black bars in the video itself:** CI records at 720x1280 on a 1080x2400 emulator, so `screenrecord` adds bars at the sides of the picture. The player cannot remove those; the fix belongs in `scripts/demo_record.py` of ci-workflows.\n\n**First UI test:** `NavigationFlowTest` moves between Home, Settings and All wishlists, with two demos, so this PR records clips that can be watched in the new player (with the recording fix of ci-workflows#192). It adds `common-uitest` and tags on those three top bars.",
+  "description": "New layout for the demo videos on the PR page (feedback item `a3a7260b`).\n\n- The player spans the page: the video on the left, the steps in all the width that is left, and the controls under both, so the seek bar gets the full width.\n- The video is sized for the shape CI records (720x1600) before a clip has loaded, so switching demos no longer moves the layout (feedback item `02d9f026`).\n- Each step shows its name and the time it starts at; tapping one jumps to it. The list is as tall as the player, scrolls with a fade at the top and bottom while there is more, and scrolls to the step being played.\n- The demos to pick from are a row under the player that scrolls sideways, with title and length, all the same height; the one in the player is highlighted.\n- *View test* is an icon in the control bar, next to full screen, and opens the test on GitHub.\n- Full screen keeps the steps under the picture, now with times and the same fades.\n\n**First UI test:** `NavigationFlowTest` moves between Home, Settings and All wishlists, with two demos, so this PR records clips that can be watched in the new player (with the recording fix of ci-workflows#192). It adds `common-uitest` and tags on those three top bars.",
   "testing": [
-    "Open a pull request that has demo videos. Check that the video is on the left of the player and the steps fill the rest of the width beside it.",
+    "Open a pull request that has demo videos. Check that the video is on the left of the player, the steps fill the rest of the width beside it, and the controls run the full width under both.",
     "Check that each step shows its name and a time.",
     "Tap a step. Check that the video jumps to that step.",
     "Open a demo with more steps than fit. Check that the list scrolls, and fades at the top or bottom only when there are more steps that way.",
     "Play a long demo. Check that the list scrolls by itself to keep the step being played in view, and that the page itself does not move.",
-    "Check that the demos are in a row under the player, each with a title and length, and that the row scrolls sideways when they do not all fit.",
+    "Check that the demos are in a row under the player, each with a title and length, all the same height, and that the row scrolls sideways when they do not all fit.",
     "Tap another demo in the row. Check that it plays in the player and is highlighted.",
-    "Tap View test under the row, then the test name. Check that the test opens on GitHub.",
+    "Switch between demos a few times. Check that the video and the steps keep their size while each one loads.",
+    "Tap the code icon in the control bar. Check that the test opens on GitHub.",
     "Tap the full screen button. Check that the picture is big and the steps scroll in a strip under the controls.",
     "Open this pull request in the updated AppHub once its demos are recorded. Check that the two demos play, with no black bars at the sides of the video and the highlight boxes on the buttons that are tapped."
   ],

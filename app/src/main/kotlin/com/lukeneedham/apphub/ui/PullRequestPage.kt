@@ -73,7 +73,7 @@ fun PullRequestPage(
         onOpenDemo = onOpenDemo,
         onOpenDemoTest = { test -> scope.launch { uriHandler.openUri(viewModel.demoTestUrl(test)) } },
         sendSlot = sendSlot,
-        demoVideo = { clip, autoplay, onFullScreen, modifier ->
+        demoVideo = { clip, autoplay, onFullScreen, onOpenTest, modifier ->
             val video = rememberDemoVideo(clip.url, clip.timelineUrl, startMillis = 0, autoplay = autoplay)
             DemoInlinePlayer(
                 state = video.state,
@@ -86,6 +86,7 @@ fun PullRequestPage(
                     video.playback.pause()
                     onFullScreen(video.state.positionMillis)
                 },
+                onOpenTest = onOpenTest,
                 modifier = modifier,
             )
         },

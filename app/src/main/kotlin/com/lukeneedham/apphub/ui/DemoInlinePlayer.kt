@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,8 +24,9 @@ import com.lukeneedham.apphub.domain.DemoTimeline
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
- * The clip on the PR page, as wide as the page: the video and its controls on the left, exactly as wide as the video so there are no bars beside it, and the
- * steps of the [timeline] in all the width that is left, as tall as the player and scrolling. No steps for a clip without a timeline or one that failed.
+ * The clip on the PR page, as wide as the page: the video on the left, with the steps of the [timeline] in all the width that is left, as tall as the video
+ * and scrolling, and under both the controls, with [onOpenTest] among them when the clip has a test. The video has the shape every demo is recorded in,
+ * not the one the player reports, so its size is the same before and after a clip has loaded. No steps for a clip without a timeline or one that failed.
  */
 @Composable
 internal fun DemoInlinePlayer(
@@ -37,23 +37,23 @@ internal fun DemoInlinePlayer(
     onSeek: (positionMillis: Long) -> Unit,
     onRetry: () -> Unit,
     onFullScreen: () -> Unit,
+    onOpenTest: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth().background(Color.Black)) {
-        // As tall as a phone clip reads well, unless a wide one would leave the steps too little room
-        val videoWidth = min(360.dp * state.aspectRatio, maxWidth * 0.6f)
-        val videoHeight = videoWidth / state.aspectRatio
-        val controlsHeight = 48.dp
-        Row(Modifier.fillMaxWidth().height(videoHeight + controlsHeight)) {
-            Column(Modifier.width(videoWidth)) {
+        // As tall as a phone clip reads well, unless a narrow page would leave the steps too little room
+        val videoWidth = min(360.dp * DemoPlaybackState.defaultAspectRatio, maxWidth * 0.6f)
+        val videoHeight = videoWidth / DemoPlaybackState.defaultAspectRatio
+        Column {
+            Row(Modifier.fillMaxWidth().height(videoHeight)) {
                 DemoPicture(state, timeline, surface, onPlayPause, onRetry, Modifier.size(videoWidth, videoHeight))
-                DemoControls(state, onPlayPause, onSeek, onFullScreen, Modifier.height(controlsHeight), compact = true)
-            }
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                if (timeline != null && state.failure == null) {
-                    DemoCaptions(timeline.steps, timeline.indexAt(state.positionMillis), onSeek, Modifier.fillMaxSize())
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (timeline != null && state.failure == null) {
+                        DemoCaptions(timeline.steps, timeline.indexAt(state.positionMillis), onSeek, Modifier.fillMaxSize())
+                    }
                 }
             }
+            DemoControls(state, onPlayPause, onSeek, onFullScreen, onOpenTest = onOpenTest)
         }
     }
 }
@@ -71,7 +71,7 @@ private val playing = DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlayin
 
 @Composable
 private fun PreviewOf(state: DemoPlaybackState, shown: DemoTimeline?) {
-    AppTheme { DemoInlinePlayer(state, shown, surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}) }
+    AppTheme { DemoInlinePlayer(state, shown, surface = frame, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}, onOpenTest = {}) }
 }
 
 @Preview
@@ -94,8 +94,8 @@ private fun PreviewNoTimeline() {
 
 @Preview
 @Composable
-private fun PreviewWideVideo() {
-    PreviewOf(playing.copy(aspectRatio = 16f / 9f), timeline)
+private fun PreviewLoading() {
+    PreviewOf(DemoPlaybackState(), null)
 }
 
 @Preview
