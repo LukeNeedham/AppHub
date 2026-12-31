@@ -15,4 +15,8 @@
     <string name="demos_failed">The video could not be played.</string>
     <string name="demos_go_to_step">Go to step %1$d: %2$s</string>
     <string name="demos_player_missing">This demo is not on the pull request any more.</string>
+    <string name="new_app_step_done">Done</string>
+    <string name="new_app_step_running">In progress</string>
+    <string name="new_app_step_failed">Failed</string>
+    <string name="new_app_step_pending">Not started</string>
 </resources>
