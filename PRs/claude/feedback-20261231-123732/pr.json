@@ -1,7 +1,7 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj233U1kqjsDhx6vdfK7",
-  "description": "New layout for the demo videos on the PR page (feedback item `a3a7260b`).\n\n- The player spans the page: the video and its controls on the left, exactly as wide as the video, and the steps in all the width that is left.\n- Each step shows its name and the time it starts at; tapping one jumps to it. The list is as tall as the player, scrolls with a fade at the top and bottom while there is more, and scrolls to the step being played.\n- The demos to pick from are a row under the player that scrolls sideways, with title and length; the one in the player is highlighted. *View test* is under the row.\n- Full screen keeps the steps under the picture, now with times and the same fades.\n\n**Black bars in the video itself:** CI records at 720x1280 on a 1080x2400 emulator, so `screenrecord` adds bars at the sides of the picture. The player cannot remove those; the fix belongs in `scripts/demo_record.py` of ci-workflows.\n\nNo UI flow test: the app has none yet, and demos need a real PR with recorded clips.",
+  "description": "New layout for the demo videos on the PR page (feedback item `a3a7260b`).\n\n- The player spans the page: the video and its controls on the left, exactly as wide as the video, and the steps in all the width that is left.\n- Each step shows its name and the time it starts at; tapping one jumps to it. The list is as tall as the player, scrolls with a fade at the top and bottom while there is more, and scrolls to the step being played.\n- The demos to pick from are a row under the player that scrolls sideways, with title and length; the one in the player is highlighted. *View test* is under the row.\n- Full screen keeps the steps under the picture, now with times and the same fades.\n\n**Black bars in the video itself:** CI records at 720x1280 on a 1080x2400 emulator, so `screenrecord` adds bars at the sides of the picture. The player cannot remove those; the fix belongs in `scripts/demo_record.py` of ci-workflows.\n\n**First UI test:** `NavigationFlowTest` moves between Home, Settings and All wishlists, with two demos, so this PR records clips that can be watched in the new player (with the recording fix of ci-workflows#192). It adds `common-uitest` and tags on those three top bars.",
   "testing": [
     "Open a pull request that has demo videos. Check that the video is on the left of the player and the steps fill the rest of the width beside it.",
     "Check that each step shows its name and a time.",
@@ -11,6 +11,10 @@
     "Check that the demos are in a row under the player, each with a title and length, and that the row scrolls sideways when they do not all fit.",
     "Tap another demo in the row. Check that it plays in the player and is highlighted.",
     "Tap View test under the row, then the test name. Check that the test opens on GitHub.",
-    "Tap the full screen button. Check that the picture is big and the steps scroll in a strip under the controls."
+    "Tap the full screen button. Check that the picture is big and the steps scroll in a strip under the controls.",
+    "Open this pull request in the updated AppHub once its demos are recorded. Check that the two demos play, with no black bars at the sides of the video and the highlight boxes on the buttons that are tapped."
+  ],
+  "demos": [
+    "com.lukeneedham.apphub.uitest.flows.NavigationFlowTest#opensSettingsAndWishlistsFromHome"
   ]
 }

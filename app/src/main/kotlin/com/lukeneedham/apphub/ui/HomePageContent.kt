@@ -1,5 +1,6 @@
 package com.lukeneedham.apphub.ui
 
+import com.lukeneedham.common.uitag.testTag
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -253,10 +254,10 @@ internal fun HomePageContent(
                                 Icon(painterResource(R.drawable.ic_search), contentDescription = "Search apps")
                             }
                         }
-                        IconButton(onClick = onOpenAllWishlists) {
+                        IconButton(onClick = onOpenAllWishlists, modifier = Modifier.testTag(HomePageTags.wishlistsButton)) {
                             Icon(painterResource(R.drawable.ic_wishlist), contentDescription = "All wishlists")
                         }
-                        IconButton(onClick = onOpenSettings) {
+                        IconButton(onClick = onOpenSettings, modifier = Modifier.testTag(HomePageTags.settingsButton)) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings")
                         }
                         PageDebugButton("HomePage")

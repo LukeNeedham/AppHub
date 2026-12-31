@@ -1,5 +1,6 @@
 package com.lukeneedham.apphub.ui
 
+import com.lukeneedham.common.uitag.testTag
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,9 +68,9 @@ internal fun SettingsPageContent(
         containerColor = background,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text("Settings", Modifier.testTag(SettingsPageTags.title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag(SettingsPageTags.backButton)) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
                     }
                 },
