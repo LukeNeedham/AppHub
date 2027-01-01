@@ -10,7 +10,7 @@
   "steps": [
     {
       "startMs": 501,
-      "endMs": 2419,
+      "endMs": 2369,
       "kind": "tap",
       "caption": "Tap: All wishlists button",
       "tag": "HomePage.wishlistsButton",
@@ -22,7 +22,7 @@
       }
     },
     {
-      "startMs": 2419,
+      "startMs": 2369,
       "endMs": 4867,
       "kind": "assert",
       "caption": "See: All wishlists title",
