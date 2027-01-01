@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "test": "NavigationFlowTest.opensSettingsAndWishlistsFromHome",
+  "demo": "Open all wishlists",
+  "video": {
+    "width": 720,
+    "height": 1600,
+    "durationMs": 4867
+  },
+  "steps": [
+    {
+      "startMs": 501,
+      "endMs": 2419,
+      "kind": "tap",
+      "caption": "Tap: All wishlists button",
+      "tag": "HomePage.wishlistsButton",
+      "bounds": {
+        "left": 0.65,
+        "top": 0.0667,
+        "right": 0.7472,
+        "bottom": 0.1104
+      }
+    },
+    {
+      "startMs": 2419,
+      "endMs": 4867,
+      "kind": "assert",
+      "caption": "See: All wishlists title",
+      "tag": "AllWishlistsPage.title",
+      "bounds": {
+        "left": 0.137,
+        "top": 0.0729,
+        "right": 0.4213,
+        "bottom": 0.1038
+      }
+    }
+  ]
+}
