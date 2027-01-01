@@ -137,21 +137,53 @@ class DemoTimelineTest {
     }
 
     @Test
-    fun theHighlightShowsBrieflyFromTheStartAndNeverPastTheEnd() {
+    fun anActionIsHighlightedOnlyUpToTheMomentItIsTaken() {
         val t = timeline()
         val bounds = DemoBounds(0.05f, 0.31f, 0.95f, 0.42f)
-        assertNull(t.highlightAt(699))
+        // The tap is at 700, closer to the start of the clip than the lead
+        assertEquals(bounds, t.highlightAt(0))
         assertEquals(bounds, t.highlightAt(700))
-        assertEquals(bounds, t.highlightAt(700 + DemoTimeline.highlightMillis - 1))
-        assertNull(t.highlightAt(700 + DemoTimeline.highlightMillis))
-        assertNull(t.highlightAt(2_300))
+        assertNull(t.highlightAt(701))
         // A step with no component never highlights
-        assertNull(t.highlightAt(2_400))
+        assertNull(t.highlightAt(2_300))
+        assertNull(t.highlightAt(3_000))
+    }
 
-        // A step shorter than the highlight time ends it at its own end
-        val short = DemoTimelineReader.read("""{"steps":[{"startMs":0,"endMs":500,"caption":"A","bounds":{"left":0,"top":0,"right":1,"bottom":1}},{"startMs":500,"endMs":900,"caption":"B"}]}""")!!
-        assertNotNull(short.highlightAt(499))
-        assertNull(short.highlightAt(500))
+    @Test
+    fun theHighlightOfAnActionStartsShortlyBeforeIt() {
+        val t = DemoTimelineReader.read(
+            """{"steps":[
+                {"startMs":0,"endMs":3000,"kind":"note","caption":"A"},
+                {"startMs":3000,"endMs":4500,"kind":"tap","caption":"B","bounds":{"left":0,"top":0,"right":1,"bottom":1}}
+            ]}""",
+        )!!
+        assertNull(t.highlightAt(3_000 - DemoTimeline.leadMillis - 1))
+        assertNotNull(t.highlightAt(3_000 - DemoTimeline.leadMillis))
+        assertNotNull(t.highlightAt(3_000))
+        assertNull(t.highlightAt(3_001))
+    }
+
+    @Test
+    fun anAssertionIsHighlightedFromItsStartUntilTheNextActionTakesOver() {
+        val t = DemoTimelineReader.read(
+            """{"steps":[
+                {"startMs":1000,"endMs":2500,"kind":"assert","caption":"A","bounds":{"left":0,"top":0,"right":0.5,"bottom":0.5}},
+                {"startMs":2500,"endMs":4000,"kind":"tap","caption":"B","bounds":{"left":0.5,"top":0.5,"right":1,"bottom":1}},
+                {"startMs":4000,"endMs":6000,"kind":"assert","caption":"C","bounds":{"left":0,"top":0,"right":1,"bottom":1}}
+            ]}""",
+        )!!
+        val first = DemoBounds(0f, 0f, 0.5f, 0.5f)
+        val tap = DemoBounds(0.5f, 0.5f, 1f, 1f)
+        val last = DemoBounds(0f, 0f, 1f, 1f)
+        assertNull(t.highlightAt(999))
+        assertEquals(first, t.highlightAt(1_000))
+        assertEquals(first, t.highlightAt(2_500 - DemoTimeline.leadMillis - 1))
+        assertEquals(tap, t.highlightAt(2_500 - DemoTimeline.leadMillis))
+        assertEquals(tap, t.highlightAt(2_500))
+        assertNull(t.highlightAt(2_501))
+        assertEquals(last, t.highlightAt(4_000))
+        assertEquals(last, t.highlightAt(4_000 + DemoTimeline.assertMillis - 1))
+        assertNull(t.highlightAt(4_000 + DemoTimeline.assertMillis))
     }
 
     @Test

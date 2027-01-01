@@ -66,16 +66,27 @@ data class DemoTimeline(
 
     fun stepAt(positionMillis: Long): DemoStep? = indexAt(positionMillis)?.let { steps[it] }
 
-    /** The bounds to highlight at [positionMillis]: those of the step in force, for [highlightMillis] after its start and never past its end. Null when it has none. */
+    /**
+     * The bounds to highlight at [positionMillis]. An action changes the screen, so its component is highlighted only up to it: from [leadMillis] before
+     * its step's start up to and including the start (a jump to the step shows it), never before the step ahead of it has started. A
+     * [DemoStepKind.Assert] changes nothing, so its component is highlighted from its start, for [assertMillis] and never past its end; the lead of
+     * the next action takes over from it. Null when there is nothing to show.
+     */
     fun highlightAt(positionMillis: Long): DemoBounds? {
-        val step = stepAt(positionMillis) ?: return null
-        val bounds = step.bounds ?: return null
-        val shownUntil = minOf(step.endMillis, step.startMillis + highlightMillis)
-        return bounds.takeIf { positionMillis < shownUntil }
+        val upcoming = steps.firstOrNull { it.startMillis >= positionMillis }
+        if (upcoming != null && upcoming.kind != DemoStepKind.Assert && upcoming.startMillis - positionMillis <= leadMillis) {
+            upcoming.bounds?.let { return it }
+        }
+        val step = stepAt(positionMillis)?.takeIf { it.kind == DemoStepKind.Assert } ?: return null
+        val shownUntil = minOf(step.endMillis, step.startMillis + assertMillis)
+        return step.bounds?.takeIf { positionMillis < shownUntil }
     }
 
     companion object {
-        /** How long a component stays highlighted after the action is taken. */
-        const val highlightMillis = 1_200L
+        /** How long before an action its component is highlighted. */
+        const val leadMillis = 800L
+
+        /** How long what an assertion sees stays highlighted. */
+        const val assertMillis = 1_200L
     }
 }
