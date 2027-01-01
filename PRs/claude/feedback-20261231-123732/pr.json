@@ -1,12 +1,13 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj26Vupad4hwrYm9VeMG",
-  "description": "The highlight on a demo video now stops at the moment of the tap (feedback item `bc2fb9d3`).\n\n- Before: it was drawn for 1.2 s after the tap, so it stayed over whatever the tap changed the screen to.\n- Now: for a tap, long press, typing, clearing, scrolling or swiping, it is drawn for the 0.8 s before the action and disappears as the action happens. Tapping that step in the list still shows it on the paused frame.\n- A *See* step changes nothing on screen, so it is still highlighted from its start.",
+  "description": "The highlight on a demo video is now drawn exactly when the recorder says: once the component is on screen, up to the moment of the action (feedback item `bc2fb9d3`).\n\n- AppHub reads `highlight: {startMs, endMs}` of each step and guesses no times of its own.\n- The times come from the new recorder of LukeNeedham/ci-workflows#193. **Clips recorded before AppHub is on that library version have no highlight**, including this PR's own.",
   "testing": [
-    "Open a pull request that has demo videos and play one. Check that the highlight appears around a button shortly before it is tapped.",
+    "Open a pull request whose demos were recorded with the new library and play one. Check that a button is highlighted only once it is on screen, shortly before it is tapped.",
     "Watch a tap. Check that the highlight disappears as the tap happens, and is not drawn over the screen that follows.",
     "Play a demo with a See step. Check that what is seen is highlighted for a moment.",
-    "Tap a tap step in the list while the video is paused. Check that the highlight is around the button about to be tapped."
+    "Tap a tap step in the list while the video is paused. Check that the highlight is around the button about to be tapped.",
+    "Play a demo recorded before this change. Check that the video and the steps work, with no highlight."
   ],
   "demos": [
     "com.lukeneedham.apphub.uitest.flows.NavigationFlowTest#opensSettingsAndWishlistsFromHome"

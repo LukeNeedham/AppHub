@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.DemoBounds
+import com.lukeneedham.apphub.domain.DemoHighlightSpan
 import com.lukeneedham.apphub.domain.DemoStep
 import com.lukeneedham.apphub.domain.DemoStepKind
 import com.lukeneedham.apphub.domain.DemoTimeline
@@ -70,7 +71,7 @@ internal fun DemoPlayerPageContent(
 private val timeline = DemoTimeline(
     test = "FavouritesTest.addFlag", title = "Add a flag to the favourites", videoWidth = 720, videoHeight = 1560, durationMillis = 21_000,
     steps = listOf(
-        DemoStep(1_000, 7_000, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f)),
+        DemoStep(1_000, 7_000, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f), DemoHighlightSpan(1_000, 2_000)),
         DemoStep(7_000, 21_000, DemoStepKind.Assert, "See: Favourite button"),
     ),
 )

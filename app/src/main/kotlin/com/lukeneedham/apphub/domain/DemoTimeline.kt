@@ -24,7 +24,13 @@ enum class DemoStepKind {
 /** A rectangle in fractions (0 to 1) of the picture, which is the whole display of the recording. */
 data class DemoBounds(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
-/** One step of a demo: [caption] is in force from [startMillis] up to [endMillis] (the next step's start). [bounds] is the component it is about, if any. */
+/** When to draw a step's highlight: from [startMillis] up to [endMillis], the moment of the action. */
+data class DemoHighlightSpan(val startMillis: Long, val endMillis: Long)
+
+/**
+ * One step of a demo: [caption] is in force from [startMillis] up to [endMillis] (the next step's start). [bounds] is the component it is about, if any,
+ * and [highlight] when to draw them.
+ */
 data class DemoStep(
     val startMillis: Long,
     val endMillis: Long,
@@ -32,6 +38,7 @@ data class DemoStep(
     val caption: String,
     val tag: String? = null,
     val bounds: DemoBounds? = null,
+    val highlight: DemoHighlightSpan? = null,
 )
 
 /**
@@ -67,26 +74,11 @@ data class DemoTimeline(
     fun stepAt(positionMillis: Long): DemoStep? = indexAt(positionMillis)?.let { steps[it] }
 
     /**
-     * The bounds to highlight at [positionMillis]. An action changes the screen, so its component is highlighted only up to it: from [leadMillis] before
-     * its step's start up to and including the start (a jump to the step shows it), never before the step ahead of it has started. A
-     * [DemoStepKind.Assert] changes nothing, so its component is highlighted from its start, for [assertMillis] and never past its end; the lead of
-     * the next action takes over from it. Null when there is nothing to show.
+     * The bounds to highlight at [positionMillis]: those of the step whose highlight covers it (from its start, before its end). The recorder says when,
+     * as only it knows when the component was on screen and when it was acted on: a step with no highlight is not highlighted.
      */
-    fun highlightAt(positionMillis: Long): DemoBounds? {
-        val upcoming = steps.firstOrNull { it.startMillis >= positionMillis }
-        if (upcoming != null && upcoming.kind != DemoStepKind.Assert && upcoming.startMillis - positionMillis <= leadMillis) {
-            upcoming.bounds?.let { return it }
-        }
-        val step = stepAt(positionMillis)?.takeIf { it.kind == DemoStepKind.Assert } ?: return null
-        val shownUntil = minOf(step.endMillis, step.startMillis + assertMillis)
-        return step.bounds?.takeIf { positionMillis < shownUntil }
-    }
-
-    companion object {
-        /** How long before an action its component is highlighted. */
-        const val leadMillis = 800L
-
-        /** How long what an assertion sees stays highlighted. */
-        const val assertMillis = 1_200L
-    }
+    fun highlightAt(positionMillis: Long): DemoBounds? = steps.firstOrNull { step ->
+        val span = step.highlight
+        span != null && positionMillis >= span.startMillis && positionMillis < span.endMillis
+    }?.bounds
 }
