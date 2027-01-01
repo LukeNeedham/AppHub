@@ -24,7 +24,13 @@ enum class DemoStepKind {
 /** A rectangle in fractions (0 to 1) of the picture, which is the whole display of the recording. */
 data class DemoBounds(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
-/** One step of a demo: [caption] is in force from [startMillis] up to [endMillis] (the next step's start). [bounds] is the component it is about, if any. */
+/** When to draw a step's highlight: from [startMillis] up to [endMillis], the moment of the action. */
+data class DemoHighlightSpan(val startMillis: Long, val endMillis: Long)
+
+/**
+ * One step of a demo: [caption] is in force from [startMillis] up to [endMillis] (the next step's start). [bounds] is the component it is about, if any,
+ * and [highlight] when to draw them.
+ */
 data class DemoStep(
     val startMillis: Long,
     val endMillis: Long,
@@ -32,6 +38,7 @@ data class DemoStep(
     val caption: String,
     val tag: String? = null,
     val bounds: DemoBounds? = null,
+    val highlight: DemoHighlightSpan? = null,
 )
 
 /**
@@ -66,16 +73,12 @@ data class DemoTimeline(
 
     fun stepAt(positionMillis: Long): DemoStep? = indexAt(positionMillis)?.let { steps[it] }
 
-    /** The bounds to highlight at [positionMillis]: those of the step in force, for [highlightMillis] after its start and never past its end. Null when it has none. */
-    fun highlightAt(positionMillis: Long): DemoBounds? {
-        val step = stepAt(positionMillis) ?: return null
-        val bounds = step.bounds ?: return null
-        val shownUntil = minOf(step.endMillis, step.startMillis + highlightMillis)
-        return bounds.takeIf { positionMillis < shownUntil }
-    }
-
-    companion object {
-        /** How long a component stays highlighted after the action is taken. */
-        const val highlightMillis = 1_200L
-    }
+    /**
+     * The bounds to highlight at [positionMillis]: those of the step whose highlight covers it (from its start, before its end). The recorder says when,
+     * as only it knows when the component was on screen and when it was acted on: a step with no highlight is not highlighted.
+     */
+    fun highlightAt(positionMillis: Long): DemoBounds? = steps.firstOrNull { step ->
+        val span = step.highlight
+        span != null && positionMillis >= span.startMillis && positionMillis < span.endMillis
+    }?.bounds
 }

@@ -1,21 +1,13 @@
 {
   "type": "llm",
-  "session": "https://claude.ai/code/session_011Hqj233U1kqjsDhx6vdfK7",
-  "description": "New layout for the demo videos on the PR page (feedback item `a3a7260b`).\n\n- The player spans the page: the video on the left, the steps in all the width that is left, and the controls under both, so the seek bar gets the full width.\n- The video is sized for the shape CI records (720x1600) before a clip has loaded, so switching demos no longer moves the layout (feedback item `02d9f026`).\n- Each step shows its name and the time it starts at; tapping one jumps to it. The list is as tall as the player, scrolls with a fade at the top and bottom while there is more, and scrolls to the step being played.\n- The demos to pick from are a row under the player that scrolls sideways, with title and length, all the same height; the one in the player is highlighted.\n- *View test* is an icon in the control bar, next to full screen, and opens the test on GitHub.\n- Full screen keeps the steps under the picture, now with times and the same fades.\n\n**First UI test:** `NavigationFlowTest` moves between Home, Settings and All wishlists, with two demos, so this PR records clips that can be watched in the new player (with the recording fix of ci-workflows#192). It adds `common-uitest` and tags on those three top bars.\n\nFollow-up: the step numbers in the player are bigger (feedback item `4edd6693`), and the demo titles under the player have tighter lines with more space above the length (feedback item `3aa0e3d4`).",
+  "session": "https://claude.ai/code/session_011Hqj26Vupad4hwrYm9VeMG",
+  "description": "The highlight on a demo video is now drawn exactly when the recorder says: once the component is on screen, up to the moment of the action (feedback item `bc2fb9d3`).\n\n- AppHub reads `highlight: {startMs, endMs}` of each step and guesses no times of its own.\n- The times come from the new recorder of LukeNeedham/ci-workflows#193. **Clips recorded before AppHub is on that library version have no highlight**, including this PR's own.",
   "testing": [
-    "Open a pull request that has demo videos. Check that the video is on the left of the player, the steps fill the rest of the width beside it, and the controls run the full width under both.",
-    "Check that each step shows its name and a time.",
-    "Check that the step numbers are large and easy to read.",
-    "Tap a step. Check that the video jumps to that step.",
-    "Open a demo with more steps than fit. Check that the list scrolls, and fades at the top or bottom only when there are more steps that way.",
-    "Play a long demo. Check that the list scrolls by itself to keep the step being played in view, and that the page itself does not move.",
-    "Check that the demos are in a row under the player, each with a title and length, all the same height, and that the row scrolls sideways when they do not all fit.",
-    "Find a demo with a title that wraps. Check that its lines sit close together, with a clear gap above the length.",
-    "Tap another demo in the row. Check that it plays in the player and is highlighted.",
-    "Switch between demos a few times. Check that the video and the steps keep their size while each one loads.",
-    "Tap the code icon in the control bar. Check that the test opens on GitHub.",
-    "Tap the full screen button. Check that the picture is big and the steps scroll in a strip under the controls.",
-    "Open this pull request in the updated AppHub once its demos are recorded. Check that the two demos play, with no black bars at the sides of the video and the highlight boxes on the buttons that are tapped."
+    "Open a pull request whose demos were recorded with the new library and play one. Check that a button is highlighted only once it is on screen, shortly before it is tapped.",
+    "Watch a tap. Check that the highlight disappears as the tap happens, and is not drawn over the screen that follows.",
+    "Play a demo with a See step. Check that what is seen is highlighted for a moment.",
+    "Tap a tap step in the list while the video is paused. Check that the highlight is around the button about to be tapped.",
+    "Play a demo recorded before this change. Check that the video and the steps work, with no highlight."
   ],
   "demos": [
     "com.lukeneedham.apphub.uitest.flows.NavigationFlowTest#opensSettingsAndWishlistsFromHome"

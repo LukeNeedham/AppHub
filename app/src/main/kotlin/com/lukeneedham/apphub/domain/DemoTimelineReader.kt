@@ -38,7 +38,16 @@ object DemoTimelineReader {
         val end = step.long("endMs") ?: return null
         val caption = step.text("caption") ?: return null
         if (start < 0 || end <= start) return null
-        return DemoStep(start, end, DemoStepKind.of(step.text("kind")), caption, step.text("tag"), boundsOf(step["bounds"] as? JsonObject))
+        val bounds = boundsOf(step["bounds"] as? JsonObject)
+        val highlight = highlightOf(step["highlight"] as? JsonObject)
+        return DemoStep(start, end, DemoStepKind.of(step.text("kind")), caption, step.text("tag"), bounds, highlight)
+    }
+
+    private fun highlightOf(highlight: JsonObject?): DemoHighlightSpan? {
+        if (highlight == null) return null
+        val start = highlight.long("startMs") ?: return null
+        val end = highlight.long("endMs") ?: return null
+        return if (start >= 0 && end > start) DemoHighlightSpan(start, end) else null
     }
 
     private fun boundsOf(bounds: JsonObject?): DemoBounds? {

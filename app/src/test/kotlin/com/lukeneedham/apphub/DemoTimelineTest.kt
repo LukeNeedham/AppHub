@@ -20,7 +20,7 @@ class DemoTimelineTest {
           "video": {"width": 720, "height": 1560, "durationMs": 12400},
           "steps": [
             {"startMs": 700, "endMs": 2300, "kind": "tap", "caption": "Tap: France flag card", "tag": "FlagListPage.flagCard.fr",
-             "bounds": {"left": 0.05, "top": 0.31, "right": 0.95, "bottom": 0.42}},
+             "bounds": {"left": 0.05, "top": 0.31, "right": 0.95, "bottom": 0.42}, "highlight": {"startMs": 700, "endMs": 1700}},
             {"startMs": 2300, "endMs": 4100, "kind": "system", "caption": "System: Network offline"},
             {"startMs": 4100, "endMs": 12400, "kind": "future-kind", "caption": "Something new", "extra": 1}
           ]
@@ -137,21 +137,29 @@ class DemoTimelineTest {
     }
 
     @Test
-    fun theHighlightShowsBrieflyFromTheStartAndNeverPastTheEnd() {
+    fun theHighlightIsDrawnFromItsStartUpToTheMomentOfTheAction() {
         val t = timeline()
         val bounds = DemoBounds(0.05f, 0.31f, 0.95f, 0.42f)
         assertNull(t.highlightAt(699))
         assertEquals(bounds, t.highlightAt(700))
-        assertEquals(bounds, t.highlightAt(700 + DemoTimeline.highlightMillis - 1))
-        assertNull(t.highlightAt(700 + DemoTimeline.highlightMillis))
-        assertNull(t.highlightAt(2_300))
+        assertEquals(bounds, t.highlightAt(1_699))
+        assertNull(t.highlightAt(1_700))
         // A step with no component never highlights
         assertNull(t.highlightAt(2_400))
+    }
 
-        // A step shorter than the highlight time ends it at its own end
-        val short = DemoTimelineReader.read("""{"steps":[{"startMs":0,"endMs":500,"caption":"A","bounds":{"left":0,"top":0,"right":1,"bottom":1}},{"startMs":500,"endMs":900,"caption":"B"}]}""")!!
-        assertNotNull(short.highlightAt(499))
-        assertNull(short.highlightAt(500))
+    @Test
+    fun aStepWithoutAUsableHighlightIsNeverHighlighted() {
+        val bounds = """"bounds":{"left":0,"top":0,"right":1,"bottom":1}"""
+        val t = DemoTimelineReader.read(
+            """{"steps":[
+                {"startMs":0,"endMs":1000,"caption":"No highlight",$bounds},
+                {"startMs":1000,"endMs":2000,"caption":"Backwards",$bounds,"highlight":{"startMs":1500,"endMs":1200}},
+                {"startMs":2000,"endMs":3000,"caption":"No end",$bounds,"highlight":{"startMs":2000}}
+            ]}""",
+        )!!
+        assertEquals(3, t.steps.size)
+        listOf(0L, 1_300L, 1_500L, 2_000L, 2_500L).forEach { assertNull(t.highlightAt(it)) }
     }
 
     @Test

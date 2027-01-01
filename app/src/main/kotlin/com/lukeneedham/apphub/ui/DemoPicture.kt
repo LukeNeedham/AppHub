@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lukeneedham.apphub.R
 import com.lukeneedham.apphub.domain.DemoBounds
+import com.lukeneedham.apphub.domain.DemoHighlightSpan
 import com.lukeneedham.apphub.domain.DemoFailure
 import com.lukeneedham.apphub.domain.DemoPlaybackState
 import com.lukeneedham.apphub.domain.DemoStep
@@ -50,7 +51,7 @@ internal fun DemoPicture(
 
 private val timeline = DemoTimeline(
     test = "FavouritesFlowTest.addFlagToFavourites", title = "Favourite a flag", videoWidth = 720, videoHeight = 1600, durationMillis = 12_000,
-    steps = listOf(DemoStep(700, 4_500, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f))),
+    steps = listOf(DemoStep(700, 4_500, DemoStepKind.Tap, "Tap: France flag card", "FlagListPage.flagCard.fr", DemoBounds(0.05f, 0.31f, 0.95f, 0.42f), DemoHighlightSpan(700, 1_700))),
 )
 
 private val frame: @Composable () -> Unit = {
