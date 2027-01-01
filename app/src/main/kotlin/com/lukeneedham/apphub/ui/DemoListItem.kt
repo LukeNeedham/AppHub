@@ -40,7 +40,7 @@ internal fun DemoListItem(clip: PullRequestDemo, selected: Boolean, onClick: () 
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Text(
                 clip.title,
-                style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
+                style = TextStyle(fontFamily = font, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.1.sp),
                 color = colors.text.primary,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
@@ -50,6 +50,7 @@ internal fun DemoListItem(clip: PullRequestDemo, selected: Boolean, onClick: () 
                     DemoDuration.formatSeconds(it),
                     style = TextStyle(fontFamily = font, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
                     color = colors.text.secondary,
+                    modifier = Modifier.padding(top = 6.dp),
                 )
             }
         }

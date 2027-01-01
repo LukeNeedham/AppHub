@@ -97,7 +97,7 @@ internal fun DemoCaptions(
             Row(rowModifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     (index + 1).toString(),
-                    style = TextStyle(fontFamily = font, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(fontFamily = font, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
                     color = colors.number,
                 )
                 Column {
