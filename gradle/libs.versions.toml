@@ -18,6 +18,7 @@ junit = "4.13.2"
 
 [libraries]
 common = { module = "com.lukeneedham:common", version.ref = "common" }
+common-uitest = { module = "com.lukeneedham:common-uitest", version.ref = "common" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-material3 = { module = "androidx.compose.material3:material3" }

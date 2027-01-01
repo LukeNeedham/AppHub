@@ -1,9 +1,14 @@
 package com.lukeneedham.apphub.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,8 +30,8 @@ import com.lukeneedham.apphub.domain.PullRequestDemos
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
- * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player on the left, half the width, the list of demos on the right, and
- * under the player the link to the test of the demo in it ([onOpenTest]). Only one demo can be watched at a time, so tapping one in the list ([onSelect]) puts it in the player. [selectedIndex] is the demo in
+ * The demo videos CI recorded for the PR (`docs/ui-tests.md` in ci-workflows): one player across the page, under it the demos in a row that scrolls
+ * sideways, all as tall as the tallest. Only one demo can be watched at a time, so tapping one in the row ([onSelect]) puts it in the player. [selectedIndex] is the demo in
  * the player (the first one until another is picked), and [player] draws the player of that clip into the space it is given. Draws nothing for a PR without demos, and
  * says so while CI still records.
  */
@@ -35,7 +40,6 @@ internal fun DemosSection(
     demos: PullRequestDemos,
     selectedIndex: Int,
     onSelect: (index: Int) -> Unit,
-    onOpenTest: (clip: PullRequestDemo) -> Unit,
     player: @Composable (clip: PullRequestDemo, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,18 +55,12 @@ internal fun DemosSection(
             )
         }
         if (demos.clips.isNotEmpty()) {
-            // The player takes the left half and the list is on the right; the link to the test of the playing demo is under the player
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    if (selected != null) {
-                        player(selected, Modifier)
-                        DemoTestLink(selected.test, onOpen = { onOpenTest(selected) })
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    demos.clips.forEachIndexed { index, clip ->
-                        DemoListItem(clip, selected = index == selectedIndex, onClick = { onSelect(index) })
-                    }
+            // The player with its steps across the page, under it the demos to pick from
+            if (selected != null) player(selected, Modifier)
+            // A plain row, not a lazy one: every item is measured, so the height never changes as the row scrolls
+            Row(Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                demos.clips.forEachIndexed { index, clip ->
+                    DemoListItem(clip, selected = index == selectedIndex, onClick = { onSelect(index) }, modifier = Modifier.width(160.dp).fillMaxHeight())
                 }
             }
         }
@@ -80,14 +78,14 @@ private val timeline = DemoTimeline(
 private val clips = listOf(
     PullRequestDemo("FavouritesTest.addFlag", "Add a flag to the favourites", "https://example.com/a.mp4", 21),
     PullRequestDemo("SettingsPageTest.changeTheme", "Switch to the dark theme", "https://example.com/b.mp4", 9),
-    PullRequestDemo("SearchTest.findsAFlag", "Search for a flag by its country", "https://example.com/c.mp4", 38),
+    PullRequestDemo("SearchTest.findsAFlag", "Search for a flag by its country while the list is still loading", "https://example.com/c.mp4", 38),
 )
 
 private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifier ->
-    DemoVideoContent(
+    DemoInlinePlayer(
         DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 6_000, durationMillis = 21_000),
         timeline = timeline,
-        surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {},
+        surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}, onOpenTest = {},
         modifier = modifier,
     )
 }
@@ -95,42 +93,42 @@ private val playing: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modi
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewPlaying() {
-    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 1, onSelect = {}, onOpenTest = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips), selectedIndex = 1, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewOneClip() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1)), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecording() {
-    AppTheme { DemosSection(PullRequestDemos(recording = true), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(recording = true), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewRecordingWithClips() {
-    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = playing) }
+    AppTheme { DemosSection(PullRequestDemos(clips.take(1), recording = true), selectedIndex = 0, onSelect = {}, player = playing) }
 }
 
 @Preview
 @Composable
 private fun PreviewFailedToLoad() {
     AppTheme {
-        DemosSection(PullRequestDemos(clips.take(2)), selectedIndex = 0, onSelect = {}, onOpenTest = {}, player = { _, modifier ->
-            DemoVideoContent(
+        DemosSection(PullRequestDemos(clips.take(2)), selectedIndex = 0, onSelect = {}, player = { _, modifier ->
+            DemoInlinePlayer(
                 DemoPlaybackState().failed(DemoFailure.NotFound),
                 timeline = null,
-                surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
+                surface = {}, onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = {}, onOpenTest = {},
                 modifier = modifier,
             )
         })

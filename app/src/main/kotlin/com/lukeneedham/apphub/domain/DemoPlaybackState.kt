@@ -21,11 +21,12 @@ data class DemoPlaybackState(
     val positionMillis: Long = 0,
     val durationMillis: Long = 0,
     val failure: DemoFailure? = null,
-    /** Width over height of the picture: the demos are portrait, so this is the guess until the player knows the real size. */
+    /** Width over height of the picture: [defaultAspectRatio] until the player knows the real size. */
     val aspectRatio: Float = defaultAspectRatio,
 ) {
     companion object {
-        const val defaultAspectRatio = 9f / 16f
+        /** The shape of every demo CI records (720x1600): the player is laid out with it, so nothing moves while a clip loads. */
+        const val defaultAspectRatio = 9f / 20f
     }
 
     enum class Status { Buffering, Ready, Ended, Failed }

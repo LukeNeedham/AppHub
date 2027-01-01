@@ -3,7 +3,6 @@ package com.lukeneedham.apphub.ui
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
@@ -30,8 +29,8 @@ import com.lukeneedham.apphub.domain.DemoPlaybackState
 import com.lukeneedham.apphub.ui.theme.AppTheme
 
 /**
- * Play or pause, the seek bar with the time and, when [onFullScreen] is set, the button that opens the clip full screen. The seek bar follows the finger
- * while it is dragged and seeks when it is let go. [compact] leaves out the times, for a player of half the width.
+ * Play or pause, the seek bar with the time and, when they are set, the buttons that open the test of the clip on GitHub ([onOpenTest]) and the clip
+ * full screen ([onFullScreen]). The seek bar follows the finger while it is dragged and seeks when it is let go.
  */
 @Composable
 internal fun DemoControls(
@@ -40,7 +39,7 @@ internal fun DemoControls(
     onSeek: (positionMillis: Long) -> Unit,
     onFullScreen: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
+    onOpenTest: (() -> Unit)? = null,
 ) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     val shownProgress = dragging ?: state.progress
@@ -54,7 +53,7 @@ internal fun DemoControls(
                 tint = Color.White,
             )
         }
-        if (!compact) Text(
+        Text(
             DemoDuration.format(shownMillis),
             style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
             color = Color.White.copy(alpha = 0.7f),
@@ -69,11 +68,16 @@ internal fun DemoControls(
             enabled = state.durationMillis > 0,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { contentDescription = seekDescription },
         )
-        if (!compact) Text(
+        Text(
             DemoDuration.format(state.durationMillis),
             style = TextStyle(fontFamily = AppTheme.current.typefaces.body, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
             color = Color.White.copy(alpha = 0.7f),
         )
+        if (onOpenTest != null) {
+            IconButton(onClick = onOpenTest) {
+                Icon(painterResource(R.drawable.ic_code), contentDescription = stringResource(R.string.demos_view_test), tint = Color.White)
+            }
+        }
         if (onFullScreen != null) {
             IconButton(onClick = onFullScreen) {
                 Icon(painterResource(R.drawable.ic_fullscreen), contentDescription = stringResource(R.string.demos_fullscreen), tint = Color.White)
@@ -110,11 +114,11 @@ private fun PreviewPausedWithoutFullScreen() {
 
 @Preview
 @Composable
-private fun PreviewCompact() {
+private fun PreviewWithTest() {
     AppTheme {
         DemoControls(
             DemoPlaybackState(DemoPlaybackState.Status.Ready, isPlaying = true, positionMillis = 7_000, durationMillis = 21_000),
-            onPlayPause = {}, onSeek = {}, onFullScreen = {}, modifier = Modifier.width(180.dp), compact = true,
+            onPlayPause = {}, onSeek = {}, onFullScreen = {}, onOpenTest = {},
         )
     }
 }

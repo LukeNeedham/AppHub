@@ -80,9 +80,8 @@ private val frame: @Composable (PullRequestDemo, Modifier) -> Unit = { _, modifi
         com.lukeneedham.apphub.domain.DemoPlaybackState(com.lukeneedham.apphub.domain.DemoPlaybackState.Status.Ready, true, 5_000, 21_000),
         timeline = timeline,
         surface = { Box(Modifier.fillMaxSize().background(Color(0xFF2B3A4A))) },
-        onPlayPause = {}, onSeek = {}, onRetry = {}, onFullScreen = null,
+        onPlayPause = {}, onSeek = {}, onRetry = {},
         modifier = modifier,
-        fillAvailableHeight = true,
     )
 }
 

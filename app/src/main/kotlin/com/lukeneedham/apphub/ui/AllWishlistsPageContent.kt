@@ -1,5 +1,6 @@
 package com.lukeneedham.apphub.ui
 
+import com.lukeneedham.common.uitag.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,9 +58,9 @@ internal fun AllWishlistsPageContent(
         containerColor = background,
         topBar = {
             TopAppBar(
-                title = { Text("All wishlists", fontWeight = FontWeight.Bold) },
+                title = { Text("All wishlists", Modifier.testTag(AllWishlistsPageTags.title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag(AllWishlistsPageTags.backButton)) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
                     }
                 },
