@@ -5,12 +5,12 @@
   "video": {
     "width": 720,
     "height": 1600,
-    "durationMs": 19900
+    "durationMs": 19700
   },
   "steps": [
     {
-      "startMs": 502,
-      "endMs": 3068,
+      "startMs": 503,
+      "endMs": 2931,
       "kind": "tap",
       "caption": "Tap: Settings button",
       "tag": "HomePage.settingsButton",
@@ -22,8 +22,8 @@
       }
     },
     {
-      "startMs": 3068,
-      "endMs": 4634,
+      "startMs": 2931,
+      "endMs": 4513,
       "kind": "assert",
       "caption": "See: Settings title",
       "tag": "SettingsPage.title",
@@ -35,8 +35,8 @@
       }
     },
     {
-      "startMs": 4634,
-      "endMs": 6847,
+      "startMs": 4513,
+      "endMs": 6980,
       "kind": "tap",
       "caption": "Tap: Back button",
       "tag": "SettingsPage.backButton",
@@ -48,8 +48,8 @@
       }
     },
     {
-      "startMs": 6847,
-      "endMs": 8400,
+      "startMs": 6980,
+      "endMs": 8577,
       "kind": "assert",
       "caption": "See: All wishlists button",
       "tag": "HomePage.wishlistsButton",
@@ -61,8 +61,8 @@
       }
     },
     {
-      "startMs": 8400,
-      "endMs": 10673,
+      "startMs": 8577,
+      "endMs": 10816,
       "kind": "tap",
       "caption": "Tap: All wishlists button",
       "tag": "HomePage.wishlistsButton",
@@ -74,8 +74,8 @@
       }
     },
     {
-      "startMs": 10673,
-      "endMs": 12313,
+      "startMs": 10816,
+      "endMs": 12394,
       "kind": "assert",
       "caption": "See: All wishlists title",
       "tag": "AllWishlistsPage.title",
@@ -87,8 +87,8 @@
       }
     },
     {
-      "startMs": 12313,
-      "endMs": 14336,
+      "startMs": 12394,
+      "endMs": 14394,
       "kind": "tap",
       "caption": "Tap: Back button",
       "tag": "AllWishlistsPage.backButton",
@@ -100,8 +100,8 @@
       }
     },
     {
-      "startMs": 14336,
-      "endMs": 15900,
+      "startMs": 14394,
+      "endMs": 15961,
       "kind": "assert",
       "caption": "See: Settings button",
       "tag": "HomePage.settingsButton",
@@ -113,8 +113,8 @@
       }
     },
     {
-      "startMs": 15900,
-      "endMs": 18435,
+      "startMs": 15961,
+      "endMs": 18278,
       "kind": "tap",
       "caption": "Tap: Settings button",
       "tag": "HomePage.settingsButton",
@@ -126,8 +126,8 @@
       }
     },
     {
-      "startMs": 18435,
-      "endMs": 19900,
+      "startMs": 18278,
+      "endMs": 19700,
       "kind": "assert",
       "caption": "See: Settings title",
       "tag": "SettingsPage.title",
